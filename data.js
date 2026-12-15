@@ -188,3 +188,178 @@ const WATERS = [
     guideNotes: []
   }
 ];
+
+// ---------------------------------------------------------------
+// Researched spots added 15 Dec 2026. Seasons, access and tips come
+// from the ODWC pages in SOURCES. Photos are from Wikimedia Commons,
+// license checked on each file page.
+// ---------------------------------------------------------------
+Object.assign(SOURCES, {
+  odwcTroutAreas: { name: "ODWC Trout Area Information", url: "https://wildlifedepartment.com/fishing/regs/trout-area-information" },
+  odwcTroutRegs: { name: "ODWC Trout Regulations", url: "https://wildlifedepartment.com/fishing/regs/trout-regulations" },
+  odwcPaddlefishGuide: { name: "ODWC Paddlefish Angler Guide (Jul 2023)", url: "https://wildlifedepartment.com/outdoorok/ooj/paddlefish-angler-guide-top-tips-area-highlights" },
+  odwcPaddlefish: { name: "ODWC Paddlefish page", url: "https://wildlifedepartment.com/fishing/paddlefish" },
+  odwcLicenses: { name: "ODWC Fishing Regulations and licenses", url: "https://wildlifedepartment.com/fishing/regs" },
+  wikiEufaula: { name: "Wikipedia: Lake Eufaula (Oklahoma)", url: "https://en.wikipedia.org/wiki/Lake_Eufaula_(Oklahoma)" },
+  wikiKaw: { name: "Wikipedia: Kaw Lake", url: "https://en.wikipedia.org/wiki/Kaw_Lake" },
+  wikiCarlBlackwell: { name: "Wikipedia: Lake Carl Blackwell", url: "https://en.wikipedia.org/wiki/Lake_Carl_Blackwell" },
+  wikiRobbersCave: { name: "Wikipedia: Robbers Cave State Park", url: "https://en.wikipedia.org/wiki/Robbers_Cave_State_Park" },
+  osmLowerMountainFork: { name: "OpenStreetMap: Lower Mountain Fork River", url: "https://www.openstreetmap.org/way/670149360" },
+  osmIllinoisSequoyah: { name: "OpenStreetMap: Illinois River (Sequoyah County)", url: "https://www.openstreetmap.org/way/1046973741" },
+  osmNeoshoOttawa: { name: "OpenStreetMap: Neosho River (Ottawa County)", url: "https://www.openstreetmap.org/way/136278339" },
+  osmCanton: { name: "OpenStreetMap: Canton Lake", url: "https://www.openstreetmap.org/relation/1841032" }
+});
+
+// Commons photo helper: a resized copy straight from Wikimedia
+const commonsImg = (file, width = 900) =>
+  `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(file)}?width=${width}`;
+const commonsPage = file => `https://commons.wikimedia.org/wiki/File:${encodeURIComponent(file.replace(/ /g, "_"))}`;
+
+const PHOTOS = {
+  eufaula: { file: "USACE Eufaula Lake and Dam Oklahoma.jpg", author: "U.S. Army Corps of Engineers", license: "Public domain", alt: "Aerial view of Lake Eufaula and Eufaula Dam on the Canadian River" },
+  mountainFork: { file: "Mountain Fork River, OK IMG 8525.JPG", author: "Billy Hathorn", license: "CC BY-SA 3.0", licenseUrl: "https://creativecommons.org/licenses/by-sa/3.0", alt: "The Mountain Fork River flowing through forest in southeastern Oklahoma" },
+  kaw: { file: "Kaw Lake seen from Spillway.jpg", author: "Author not listed on Commons", license: "Public domain", alt: "Kaw Lake seen from the spillway" },
+  robbersCave: { file: "Fourche Maline Creek.jpg", author: "Jack Gray", license: "CC BY 2.0", licenseUrl: "https://creativecommons.org/licenses/by/2.0", alt: "Fourche Maline Creek at Robbers Cave State Park" },
+  tenkiller: { file: "USACE Tenkiller Lake and Dam.jpg", author: "U.S. Army Corps of Engineers", license: "Public domain", alt: "Aerial view of Tenkiller Ferry Dam, where the Lower Illinois River begins" },
+  neosho: { file: "Neosho River at Miami, OK..JPG", author: "Tig Steele", license: "CC BY-SA 4.0", licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0", alt: "The Neosho River running through Miami, Oklahoma" },
+  texoma: { file: "Denison Dam spillway.jpg", author: "Jpowersok at English Wikipedia", license: "CC BY 2.5", licenseUrl: "https://creativecommons.org/licenses/by/2.5", alt: "The spillway at Denison Dam on Lake Texoma" },
+  illinoisUpper: { file: "Illinois River Oklahoma.jpg", author: "U.S. Army Corps of Engineers", license: "Public domain", alt: "The Illinois River at the upper end of Tenkiller Ferry Lake" }
+};
+
+const NEW_SPOTS = [
+  {
+    id: "lower-mountain-fork-river", name: "Lower Mountain Fork River", type: "river", county: "McCurtain",
+    town: "Broken Bow (Beavers Bend State Park)", access: "public (state park)",
+    lat: 34.00131, lng: -94.60286, locationSource: "osmLowerMountainFork",
+    locationNote: "Pin is a point on the mapped river, not a specific access site.",
+    accessTypes: ["Shore", "Wading", "Boat ramp"],
+    facilities: "Camping and cabins in Beavers Bend State Park and below the dam; boat ramps near the re-regulation dam.",
+    facilitiesSource: "odwcTroutAreas",
+    permits: "Oklahoma fishing license. Trout areas have special regulations.", permitsSource: "odwcTroutRegs",
+    description: "A year-round trout stream below Broken Bow Dam. The whole run through Beavers Bend State Park down to the re-regulation dam is open to bank fishing, and white bass run up the river in spring.",
+    highlights: [
+      { species: "Trout", season: "Year-round", where: "State park down to the re-regulation dam; Presbyterian Falls", source: "odwcTroutAreas" },
+      { species: "White bass", season: "Spring run", where: "Shoals and narrows; Kastmaster spoons and Super Dupers", source: "odwcWhiteBassGuide" }
+    ],
+    photo: PHOTOS.mountainFork, stocking: [], guideNotes: []
+  },
+  {
+    id: "lower-illinois-river", name: "Lower Illinois River (below Tenkiller)", type: "river", county: "Sequoyah",
+    town: "Gore", access: "public (walk-in and public access areas)",
+    lat: 35.537, lng: -95.0823, locationSource: "osmIllinoisSequoyah",
+    locationNote: "Pin is a point on the mapped river in Sequoyah County.",
+    accessTypes: ["Shore", "Walk-in", "Boat ramp"],
+    facilities: "Walk-in access at the Simp and Helen Watts Management Unit (no overnight camping); pool below Tenkiller Ferry Dam; River Road Public Access Area; Gore Landing with camping and a boat ramp.",
+    facilitiesSource: "odwcTroutAreas",
+    permits: "Oklahoma fishing license. Trout areas have special regulations.", permitsSource: "odwcTroutRegs",
+    description: "The tailwater below Tenkiller Ferry Dam is one of Oklahoma's two year-round trout areas. In summer, when the dam is generating, it also holds striped bass.",
+    highlights: [
+      { species: "Trout", season: "Year-round", where: "Below Tenkiller Ferry Dam to Gore", source: "odwcTroutAreas" },
+      { species: "Striped bass", season: "Summer, during power generation", where: "Lower Illinois River", source: "odwcStriperGuide" }
+    ],
+    photo: PHOTOS.tenkiller, stocking: [], guideNotes: []
+  },
+  {
+    id: "robbers-cave-state-park", name: "Robbers Cave State Park trout area", type: "creek", county: "Latimer",
+    town: "Wilburton", access: "public (state park)",
+    lat: 35.00278, lng: -95.34139, locationSource: "wikiRobbersCave",
+    locationNote: "Pin is the state park location from Wikipedia.",
+    accessTypes: ["Shore"],
+    facilities: "The whole trout stream is inside the state park; camping and cabins.",
+    facilitiesSource: "odwcTroutAreas",
+    permits: "Oklahoma fishing license. Trout areas have special regulations.", permitsSource: "odwcTroutRegs",
+    description: "A seasonal trout stream that sits entirely inside Robbers Cave State Park, so bank access is easy. It's stocked through the winter.",
+    highlights: [
+      { species: "Trout", season: "Stocked Nov. 1 to Mar. 15", where: "Trout stream inside the park", source: "odwcTroutAreas" }
+    ],
+    photo: PHOTOS.robbersCave, stocking: [], guideNotes: []
+  },
+  {
+    id: "neosho-river-miami", name: "Neosho River at Miami", type: "river", county: "Ottawa",
+    town: "Miami", access: "public (Miami Park)",
+    lat: 36.85396, lng: -94.86479, locationSource: "osmNeoshoOttawa",
+    locationNote: "Pin is a point on the mapped river in Ottawa County, not Miami Park itself.",
+    accessTypes: ["Shore", "Boat ramp"],
+    facilities: "Bank access on both sides of the river at Miami Park.",
+    facilitiesSource: "odwcPaddlefishGuide",
+    permits: "Oklahoma fishing license. Paddlefish have special rules and harvest reporting; read the ODWC paddlefish page first.", permitsSource: "odwcPaddlefish",
+    description: "ODWC calls Miami Park the \"bank fishing paddlefish capital of the world.\" Paddlefish snagging peaks in spring when the river is up, and white bass run here too.",
+    highlights: [
+      { species: "Paddlefish (spoonbill)", season: "Late March through April", where: "Miami Park, best when the Neosho near Commerce is at 8 to 15 ft", source: "odwcPaddlefishGuide" },
+      { species: "White bass", season: "March to late April", where: "Connors Bridge and Miami Park on the Neosho", source: "odwcWhiteBassGuide" }
+    ],
+    photo: PHOTOS.neosho, stocking: [], guideNotes: []
+  },
+  {
+    id: "lake-eufaula", name: "Lake Eufaula", type: "reservoir", county: "McIntosh, Pittsburg",
+    town: "Eufaula", access: "public (Corps lake, state park)",
+    lat: 35.28083, lng: -95.52972, locationSource: "wikiEufaula",
+    accessTypes: ["Shore", "Boat ramp", "Enclosed fishing docks"],
+    facilities: "Bank sites at Arrowhead, Crowder City Park, Crowder Point and Hickory Point; enclosed fishing docks at Lake Eufaula State Park, Belle Starr Marina and Area 51 Marina.",
+    facilitiesSource: "odwcCrappieGuide",
+    permits: "Oklahoma fishing license.", permitsSource: "odwcLicenses",
+    description: "Oklahoma's largest lake and, in ODWC's words, \"an excellent year-round crappie fishery that is nationally recognized.\" Catfish hold near tributary mouths, and the tailwater produces big striped bass.",
+    highlights: [
+      { species: "Crappie", season: "Year-round; bank best mid to late April", where: "Enclosed docks and bank sites listed above", source: "odwcCrappieGuide" },
+      { species: "Blue, channel and flathead catfish", season: "Late spring; after sunset in summer", where: "Near tributary mouths", source: "odwcCatfishGuide" },
+      { species: "White bass", season: "Year-round", where: "Schools throughout the lake", source: "odwcWhiteBassGuide" },
+      { species: "Striped bass", season: "Not specified", where: "Tailwater below Eufaula Dam", source: "odwcStriperGuide" }
+    ],
+    photo: PHOTOS.eufaula, stocking: [], guideNotes: []
+  },
+  {
+    id: "kaw-lake", name: "Kaw Lake", type: "reservoir", county: "Kay",
+    town: "Kaw City / Ponca City", access: "public (Corps lake)",
+    lat: 36.7708, lng: -96.8335, locationSource: "wikiKaw",
+    accessTypes: ["Shore", "Boat ramp", "Marina", "Accessible spillway walk"],
+    facilities: "Ten boat ramps, two marinas and an accessible spillway walk.",
+    facilitiesSource: "odwcCrappieGuide",
+    permits: "Oklahoma fishing license.", permitsSource: "odwcLicenses",
+    description: "A big Arkansas River reservoir near Ponca City with strong blue catfish, crappie and white bass fishing. The tailwater below the dam is known for trophy striped bass and paddlefish.",
+    highlights: [
+      { species: "Crappie", season: "Spring", where: "Best bank access in the Washunga Bay area", source: "odwcCrappieGuide" },
+      { species: "Blue catfish", season: "June to September", where: "Coon Creek, Sarge Creek, Washunga Bay, Bear Creek", source: "odwcCatfishGuide" },
+      { species: "White bass", season: "Spawning runs start around the last week of March", where: "Little Beaver Creek, Newkirk Bridge", source: "odwcWhiteBassGuide" },
+      { species: "Striped bass", season: "Not specified", where: "Tailwater", source: "odwcStriperGuide" },
+      { species: "Paddlefish", season: "March to late April", where: "Tailwater below the dam", source: "odwcPaddlefishGuide" }
+    ],
+    photo: PHOTOS.kaw, stocking: [], guideNotes: []
+  },
+  {
+    id: "lake-carl-blackwell", name: "Lake Carl Blackwell", type: "lake", county: "Payne",
+    town: "Stillwater (8 miles west)", access: "public (permit required)",
+    lat: 36.134, lng: -97.224, locationSource: "wikiCarlBlackwell",
+    accessTypes: ["Shore", "Boat ramp (ADA)", "Fishing docks", "Heated dock (Turtle Pond)"],
+    facilities: "All-weather crappie dock at Ski Point, fishing docks, ADA-compliant boat ramp; heated fishing dock near Turtle Pond.",
+    facilitiesSource: "odwcCrappieGuide",
+    permits: "Oklahoma fishing license plus a lake permit (daily and seasonal permits sold through the lake).", permitsSource: "odwcTroutAreas",
+    description: "Oklahoma State University's lake west of Stillwater. The all-weather crappie dock at Ski Point fishes year-round, and the small Turtle Pond is stocked with trout in winter.",
+    highlights: [
+      { species: "Crappie", season: "March to May from the bank; dock year-round", where: "Ski Point riprap, dam, all-weather dock", source: "odwcCrappieGuide" },
+      { species: "Channel catfish", season: "June to September", where: "Riprap around Ski Point and the dam", source: "odwcCatfishGuide" },
+      { species: "Trout", season: "Stocked Nov. 1 to Mar. 31", where: "Turtle Pond, north of the park office", source: "odwcTroutAreas" }
+    ],
+    photo: null, stocking: [], guideNotes: []
+  },
+  {
+    id: "canton-lake", name: "Canton Lake", type: "reservoir", county: "Blaine",
+    town: "Canton", access: "public (Corps lake, WMA)",
+    lat: 36.1265, lng: -98.62695, locationSource: "osmCanton",
+    accessTypes: ["Shore", "Jetties", "Boat ramp"],
+    facilities: "Fishing jetties on the dam, boat ramps and campgrounds; bank access to the stilling basin.",
+    facilitiesSource: "odwcCrappieGuide",
+    permits: "Oklahoma fishing license.", permitsSource: "odwcLicenses",
+    description: "Northwest Oklahoma's go-to lake for spring bank fishing. Crappie come shallow by mid-April, white bass run up the North Canadian River, and catfish spawn along the dam riprap in June.",
+    highlights: [
+      { species: "Crappie", season: "Mid-April from the bank", where: "Fishing jetties on the dam", source: "odwcCrappieGuide" },
+      { species: "White bass", season: "March through May (water at 50°F)", where: "North Canadian River; stilling basin during high discharge", source: "odwcWhiteBassGuide" },
+      { species: "Channel and flathead catfish", season: "June", where: "Dam riprap; jetties; Thunder Road access", source: "odwcCatfishGuide" }
+    ],
+    photo: null, stocking: [], guideNotes: []
+  }
+];
+WATERS.push(...NEW_SPOTS);
+
+// Photos for waters entered earlier
+WATERS.find(w => w.id === "lake-texoma").photo = PHOTOS.texoma;
+WATERS.find(w => w.id === "illinois-river-tahlequah").photo = PHOTOS.illinoisUpper;

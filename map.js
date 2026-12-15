@@ -73,10 +73,12 @@ async function loadWaters() {
   // Skip OSM copies of waters we already entered by hand (same core name, within 15 km).
   const sameName = (a, b) => {
     const x = coreName(a), y = coreName(b);
-    return x.length >= 4 && y.length >= 4 && (x === y || x.includes(y) || y.includes(x));
+    return x.length >= 3 && y.length >= 3 && (x === y || x.includes(y) || y.includes(x));
   };
   const deduped = osm.filter(o => !curated.some(c => sameName(c.name, o.name) && distanceKm(c, o) < 25));
   ALL = [...curated, ...deduped];
+  const heroCount = document.getElementById("hero-count");
+  if (heroCount) heroCount.textContent = ALL.length.toLocaleString();
   fillCountyFilter();
   applyFilters();
 }
@@ -147,7 +149,7 @@ function selectWater(w) {
     ${size ? `<p>${size}</p>` : ""}
     <p>${accessNote}</p>
     <p><a href="https://www.google.com/maps/search/?api=1&query=${w.lat},${w.lng}" target="_blank" rel="noopener">Open in maps</a></p>
-    ${w.curated ? `<p><a href="#${escapeHtml(w.id)}">See stocking, reports and notes ↓</a></p>` : `<p class="empty">No stocking, reports or notes entered for this water yet.</p>`}
+    ${w.curated ? `<p><a href="#${escapeHtml(w.id)}">See seasons, access and sources ↓</a></p>` : `<p class="empty">No stocking, reports or notes entered for this water yet.</p>`}
     <p><small>${sourceLine}</small></p>`;
   panel.hidden = false;
   panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
