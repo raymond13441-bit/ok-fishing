@@ -43,7 +43,9 @@ for await (let line of rl) {
 }
 
 // Keep only Oklahoma counties (state FIPS 40). The Geofabrik extract includes edges of neighbouring states.
-const isOk = c => c.properties["nist:state_fips"] === "40" || /oklahoma/i.test(c.properties["is_in:state"] || "") ||
+// Some county relations lack the FIPS tag; accept those unless they say they're in another state.
+const isOk = c => c.properties["nist:state_fips"] === "40" ||
+  (!c.properties["nist:state_fips"] && / County$/.test(c.properties.name || "") && !c.properties["is_in:state"]) || /oklahoma/i.test(c.properties["is_in:state"] || "") ||
   /^(ok|oklahoma)$/i.test(c.properties["is_in:state_code"] || "") || c.properties["ISO3166-2"]?.startsWith("US-OK");
 let okCounties = counties.filter(isOk);
 if (okCounties.length < 70) {
@@ -126,7 +128,26 @@ for (const s of streams.values()) {
   });
 }
 
-const features = [...waters.values()]
+// Big lakes are often split into pieces per county with the same name: merge pieces within 25 km.
+function kmBetween(a, b) {
+  const R = 6371, r = Math.PI / 180;
+  const h = Math.sin((b.lat - a.lat) * r / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin((b.lng - a.lng) * r / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+const merged = [];
+for (const w of [...waters.values()].sort((a, b) => (b.acres || b.miles || 0) - (a.acres || a.miles || 0))) {
+  const isLine = w.miles !== undefined;
+  const twin = merged.find(m => (m.miles !== undefined) === isLine && norm(m.name) === norm(w.name) && kmBetween(m, w) < 25);
+  if (twin) {
+    if (!twin.county.split(", ").includes(w.county)) twin.county += ", " + w.county;
+    if (isLine) twin.miles = Math.round((twin.miles + w.miles) * 10) / 10;
+    else twin.acres += w.acres;
+    continue;
+  }
+  merged.push({ ...w });
+}
+
+const features = merged
   .sort((a, b) => a.name.localeCompare(b.name))
   .map(w => {
     const { lng, lat, ...props } = w;
@@ -144,7 +165,7 @@ const meta = {
   source: "OpenStreetMap contributors, via Geofabrik Oklahoma extract",
   license: "ODbL 1.0 (https://opendatacommons.org/licenses/odbl/)",
   attribution: "© OpenStreetMap contributors",
-  total: features.length, byType, counties: okCounties.length,
+  total: features.length, byType, counties: okCounties.length, countiesWithoutFips: okCounties.filter(c => !c.properties["nist:state_fips"]).map(c => c.properties.name),
   countyNames: okCounties.map(c => c.properties.name).sort(), stats
 };
 fs.writeFileSync(metaOut, JSON.stringify(meta, null, 2));
