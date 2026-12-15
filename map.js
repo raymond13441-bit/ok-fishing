@@ -32,7 +32,7 @@ let markersById = {};
 
 const norm = s => (s || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 // "Lake Konawa" and "Konawa Lake" should match the same water
-const coreName = s => norm(s).replace(/\b(lake|reservoir|city|of|the|o)\b/g, " ").replace(/\s+/g, " ").trim();
+const coreName = s => norm(String(s).replace(/\(.*?\)/g, "")).replace(/\b(lake|reservoir|city|of|the|o)\b/g, " ").replace(/\s+/g, " ").trim();
 const escapeHtml = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 function distanceKm(a, b) {
@@ -71,8 +71,11 @@ async function loadWaters() {
     console.warn("Could not load data/waters.geojson", e);
   }
   // Skip OSM copies of waters we already entered by hand (same core name, within 15 km).
-  const deduped = osm.filter(o => !curated.some(c =>
-    coreName(c.name) && coreName(c.name) === coreName(o.name) && distanceKm(c, o) < 15));
+  const sameName = (a, b) => {
+    const x = coreName(a), y = coreName(b);
+    return x.length >= 4 && y.length >= 4 && (x === y || x.includes(y) || y.includes(x));
+  };
+  const deduped = osm.filter(o => !curated.some(c => sameName(c.name, o.name) && distanceKm(c, o) < 25));
   ALL = [...curated, ...deduped];
   fillCountyFilter();
   applyFilters();
@@ -147,6 +150,7 @@ function selectWater(w) {
     ${w.curated ? `<p><a href="#${escapeHtml(w.id)}">See stocking, reports and notes ↓</a></p>` : `<p class="empty">No stocking, reports or notes entered for this water yet.</p>`}
     <p><small>${sourceLine}</small></p>`;
   panel.hidden = false;
+  panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
   panel.querySelector(".panel-close").addEventListener("click", () => { panel.hidden = true; });
 }
 

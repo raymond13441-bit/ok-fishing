@@ -90,6 +90,12 @@ Files: `index.html` (filters, map, panel), `map.js` (logic), `styles.css`.
 - Orange-ringed dots are your researched waters; colors show type.
 - **Cost**: $0. No API keys. OpenStreetMap attribution is shown on the map.
 
+## First import result (15 Dec 2026)
+
+3,810 named waters: 1,656 reservoirs, 580 lakes, 300 ponds, 261 river sections, 961 creeks, 52 other streams (`data/waters-meta.json`). The site hides OSM copies of your 6 researched waters, so the map shows 3,808.
+
+Known gaps: **Beaver County is missing** because its county outline isn't in the Geofabrik extract the way the others are, so waters there are dropped for now. Unnamed ponds (thousands, mostly private stock ponds) are left out on purpose. Some lakes have two OSM names (for example "Lake Eufaula" and "Eufaula Reservoir") and show twice.
+
 ## Performance and Maintenance
 
 - Waters are stored as **points only** (no outlines) to keep the file small, and drawn on a canvas (`preferCanvas`) so thousands of dots stay smooth.
