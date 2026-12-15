@@ -1,18 +1,19 @@
 {
-  "generated": "2026-12-15T02:04:22.643Z",
+  "generated": "2026-12-15T02:11:45.341Z",
   "source": "OpenStreetMap contributors, via Geofabrik Oklahoma extract",
   "license": "ODbL 1.0 (https://opendatacommons.org/licenses/odbl/)",
   "attribution": "© OpenStreetMap contributors",
-  "total": 4042,
+  "total": 3810,
   "byType": {
     "pond": 300,
-    "lake": 583,
-    "river": 299,
-    "reservoir": 1657,
-    "creek": 1148,
-    "stream": 55
+    "lake": 580,
+    "river": 261,
+    "reservoir": 1656,
+    "creek": 961,
+    "stream": 52
   },
   "counties": 76,
+  "countiesWithoutFips": [],
   "countyNames": [
     "Adair County",
     "Alfalfa County",
