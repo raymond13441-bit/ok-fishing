@@ -3,6 +3,7 @@
 //
 // Usage: node build-waters.mjs <input.geojsonseq> <output.geojson> <meta.json>
 import fs from "node:fs";
+import path from "node:path";
 import readline from "node:readline";
 import area from "@turf/area";
 import length from "@turf/length";
@@ -42,10 +43,12 @@ for await (let line of rl) {
 }
 
 // Keep only Oklahoma counties (state FIPS 40). The Geofabrik extract includes edges of neighbouring states.
-let okCounties = counties.filter(c => c.properties["nist:state_fips"] === "40");
+const isOk = c => c.properties["nist:state_fips"] === "40" || /oklahoma/i.test(c.properties["is_in:state"] || "") ||
+  /^(ok|oklahoma)$/i.test(c.properties["is_in:state_code"] || "") || c.properties["ISO3166-2"]?.startsWith("US-OK");
+let okCounties = counties.filter(isOk);
 if (okCounties.length < 70) {
   console.warn(`Only ${okCounties.length} counties had nist:state_fips=40; falling back to is_in:state / name checks`);
-  okCounties = counties.filter(c => /oklahoma/i.test(c.properties["is_in:state"] || "") || c.properties["nist:state_fips"] === "40");
+  okCounties = counties.filter(c => / County$/.test(c.properties.name || ""));
 }
 console.log(`Counties found: ${okCounties.length} (Oklahoma has 77)`);
 const countyBoxes = okCounties.map(c => ({ f: c, box: bbox(c), name: (c.properties.name || "").replace(/ County$/, "") }));
@@ -132,6 +135,7 @@ const features = [...waters.values()]
     return { type: "Feature", geometry: { type: "Point", coordinates: [lng, lat] }, properties: props };
   });
 
+fs.mkdirSync(path.dirname(output), { recursive: true });
 fs.writeFileSync(output, JSON.stringify({ type: "FeatureCollection", features }));
 const byType = {};
 for (const f of features) byType[f.properties.type] = (byType[f.properties.type] || 0) + 1;
@@ -140,7 +144,8 @@ const meta = {
   source: "OpenStreetMap contributors, via Geofabrik Oklahoma extract",
   license: "ODbL 1.0 (https://opendatacommons.org/licenses/odbl/)",
   attribution: "© OpenStreetMap contributors",
-  total: features.length, byType, counties: okCounties.length, stats
+  total: features.length, byType, counties: okCounties.length,
+  countyNames: okCounties.map(c => c.properties.name).sort(), stats
 };
 fs.writeFileSync(metaOut, JSON.stringify(meta, null, 2));
 console.log(JSON.stringify(meta, null, 2));

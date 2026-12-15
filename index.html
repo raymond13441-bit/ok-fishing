@@ -6,6 +6,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>OK Fishing Spots</title>
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="vendor/markercluster/MarkerCluster.css">
+  <link rel="stylesheet" href="vendor/markercluster/MarkerCluster.Default.css">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -22,10 +24,32 @@
   </aside>
 
   <main>
-    <!-- State map: tap a pin to jump to that water's card -->
-    <div id="map" aria-label="Map of Oklahoma waters"></div>
-    <p class="map-note">Pins are approximate. The blue lakes and streams on the base map come from OpenStreetMap. They show where water is, not whether it is public or legal to access.</p>
+    <!-- Map filters -->
+    <div class="filters">
+      <label for="f-name" class="visually-hidden">Find a water by name</label>
+      <input id="f-name" type="search" placeholder="Find a lake, river or creek" autocomplete="off">
+      <div class="filter-row">
+        <label for="f-type" class="visually-hidden">Type</label>
+        <select id="f-type">
+          <option value="">All types</option>
+          <option value="lake">Lakes and reservoirs</option>
+          <option value="stream">Rivers and creeks</option>
+          <option value="pond">Ponds</option>
+          <option value="mine">Only my researched waters</option>
+        </select>
+        <label for="f-county" class="visually-hidden">County</label>
+        <select id="f-county"><option value="">All counties</option></select>
+      </div>
+      <ul id="f-results" class="results"></ul>
+      <p id="f-count" class="map-note"></p>
+    </div>
 
+    <!-- State map: tap a dot or cluster -->
+    <div id="map" aria-label="Map of Oklahoma waters"></div>
+    <section id="detail-panel" class="detail-panel" hidden aria-live="polite"></section>
+    <p class="map-note">Dots with an orange ring are waters you have researched. Other dots come from OpenStreetMap and show where water is mapped, <strong>not</strong> whether it is public or legal to fish. Map data © OpenStreetMap contributors, ODbL.</p>
+
+    <h2 class="section-title">My researched waters</h2>
     <label for="search" class="visually-hidden">Search waters</label>
     <input id="search" type="search" placeholder="Search by water, county or species">
 
@@ -49,7 +73,9 @@
 
   <!-- Load the data first, then the code that draws the page -->
   <script src="vendor/leaflet/leaflet.js"></script>
+  <script src="vendor/markercluster/leaflet.markercluster.js"></script>
   <script src="data.js"></script>
   <script src="app.js"></script>
+  <script src="map.js"></script>
 </body>
 </html>
