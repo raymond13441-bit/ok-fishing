@@ -57,9 +57,10 @@ function guideHtml(water) {
 
 function cardHtml(water) {
   return `
-  <article class="card">
+  <article class="card" id="${water.id}">
     <h2>${water.name}</h2>
     <p class="meta">${water.type} · County: ${water.county} · Access: ${water.access}</p>
+    ${water.lat ? `<p class="meta">Location: ${water.lat}, ${water.lng} (<a href="https://www.google.com/maps/search/?api=1&query=${water.lat},${water.lng}" target="_blank" rel="noopener">open in maps</a>) · pin source: ${sourceLink(water.locationSource)}${water.locationNote ? "<br>" + water.locationNote : ""}</p>` : ""}
 
     <div class="block verified">
       <h3><span class="badge badge-verified">Verified</span> Stocking</h3>
@@ -99,3 +100,17 @@ function render(filterText) {
 document.getElementById("species-bait-list").innerHTML = speciesBaitHtml();
 searchEl.addEventListener("input", () => render(searchEl.value));
 render("");
+
+// ---------------- Map ----------------
+// Leaflet draws the map; OpenStreetMap provides the background tiles.
+const map = L.map("map");
+map.fitBounds([[33.6, -103.0], [37.0, -94.4]]);   // whole state of Oklahoma
+L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+  maxZoom: 18,
+  attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+}).addTo(map);
+
+WATERS.filter(w => w.lat).forEach(w => {
+  L.marker([w.lat, w.lng]).addTo(map)
+    .bindPopup(`<strong>${w.name}</strong><br>${w.type}<br><a href="#${w.id}">See details</a>`);
+});

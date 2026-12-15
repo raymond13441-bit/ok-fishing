@@ -5,6 +5,7 @@
   <!-- This line makes the page fit a phone screen -->
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>OK Fishing Spots</title>
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -21,6 +22,10 @@
   </aside>
 
   <main>
+    <!-- State map: tap a pin to jump to that water's card -->
+    <div id="map" aria-label="Map of Oklahoma waters"></div>
+    <p class="map-note">Pins are approximate. The blue lakes and streams on the base map come from OpenStreetMap. They show where water is, not whether it is public or legal to access.</p>
+
     <label for="search" class="visually-hidden">Search waters</label>
     <input id="search" type="search" placeholder="Search by water, county or species">
 
@@ -43,6 +48,7 @@
   </footer>
 
   <!-- Load the data first, then the code that draws the page -->
+  <script src="vendor/leaflet/leaflet.js"></script>
   <script src="data.js"></script>
   <script src="app.js"></script>
 </body>

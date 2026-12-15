@@ -44,3 +44,5 @@ footer { padding: 12px 16px 30px; font-size: .85rem; color: #56635e; max-width: 
 .report { border-color: #1f5fa8; }
 .badge-report { background: #1f5fa8; }
 details summary { cursor: pointer; font-weight: 700; padding: 4px 0; }
+#map { height: 55vh; min-height: 300px; border-radius: 10px; margin-bottom: 4px; z-index: 0; }
+.map-note { font-size: .8rem; color: #56635e; margin: 0 0 12px; }

@@ -52,6 +52,14 @@ SOURCES.odwcSunfishGuide = {
   url: "https://wildlifedepartment.com/outdoorok/ooj/sunfish-angler-guide-top-tips-area-highlights"
 };
 
+// Map pin locations (approximate center of each water)
+SOURCES.wikiHoldenville = { name: "Wikipedia: Holdenville Lake", url: "https://en.wikipedia.org/wiki/Holdenville_Lake" };
+SOURCES.wikiKonawa = { name: "Wikipedia: Konawa Reservoir", url: "https://en.wikipedia.org/wiki/Konawa_Reservoir" };
+SOURCES.wikiKeystone = { name: "Wikipedia: Keystone Lake", url: "https://en.wikipedia.org/wiki/Keystone_Lake" };
+SOURCES.wikiTexoma = { name: "Wikipedia: Lake Texoma", url: "https://en.wikipedia.org/wiki/Lake_Texoma" };
+SOURCES.wikiGrand = { name: "Wikipedia: Grand Lake o' the Cherokees", url: "https://en.wikipedia.org/wiki/Grand_Lake_o%27_the_Cherokees" };
+SOURCES.usgsLoc07196500 = { name: "USGS monitoring location 07196500", url: "https://waterdata.usgs.gov/monitoring-location/USGS-07196500/" };
+
 const SPECIES_BAIT = [
   { species: "Crappie", source: "odwcCrappieGuide",
     baits: ["Live minnows or shad, 2-4 in", "Tubes, curly tail grubs, small swimbaits, 1.5-3 in on 1/16-1/8 oz jig heads", "Hair and marabou jigs", "Inline spinners", "Crankbaits or jerkbaits after the spawn"] },
@@ -73,6 +81,8 @@ const SPECIES_BAIT = [
 const WATERS = [
   {
     id: "holdenville-city-lake",
+    lat: 35.031, lng: -96.361, locationSource: "wikiHoldenville",
+    locationNote: "Pin from Wikipedia page for the city-owned Holdenville Lake. Confirm it is the same lake as the ODWC stocking entry.",
     name: "Holdenville City Lake",
     type: "lake",            // lake, river, creek, pond, tailwater...
     county: "Hughes",
@@ -85,6 +95,7 @@ const WATERS = [
   },
   {
     id: "konawa-lake",
+    lat: 34.9597, lng: -96.7073, locationSource: "wikiKonawa",
     name: "Konawa Lake",
     type: "lake",
     county: "Seminole",
@@ -105,6 +116,8 @@ const WATERS = [
   },
   {
     id: "illinois-river-tahlequah",
+    lat: 35.9255, lng: -94.9217, locationSource: "usgsLoc07196500",
+    locationNote: "Pin is the USGS gage location.",
     name: "Illinois River (near Tahlequah)",
     type: "river",
     county: "Cherokee",
@@ -118,9 +131,10 @@ const WATERS = [
   },
   {
     id: "grand-lake",
+    lat: 36.6119, lng: -94.8415, locationSource: "wikiGrand",
     name: "Grand Lake (Lake O' the Cherokees)",
     type: "lake",
-    county: "Delaware, Mayes, Ottawa",
+    county: "Delaware, Ottawa, Mayes, Craig",
     access: "unknown",
     usgsSiteId: "USGS-07190000",
     gageSource: "usgs07190000",
@@ -137,9 +151,10 @@ const WATERS = [
   },
   {
     id: "keystone-lake",
+    lat: 36.2306, lng: -96.305, locationSource: "wikiKeystone",
     name: "Keystone Lake",
     type: "lake",
-    county: "not entered",
+    county: "Pawnee, Osage, Creek, Tulsa",
     access: "unknown",
     usgsSiteId: null,
     stocking: [],
@@ -155,9 +170,10 @@ const WATERS = [
   },
   {
     id: "lake-texoma",
+    lat: 33.83194, lng: -96.57111, locationSource: "wikiTexoma",
     name: "Lake Texoma",
     type: "lake",
-    county: "not entered",
+    county: "Bryan, Marshall, Johnston, Love (OK side)",
     access: "unknown",
     usgsSiteId: null,
     stocking: [],
