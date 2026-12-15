@@ -1,0 +1,13 @@
+{
+  "name": "ok-fishing-import",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@turf/area": "^7.2.0",
+    "@turf/boolean-point-in-polygon": "^7.2.0",
+    "@turf/length": "^7.2.0",
+    "@turf/along": "^7.2.0",
+    "@turf/point-on-feature": "^7.2.0",
+    "@turf/bbox": "^7.2.0"
+  }
+}

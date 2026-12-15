@@ -1,0 +1,44 @@
+name: Import Oklahoma waters from OpenStreetMap
+
+on:
+  workflow_dispatch:          # "Run workflow" button on the Actions tab
+  schedule:
+    - cron: "0 9 1 * *"       # 1st of every month
+  push:
+    paths:
+      - "scripts/**"
+      - ".github/workflows/import-waters.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install osmium
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq osmium-tool
+      - name: Download Oklahoma OpenStreetMap extract (Geofabrik)
+        run: curl -sSfL -o ok.osm.pbf https://download.geofabrik.de/north-america/us/oklahoma-latest.osm.pbf
+      - name: Keep only water features and county boundaries
+        run: |
+          osmium tags-filter ok.osm.pbf \
+            nwr/natural=water nwr/water nwr/landuse=reservoir \
+            w/waterway=river,stream \
+            r/admin_level=6 \
+            -o water.osm.pbf --overwrite
+          osmium export water.osm.pbf -f geojsonseq -a type,id -o water.geojsonseq --overwrite
+      - name: Build data/waters.geojson
+        run: |
+          cd scripts && npm install --no-audit --no-fund
+          node build-waters.mjs ../water.geojsonseq ../data/waters.geojson ../data/waters-meta.json
+      - name: Commit if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/waters.geojson data/waters-meta.json
+          git diff --cached --quiet || (git commit -m "Update waters from OpenStreetMap" && git pull --rebase && git push)
