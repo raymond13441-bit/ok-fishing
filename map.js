@@ -18,7 +18,8 @@ const map = L.map("map", { preferCanvas: true, zoomControl: false, center: [35.5
 L.control.zoom({ position: "bottomright" }).addTo(map);
 // The Map tab starts hidden (zero size), so the Oklahoma view is set the first time it opens.
 let mapFitted = false;
-L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+// Named so js/radar.js can swap it for satellite or topo
+const streetsLayer = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
   maxZoom: 18,
   attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors (ODbL)'
 }).addTo(map);

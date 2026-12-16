@@ -272,6 +272,28 @@ function renderFreshness() {
        <span><strong>${reported.length} lakes</strong> have ODWC reports in this guide${hotCount ? `, ${hotCount} biting now` : ""} · newest ${niceDate(newest)} (${agoText(daysAgo(newest))})</span>`
     : "No ODWC reports entered yet.";
 }
+// Hero: photo credit, and counts taken from this guide's own data (nothing typed in by hand)
+function renderHero() {
+  const p = PHOTOS.robbersCave;
+  $("hero-credit").innerHTML = `Robbers Cave State Park · ${p.author}, <a href="${p.licenseUrl}" target="_blank" rel="noopener">${p.license}</a>, <a href="${commonsPage(p.file)}" target="_blank" rel="noopener">Commons</a>`;
+  const reported = WATERS.filter(w => (w.reports || []).length).length;
+  const stat = (n, label, href) => `<li><a href="${href}"><strong>${n}</strong><span>${label}</span></a></li>`;
+  const draw = total => {
+    $("hero-stats").innerHTML =
+      stat(total ? total.toLocaleString() : "Thousands of", "waters mapped", "#map") +
+      stat(reported, "lakes with ODWC reports", "#today") +
+      stat(GUIDES.length, "ODWC-licensed guides", "#trip") +
+      stat(BOAT_RENTALS.length, "marinas with rentals", "#trip");
+  };
+  draw(null);
+  fetch("data/waters-meta.json").then(r => r.json()).then(m => draw(m.total)).catch(() => {});
+}
+$("hero-search").addEventListener("submit", e => {
+  e.preventDefault();
+  const q = $("hero-q").value.trim();
+  location.hash = "#map";
+  if (q) setTimeout(() => { const f = $("f-name"); f.value = q; f.dispatchEvent(new Event("input", { bubbles: true })); f.focus(); }, 80);
+});
 function bestBetCandidates() {
   const out = [];
   for (const w of WATERS) {
@@ -664,6 +686,11 @@ function route() {
     window.scrollTo(0, 0);
     return;
   }
+  if (h === "map/radar") {
+    showView("map");
+    document.dispatchEvent(new CustomEvent("radar-request"));
+    return;
+  }
   if (h === "species") { $("species-index").hidden = false; $("species-page").hidden = true; }
   // Old links like #kaw-lake open the lake card
   if (!VIEWS.includes(h) && h && WATERS.some(w => w.id === h)) { showView(lastView); openLake(h); return; }
@@ -721,6 +748,7 @@ window.addEventListener("online", updateOnline); window.addEventListener("offlin
 
 // ---------- Start ----------
 renderFreshness();
+renderHero();
 renderBets();
 renderRail();
 renderSaved();

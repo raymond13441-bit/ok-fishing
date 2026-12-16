@@ -27,6 +27,10 @@ jobs:
         run: |
           curl -sSfL -o counties.zip https://www2.census.gov/geo/tiger/GENZ2024/shp/cb_2024_us_county_500k.zip
           ogr2ogr -f GeoJSON -t_srs EPSG:4326 -where "STATEFP='40'" -select NAME counties.geojson /vsizip/counties.zip
+      - name: Oklahoma state outline for the radar clip (US Census, public domain)
+        run: |
+          curl -sSfL -o states.zip https://www2.census.gov/geo/tiger/GENZ2024/shp/cb_2024_us_state_500k.zip
+          ogr2ogr -f GeoJSON -t_srs EPSG:4326 -where "STATEFP='40'" -select NAME -simplify 0.004 -lco COORDINATE_PRECISION=4 data/ok-state.json /vsizip/states.zip
       - name: Download Oklahoma OpenStreetMap extract (Geofabrik)
         run: curl -sSfL -o ok.osm.pbf https://download.geofabrik.de/north-america/us/oklahoma-latest.osm.pbf
       - name: Keep only water features and county boundaries
@@ -46,5 +50,5 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/waters.geojson data/waters-meta.json data/town-check.json data/outlines.json
+          git add data/waters.geojson data/waters-meta.json data/town-check.json data/outlines.json data/ok-state.json
           git diff --cached --quiet || (git commit -m "Update waters from OpenStreetMap" && git pull --rebase && git push)
