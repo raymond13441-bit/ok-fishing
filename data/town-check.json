@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-16T01:35:21.169Z",
+  "generated": "2026-12-16T01:43:47.696Z",
   "towns": {
     "Enid": [
       {
@@ -2438,7 +2438,7 @@
         "lat": 36.41808,
         "lng": -97.91972,
         "acres": 0.4,
-        "outcome": "skipped: unnamed, not in a named park",
+        "outcome": "skipped: not a fishing water",
         "tags": {
           "golf": "water_hazard",
           "natural": "water"
@@ -2848,7 +2848,7 @@
         "lat": 36.37206,
         "lng": -97.89559,
         "acres": 10.7,
-        "outcome": "skipped: unnamed, not in a named park",
+        "outcome": "skipped: not a fishing water",
         "tags": {
           "golf": "water_hazard",
           "natural": "water",
@@ -2860,7 +2860,7 @@
         "lat": 36.41902,
         "lng": -97.94922,
         "acres": 0.2,
-        "outcome": "skipped: unnamed, not in a named park",
+        "outcome": "skipped: not a fishing water",
         "tags": {
           "golf": "water_hazard",
           "natural": "water",
@@ -2872,7 +2872,7 @@
         "lat": 36.41154,
         "lng": -97.94977,
         "acres": 2,
-        "outcome": "skipped: unnamed, not in a named park",
+        "outcome": "skipped: not a fishing water",
         "tags": {
           "golf": "water_hazard",
           "natural": "water",
@@ -2884,7 +2884,7 @@
         "lat": 36.41344,
         "lng": -97.94511,
         "acres": 2.6,
-        "outcome": "skipped: unnamed, not in a named park",
+        "outcome": "skipped: not a fishing water",
         "tags": {
           "golf": "water_hazard",
           "natural": "water",
@@ -2896,7 +2896,7 @@
         "lat": 36.41379,
         "lng": -97.94456,
         "acres": 0.2,
-        "outcome": "skipped: unnamed, not in a named park",
+        "outcome": "skipped: not a fishing water",
         "tags": {
           "golf": "water_hazard",
           "natural": "water",
@@ -2908,7 +2908,7 @@
         "lat": 36.4077,
         "lng": -97.9362,
         "acres": 0.8,
-        "outcome": "skipped: unnamed, not in a named park",
+        "outcome": "skipped: not a fishing water",
         "tags": {
           "golf": "water_hazard",
           "natural": "water",
@@ -2920,7 +2920,7 @@
         "lat": 36.40823,
         "lng": -97.94093,
         "acres": 0.7,
-        "outcome": "skipped: unnamed, not in a named park",
+        "outcome": "skipped: not a fishing water",
         "tags": {
           "golf": "water_hazard",
           "natural": "water",
@@ -2932,7 +2932,7 @@
         "lat": 36.40866,
         "lng": -97.94189,
         "acres": 0.3,
-        "outcome": "skipped: unnamed, not in a named park",
+        "outcome": "skipped: not a fishing water",
         "tags": {
           "golf": "water_hazard",
           "natural": "water",
@@ -2944,7 +2944,7 @@
         "lat": 36.3594,
         "lng": -97.89351,
         "acres": 0.7,
-        "outcome": "skipped: unnamed, not in a named park",
+        "outcome": "skipped: not a fishing water",
         "tags": {
           "golf": "water_hazard",
           "natural": "water",
@@ -2966,7 +2966,7 @@
         "lat": 36.40693,
         "lng": -97.94712,
         "acres": 2,
-        "outcome": "skipped: unnamed, not in a named park",
+        "outcome": "skipped: not a fishing water",
         "tags": {
           "golf": "water_hazard",
           "natural": "water",
@@ -2978,7 +2978,7 @@
         "lat": 36.41131,
         "lng": -97.94222,
         "acres": 0.6,
-        "outcome": "skipped: unnamed, not in a named park",
+        "outcome": "skipped: not a fishing water",
         "tags": {
           "golf": "water_hazard",
           "natural": "water",

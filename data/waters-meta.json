@@ -1,15 +1,15 @@
 {
-  "generated": "2026-12-16T01:35:21.169Z",
+  "generated": "2026-12-16T01:43:47.696Z",
   "source": "OpenStreetMap contributors, via Geofabrik Oklahoma extract",
   "license": "ODbL 1.0 (https://opendatacommons.org/licenses/odbl/)",
   "attribution": "© OpenStreetMap contributors",
   "countySource": "US Census Bureau cartographic boundary file",
-  "total": 3947,
+  "total": 3943,
   "byType": {
-    "pond": 431,
-    "lake": 579,
+    "pond": 430,
+    "lake": 578,
     "river": 260,
-    "reservoir": 1661,
+    "reservoir": 1659,
     "creek": 964,
     "stream": 52
   },
@@ -94,11 +94,11 @@
     "Woodward"
   ],
   "stats": {
-    "skippedUnnamed": 244360,
+    "skippedUnnamed": 243764,
     "skippedPrivate": 9,
-    "skippedNotWater": 155406,
+    "skippedNotWater": 156021,
     "skippedOutsideOK": 110,
-    "namedFromPark": 264,
+    "namedFromPark": 248,
     "mergedAliases": 3
   }
 }
