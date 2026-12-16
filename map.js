@@ -98,7 +98,8 @@ async function loadWaters() {
   ALL = [...curated, ...odwc];
   try {
     const res = await fetch("data/waters.geojson");
-    if (res.ok) osm = (await res.json()).features.map(fromOsm);
+    // Creeks and small streams are left off the map (too many pins, rarely fishing destinations). Rivers stay.
+    if (res.ok) osm = (await res.json()).features.map(fromOsm).filter(w => w.type !== "creek" && w.type !== "stream");
   } catch (e) {
     console.warn("Could not load data/waters.geojson", e);
   }
@@ -137,7 +138,7 @@ function matches(w) {
   if (q && !norm(w.name).includes(q)) return false;
   const t = fType.value;
   if (t === "lake" && !["lake", "reservoir"].includes(w.type)) return false;
-  if (t === "stream" && !["river", "creek", "stream"].includes(w.type)) return false;
+  if (t === "stream" && !["river", "creek", "stream"].includes(w.type)) return false; // "Rivers" option
   if (t === "pond" && w.type !== "pond") return false;
   if (fCounty.value && !String(w.county).includes(fCounty.value)) return false;
   if (fSpecies.value) {
@@ -272,3 +273,9 @@ document.addEventListener("view-shown", async e => {
 });
 // Curated and ODWC pins are ready at once; imported waters load when the map is first opened
 ALL = [...WATERS.filter(w => w.lat).map(fromCurated), ...(typeof ODWC_LISTED !== "undefined" ? ODWC_LISTED : []).map(fromOdwc)];
+
+// Keep the list below the search box and chips, however tall the wrapped chips get
+const overlayEl = document.querySelector(".map-overlay");
+if (overlayEl && "ResizeObserver" in window) {
+  new ResizeObserver(() => document.documentElement.style.setProperty("--overlay-h", overlayEl.offsetHeight + "px")).observe(overlayEl);
+}

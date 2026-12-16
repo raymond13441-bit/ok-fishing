@@ -85,6 +85,23 @@
         <a class="feature" href="#species"><span class="feature-ico">🎣</span><strong>Baits by species</strong><span>What ODWC reports say is working, with the date and source on every tip.</span></a>
         <a class="feature" href="#trip"><span class="feature-ico">🧭</span><strong>Trip tools</strong><span>Rentals, licensed guides, a float plan to text home, and a catch log on your phone.</span></a>
       </div>
+
+      <a class="pond-cta" href="#ponds">
+        <span class="feature-ico">🏡</span>
+        <span><strong>Own a pond?</strong><span>List it for anglers. Call or text (580) 402-3117 to get started.</span></span>
+        <span class="pond-cta-go" aria-hidden="true">→</span>
+      </a>
+
+      <footer class="site-foot">
+        <nav aria-label="Site links">
+          <button type="button" class="linklike" data-open-trust>About and sources</button>
+          <button type="button" class="linklike" data-open-trust>Privacy</button>
+          <a href="#ponds">List your pond</a>
+          <a href="https://wildlifedepartment.com/fishing/regs" target="_blank" rel="noopener">ODWC regulations</a>
+          <a href="https://gooutdoorsoklahoma.com/" target="_blank" rel="noopener">Buy a license</a>
+        </nav>
+        <p>Free and independent. Not affiliated with ODWC. Check current regulations before every trip.</p>
+      </footer>
     </section>
 
     <!-- ============ MAP ============ -->
@@ -111,7 +128,7 @@
             <select id="f-type">
               <option value="">Type</option>
               <option value="lake">Lakes</option>
-              <option value="stream">Rivers and creeks</option>
+              <option value="stream">Rivers</option>
               <option value="pond">Ponds</option>
             </select></label>
           <label class="fchip fchip-select"><span class="visually-hidden">County</span>
@@ -167,6 +184,7 @@
         <select id="trip-lake"><option value="">All lakes</option></select>
       </div>
       <div id="rentals-guides-list"></div>
+      <p class="small"><a href="#ponds">🏡 Own a pond? List it for anglers →</a></p>
 
       <div class="trip-grid">
         <div class="panel">
@@ -212,6 +230,38 @@
     </section>
 
     <!-- ============ COMMUNITY ============ -->
+    <!-- ============ LIST YOUR POND (no tab; linked from Today, Trip and the footer) ============ -->
+    <section class="view" id="view-ponds" data-view="ponds" aria-labelledby="ponds-title" hidden>
+      <div class="pond-hero">
+        <p class="hero-kicker">For Oklahoma landowners</p>
+        <h1 id="ponds-title" class="view-title">List your pond</h1>
+        <p>Have a private pond with good fishing? We're starting a short list of Oklahoma ponds that anglers can ask to fish by the day. For now, listings are set up by phone or text, one pond at a time.</p>
+        <div class="btn-row">
+          <a class="btn btn-primary" href="tel:+15804023117">📞 Call (580) 402-3117</a>
+          <a class="btn btn-ghost-dark" href="sms:+15804023117?&body=Hi%2C%20I%27d%20like%20to%20list%20my%20pond.%20County%3A%20%20Size%3A%20%20Fish%3A%20">💬 Text to list your pond</a>
+        </div>
+      </div>
+
+      <h2 class="row-title">How it works</h2>
+      <ol class="steps">
+        <li><strong>Call or text.</strong> Tell us the county or nearest town, about how big the pond is, what fish are in it, and when people could come.</li>
+        <li><strong>We talk it through.</strong> Your rules (catch and release, bank only, no boats), how many anglers at once, how they get in and where to park, and whether you charge.</li>
+        <li><strong>You check the legal side first.</strong> See the note below before you take any money.</li>
+        <li><strong>Your pond goes on the site.</strong> The listing shows the county and nearest town, the fish and your rules. Your exact location and phone number are not shown.</li>
+        <li><strong>Anglers ask, you decide.</strong> Requests come by phone or text to the number above and are passed to you. You say yes or no to every visit.</li>
+      </ol>
+
+      <div class="note-box">
+        <h2>Before you charge anyone</h2>
+        <p>Oklahoma's recreational use law, <a href="https://law.justia.com/codes/oklahoma/title-76/section-76-10-1/" target="_blank" rel="noopener">76 O.S. §10.1</a>, limits a landowner's liability when people use the land for recreation. That protection does not apply if a charge is made for the use. Please talk with an attorney and your insurance agent before you rent out your pond. This guide can't give legal advice.</p>
+        <p>Anglers on your pond should check <a href="https://wildlifedepartment.com/fishing/regs" target="_blank" rel="noopener">current ODWC fishing rules and licensing</a> before they fish.</p>
+      </div>
+
+      <h2 class="row-title">What we keep</h2>
+      <p class="small">Only what's needed to list your pond: your name, your number, the county or nearest town, and your pond details and rules. Ask anytime and your listing comes down.</p>
+      <p><a class="btn btn-small btn-ghost-dark" href="#today">← Back to Today</a></p>
+    </section>
+
     <section class="view" id="view-community" data-view="community" aria-labelledby="community-title" hidden>
       <h1 id="community-title" class="view-title">Community</h1>
       <p class="muted">Angler posts are labeled <span class="badge badge-community">Anglers</span> and are not verified. Official information is labeled <span class="badge badge-report">ODWC</span>.</p>

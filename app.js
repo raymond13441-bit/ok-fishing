@@ -656,7 +656,7 @@ $("water-names").innerHTML = WATERS.map(w => `<option value="${esc(w.name)}">`).
 $("species-names").innerHTML = ["Largemouth bass", "Channel catfish", "Blue catfish", "Flathead catfish", "Crappie", "White bass", "Hybrid striped bass", "Striped bass", "Rainbow trout", "Bluegill", "Paddlefish", "Gar"].map(x => `<option value="${x}">`).join("");
 
 // ---------- Tabs and routing ----------
-const VIEWS = ["today", "map", "species", "trip", "community"];
+const VIEWS = ["today", "map", "species", "trip", "community", "ponds"];
 const communityOn = () => !!(window.OKF_CONFIG && window.OKF_CONFIG.SUPABASE_URL);
 let lastView = "today";
 function showView(name) {
@@ -720,6 +720,7 @@ $("use-location").addEventListener("click", () => {
 
 // ---------- About & trust sheet ----------
 $("trust-btn").addEventListener("click", () => $("trust").showModal());
+document.querySelectorAll("[data-open-trust]").forEach(b => b.addEventListener("click", () => $("trust").showModal()));
 $("trust").addEventListener("click", e => { if (e.target === $("trust")) $("trust").close(); });
 
 // ---------- Install prompt ----------
@@ -764,4 +765,5 @@ document.addEventListener("outlines-loaded", () => {
 });
 updateOnline();
 window.addEventListener("hashchange", route);
-route();
+// Run the first route after map.js and radar.js have loaded, so a direct link to #map works
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", route); else route();

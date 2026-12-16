@@ -144,7 +144,8 @@ for (const f of polys) {
 const streams = new Map();
 for (const f of lines) {
   const t = f.properties;
-  if (!["river", "stream"].includes(t.waterway)) { stats.skippedNotWater++; continue; }
+  // Rivers only: creeks and small streams were dropped at Ray's request (Dec 16) to keep the map and file small
+  if (t.waterway !== "river") { stats.skippedNotWater++; continue; }
   if (!t.name) { stats.skippedUnnamed++; continue; }
   if (SKIP_ACCESS.has(t.access)) { stats.skippedPrivate++; continue; }
   const km = length(f);
