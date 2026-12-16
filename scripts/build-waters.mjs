@@ -1,7 +1,8 @@
 // Builds data/waters.geojson (one point per named public-candidate water body in Oklahoma)
 // from an OpenStreetMap export made by osmium (GeoJSON Text Sequence).
 //
-// Usage: node build-waters.mjs <input.geojsonseq> <output.geojson> <meta.json> [counties.geojson] [town-check.json]
+// Usage: node build-waters.mjs <input.geojsonseq> <output.geojson> <meta.json> [counties.geojson] [town-check.json] [outlines.json data.js]
+//   outlines.json + data.js: writes small SVG outlines for every OSM id listed in data.js osmIds.
 //   counties.geojson: Census county boundaries for Oklahoma (property NAME). If missing, OSM county
 //                     boundaries from the input are used instead.
 //   town-check.json:  report of every water feature (named or not) inside the test towns in TOWN_CHECKS.
@@ -14,8 +15,9 @@ import along from "@turf/along";
 import pointOnFeature from "@turf/point-on-feature";
 import booleanPointInPolygon from "@turf/boolean-point-in-polygon";
 import bbox from "@turf/bbox";
+import { outlineOf, curatedOsmIds } from "./outlines.mjs";
 
-const [input, output, metaOut, countiesFile, townCheckOut] = process.argv.slice(2);
+const [input, output, metaOut, countiesFile, townCheckOut, outlinesOut, dataJs] = process.argv.slice(2);
 if (!input || !output || !metaOut) {
   console.error("Usage: node build-waters.mjs <input.geojsonseq> <output.geojson> <meta.json> [counties.geojson] [town-check.json]");
   process.exit(1);
@@ -219,5 +221,15 @@ const meta = {
   countyNames: countyList.map(c => c.name).sort(), stats
 };
 fs.writeFileSync(metaOut, JSON.stringify(meta, null, 2));
+if (outlinesOut && dataJs && fs.existsSync(dataJs)) {
+  const want = curatedOsmIds(fs.readFileSync(dataJs, "utf8"));
+  const outlines = {};
+  for (const f of [...polys, ...lines]) {
+    const ref = osmRef(f.properties || {});
+    if (ref && want.has(ref)) { const o = outlineOf(f.geometry); if (o) outlines[ref] = o; }
+  }
+  fs.writeFileSync(outlinesOut, JSON.stringify({ generated: meta.generated, attribution: "© OpenStreetMap contributors (ODbL)", outlines }));
+  console.log(`Outlines: ${Object.keys(outlines).length} of ${want.size} researched-spot OSM ids`);
+}
 if (townCheckOut) fs.writeFileSync(townCheckOut, JSON.stringify({ generated: meta.generated, towns: townReport }, null, 2));
 console.log(JSON.stringify({ ...meta, countyNames: undefined }, null, 2));

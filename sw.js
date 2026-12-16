@@ -1,12 +1,13 @@
 // Service worker: keeps the app shell and data on the phone so saved lakes,
 // tips and sources still open with no signal (common at Broken Bow, Tenkiller, Kaw).
 // Strategy: network first (always fresh when online), cache as the fallback.
+// The big waters file and photos are cached the first time they are used.
 // Map tiles, weather and community posts are NOT cached here (they need signal,
 // and OpenStreetMap's tile policy discourages bulk offline downloads).
-const CACHE = "okf-v1";
+const CACHE = "okf-v2";
 const SHELL = [
   "./", "index.html", "styles.css", "data.js", "app.js", "map.js", "js/config.js", "js/community.js",
-  "manifest.webmanifest", "data/waters.geojson",
+  "manifest.webmanifest", "icon.svg", "data/outlines.json",
   "vendor/leaflet/leaflet.js", "vendor/leaflet/leaflet.css",
   "vendor/markercluster/leaflet.markercluster.js", "vendor/markercluster/MarkerCluster.css", "vendor/markercluster/MarkerCluster.Default.css"
 ];

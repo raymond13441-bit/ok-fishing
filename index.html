@@ -36,6 +36,7 @@
     </a>
     <div class="topbar-actions">
       <a class="pill-link" href="https://wildlifedepartment.com/fishing/regs" target="_blank" rel="noopener">ODWC regs</a>
+      <button id="trust-btn" class="icon-btn" type="button" aria-label="About this guide and its sources" title="About and sources">ⓘ</button>
       <button id="theme-toggle" class="icon-btn" type="button" aria-label="Switch to pre-dawn dark mode" title="Pre-dawn mode">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 15.5A8.5 8.5 0 0 1 8.5 4a8.5 8.5 0 1 0 11.5 11.5z" fill="currentColor"/></svg>
       </button>
@@ -46,59 +47,61 @@
   <main id="main">
     <!-- ============ TODAY ============ -->
     <section class="view" id="view-today" data-view="today" aria-labelledby="today-title">
-      <h1 id="today-title" class="view-title">Where to fish today</h1>
+      <div class="today-head">
+        <h1 id="today-title" class="view-title">Where to fish today</h1>
+        <button id="use-location" class="btn btn-small" type="button">📍 Near me</button>
+      </div>
       <p id="freshness" class="freshness"></p>
-      <div id="best-bet" class="best-bet skeleton" aria-live="polite"></div>
-      <p class="near-row">
-        <button id="use-location" class="btn btn-ghost-dark" type="button">📍 Best bets near me</button>
-        <span class="tiny muted">Your location stays on your phone. It is never sent to us.</span>
-      </p>
+      <div id="bets" class="rail bets-rail" tabindex="0" aria-label="Best bets, swipe sideways"><div class="bet-card skeleton"></div></div>
+      <div id="install-card" class="install-card" hidden></div>
 
-      <h2 class="row-title">Best waters by species</h2>
-      <div id="species-rail" class="rail" tabindex="0" aria-label="Species, swipe sideways"></div>
+      <h2 class="row-title">By species</h2>
+      <div id="species-rail" class="rail species-rail" tabindex="0" aria-label="Species, swipe sideways"></div>
 
-      <h2 class="row-title">Your saved lakes</h2>
+      <h2 class="row-title">Saved lakes</h2>
       <div id="saved-list" class="saved-list"></div>
-
-      <aside class="regs-banner" aria-label="Regulations reminder">
-        <strong>Before every trip:</strong> check current Oklahoma fishing regulations and license rules at
-        <a href="https://wildlifedepartment.com/fishing/regs" target="_blank" rel="noopener">ODWC Fishing Regulations</a>. This site doesn't list limits or rules.
-      </aside>
     </section>
 
     <!-- ============ MAP ============ -->
     <section class="view view-map" id="view-map" data-view="map" aria-labelledby="map-title" hidden>
       <h1 id="map-title" class="visually-hidden">Statewide map</h1>
       <div class="map-overlay">
-        <label for="f-name" class="visually-hidden">Find a water by name</label>
-        <input id="f-name" type="search" placeholder="Search 3,900+ lakes, rivers and ponds" autocomplete="off">
+        <div class="search-row">
+          <label for="f-name" class="visually-hidden">Find a water by name</label>
+          <input id="f-name" type="search" placeholder="Search lakes, rivers and ponds" autocomplete="off">
+          <button id="list-toggle" class="icon-btn map-btn" type="button" aria-pressed="false" aria-label="Show as a list" title="List">☰</button>
+          <button id="legend-btn" class="icon-btn map-btn" type="button" aria-expanded="false" aria-controls="map-legend" aria-label="What the pin colors mean" title="Pin colors">?</button>
+        </div>
         <ul id="f-results" class="results"></ul>
         <div class="chip-row" role="group" aria-label="Filters">
           <button type="button" class="fchip" data-f="hot" aria-pressed="false">🔥 Biting now</button>
           <button type="button" class="fchip" data-f="near" aria-pressed="false">📍 Near me</button>
-          <button type="button" class="fchip" data-f="rentals" aria-pressed="false">Has rentals</button>
-          <button type="button" class="fchip" data-f="guide" aria-pressed="false">Has guide</button>
           <button type="button" class="fchip" data-f="sourced" aria-pressed="false">ODWC-sourced</button>
+          <button type="button" class="fchip" data-f="rentals" aria-pressed="false">Rentals</button>
+          <button type="button" class="fchip" data-f="guide" aria-pressed="false">Guides</button>
           <label class="fchip fchip-select"><span class="visually-hidden">Species</span>
-            <select id="f-species"><option value="">Any species</option></select></label>
+            <select id="f-species"><option value="">Species</option></select></label>
           <label class="fchip fchip-select"><span class="visually-hidden">Type</span>
             <select id="f-type">
-              <option value="">All types</option>
+              <option value="">Type</option>
               <option value="lake">Lakes</option>
               <option value="stream">Rivers and creeks</option>
               <option value="pond">Ponds</option>
             </select></label>
           <label class="fchip fchip-select"><span class="visually-hidden">County</span>
-            <select id="f-county"><option value="">All counties</option></select></label>
+            <select id="f-county"><option value="">County</option></select></label>
+          <button type="button" class="fchip" data-f="unverified" aria-pressed="false">+ Unverified ponds</button>
         </div>
-        <p id="f-count" class="map-count"></p>
-  <div class="map-legend" aria-label="Pin colors">
-        <span><i class="dot dot-hot"></i>Biting now</span>
-        <span><i class="dot dot-recent"></i>Recent ODWC report</span>
-        <span><i class="dot dot-sourced"></i>Sourced, no report</span>
-        <span><i class="dot dot-none"></i>Mapped only</span>
+        <p id="f-count" class="map-count" hidden></p>
+        <div id="map-legend" class="map-legend" hidden>
+          <span><i class="dot dot-hot"></i>Biting now (ODWC report, last 3 weeks)</span>
+          <span><i class="dot dot-recent"></i>ODWC report in the last 60 days</span>
+          <span><i class="dot dot-sourced"></i>Researched or ODWC-listed</span>
+          <span><i class="dot dot-none"></i>Mapped only: public access not verified</span>
+          <span class="tiny">Unverified ponds are hidden until you tap "+ Unverified ponds".</span>
+        </div>
       </div>
-      </div>
+      <aside id="map-list" class="map-list" aria-label="Waters in view as a list"></aside>
       <div id="map" aria-label="Map of Oklahoma waters"><div class="map-loading">Loading waters…</div></div>
     </section>
 
@@ -107,10 +110,7 @@
       <div id="species-index">
         <h1 id="species-title" class="view-title">Field guide by fish</h1>
         <div id="species-grid" class="species-grid"></div>
-        <h2 class="row-title">Researched spots</h2>
-        <label for="search" class="visually-hidden">Search researched spots</label>
-        <input id="search" type="search" placeholder="Search by water, town, county or species">
-        <div id="water-list" class="card-grid" aria-live="polite"></div>
+        <p id="species-more" class="small muted"></p>
       </div>
       <article id="species-page" hidden></article>
     </section>
@@ -118,37 +118,59 @@
     <!-- ============ TRIP ============ -->
     <section class="view" id="view-trip" data-view="trip" aria-labelledby="trip-title" hidden>
       <h1 id="trip-title" class="view-title">Plan a trip</h1>
+      <div class="trip-pick">
+        <label for="trip-lake">Lake</label>
+        <select id="trip-lake"><option value="">All lakes</option></select>
+      </div>
+      <div id="rentals-guides-list"></div>
+
       <div class="trip-grid">
         <div class="panel">
-          <h2>License first</h2>
-          <p>Buy or renew your Oklahoma fishing license on Go Outdoors Oklahoma, ODWC's official licensing system.</p>
+          <h2>License</h2>
           <p class="btn-row">
             <a class="btn btn-primary" href="https://gooutdoorsoklahoma.com/" target="_blank" rel="noopener">Buy a license</a>
             <a class="btn btn-ghost-dark" href="https://apps.apple.com/us/app/go-outdoors-oklahoma/id1448541318" target="_blank" rel="noopener">iPhone app</a>
             <a class="btn btn-ghost-dark" href="https://play.google.com/store/apps/details?id=com.brandtinfo.outdoorsok" target="_blank" rel="noopener">Android app</a>
           </p>
-          <small class="src">Links from <a href="https://www.wildlifedepartment.com/licensing" target="_blank" rel="noopener">ODWC Licensing</a>, checked 2026-12-16.</small>
+          <p class="small muted">Go Outdoors Oklahoma, ODWC's official licensing system.</p>
         </div>
         <div class="panel">
           <h2>Share my trip</h2>
-          <p>Text someone where you'll be and when you'll be back. Nothing is saved or sent by this site; it opens your phone's messages app.</p>
           <form id="float-plan">
-            <label>Where <input name="where" required maxlength="80" placeholder="e.g. Keystone Lake, Washington Irving ramp"></label>
+            <label>Where <input name="where" required maxlength="80" placeholder="Keystone Lake, Washington Irving ramp"></label>
             <label>Back by <input name="back" type="time" required></label>
-            <label>Boat or vehicle (optional) <input name="boat" maxlength="80" placeholder="e.g. white jon boat, gray truck"></label>
-            <button class="btn btn-primary" type="submit">Open text message</button>
+            <label>Boat or vehicle <input name="boat" maxlength="80" placeholder="White jon boat, gray truck"></label>
+            <p class="btn-row"><button class="btn btn-primary" type="submit">Text my plan</button>
+            <button class="btn btn-ghost-dark" type="button" id="fp-reminder">Check-in reminder</button></p>
           </form>
+          <p id="fp-late" class="btn-row" hidden>
+            <button class="btn btn-ghost-dark" type="button" data-late="30">Running late +30 min</button>
+            <button class="btn btn-ghost-dark" type="button" data-late="60">+1 hour</button>
+            <button class="btn btn-ghost-dark" type="button" data-late="0">I'm back safe</button>
+          </p>
         </div>
       </div>
-      <div id="rentals-guides-list"></div>
+
+      <h2 class="row-title">My catch log</h2>
+      <div class="panel">
+        <form id="catch-log" class="log-form">
+          <label>Date <input name="date" type="date" required></label>
+          <label>Water <input name="water" list="water-names" required maxlength="80"></label>
+          <label>Species <input name="species" list="species-names" required maxlength="40"></label>
+          <label>Bait <input name="bait" maxlength="60"></label>
+          <label>Length (in) <input name="length" type="number" min="0" max="80" step="0.25"></label>
+          <label>Notes <input name="notes" maxlength="200"></label>
+          <button class="btn btn-primary" type="submit">Log catch</button>
+        </form>
+        <datalist id="water-names"></datalist><datalist id="species-names"></datalist>
+        <div id="log-list"></div>
+      </div>
     </section>
 
     <!-- ============ COMMUNITY ============ -->
     <section class="view" id="view-community" data-view="community" aria-labelledby="community-title" hidden>
       <h1 id="community-title" class="view-title">Community</h1>
       <p class="muted">Angler posts are labeled <span class="badge badge-community">Anglers</span> and are not verified. Official information is labeled <span class="badge badge-report">ODWC</span>.</p>
-      <h2 class="row-title"><span class="badge badge-report">ODWC</span> Best recent spots</h2>
-      <div id="best-odwc"></div>
       <h2 class="row-title"><span class="badge badge-community">Anglers</span> Catches, photos and Off the Hook</h2>
       <div id="best-community">
         <p class="muted">Coming soon: free sign-in so anglers can share catch photos and video links, plus a separate "Off the Hook" tab for memes, and a ranking of waters by recent catch reports.</p>
@@ -170,20 +192,38 @@
     <a href="#map" data-tab="map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3 3 5.5v15.5l6-2.5 6 2.5 6-2.5V3l-6 2.5z M9 3v15.5 M15 5.5V21" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Map</a>
     <a href="#species" data-tab="species"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12c3-5 9-7 14-3l4-3v12l-4-3c-5 4-11 2-14-3z" fill="currentColor"/></svg>Species</a>
     <a href="#trip" data-tab="trip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15h18l-3 5H6z M12 3v10 M12 3l6 8h-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Trip</a>
-    <a href="#community" data-tab="community"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="3.2" fill="currentColor"/><circle cx="16.5" cy="9" r="2.6" fill="currentColor"/><path d="M2 20c0-4 3-6 6-6s6 2 6 6z M13 20c.2-2.4-.6-4.2-2-5.3 1.5-1.2 7.5-1.5 11 2.8V20z" fill="currentColor"/></svg>Community</a>
+    <a href="#community" data-tab="community" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="3.2" fill="currentColor"/><circle cx="16.5" cy="9" r="2.6" fill="currentColor"/><path d="M2 20c0-4 3-6 6-6s6 2 6 6z M13 20c.2-2.4-.6-4.2-2-5.3 1.5-1.2 7.5-1.5 11 2.8V20z" fill="currentColor"/></svg>Community</a>
   </nav>
 
-  <footer id="about" class="site-footer">
-    <p><span class="badge badge-verified">Verified</span> copied from the cited source · <span class="badge badge-report">ODWC</span> published by ODWC, with date and link · <span class="badge badge-guide">Guide note</span> general advice · <span class="badge badge-community">Anglers</span> user posts, not verified.</p>
-    <p>Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> (ODbL). Weather from the <a href="https://www.weather.gov/documentation/services-web-API" target="_blank" rel="noopener">National Weather Service</a>. Photos from Wikimedia Commons, credited on each card. Stocking, reports, seasons and access from the <a href="https://wildlifedepartment.com" target="_blank" rel="noopener">Oklahoma Department of Wildlife Conservation</a>. Rentals from <a href="https://www.travelok.com" target="_blank" rel="noopener">TravelOK</a> listings.</p>
-  </footer>
+  <!-- About & trust: every disclaimer lives here once -->
+  <dialog id="trust" class="trust" aria-labelledby="trust-title">
+    <form method="dialog"><button class="icon-btn trust-close" aria-label="Close">×</button></form>
+    <h2 id="trust-title">How this guide works</h2>
+    <h3>Labels</h3>
+    <p><span class="badge badge-verified">Verified</span> copied from the cited source. <span class="badge badge-report">ODWC</span> published by the Oklahoma Department of Wildlife Conservation, with its date. <span class="badge badge-guide">Guide note</span> general advice, not an official record. <span class="badge badge-community">Anglers</span> user posts, not verified.</p>
+    <p>Tap the small ⓘ source line under any fact to see where it came from.</p>
+    <h3>Before every trip</h3>
+    <p>Check current <a href="https://wildlifedepartment.com/fishing/regs" target="_blank" rel="noopener">ODWC fishing regulations</a> and license rules. This guide never lists limits or seasons.</p>
+    <h3>What "Biting now" means</h3>
+    <p>An ODWC fishing report rated a species Good or Excellent in the last 3 weeks. Reports are a snapshot of that week, not a guarantee. ODWC publishes most reports from spring into summer, so fewer lakes are rated in winter.</p>
+    <h3>Guides and rentals</h3>
+    <p>Guides come from ODWC's list of licensed fishing guides; rentals from each marina's TravelOK listing. A listing is not an endorsement. Confirm licenses, prices and hours directly.</p>
+    <h3>The map</h3>
+    <p>Most of the 3,900+ waters come from OpenStreetMap and show where water is mapped, not whether it is public or legal to fish. Unverified ponds are hidden unless you turn them on.</p>
+    <h3>Your privacy</h3>
+    <p>"Near me" uses your location only on your phone. Saved lakes, your catch log and your trip plan are stored only on this phone. Nothing is sent to us.</p>
+    <h3>Install</h3>
+    <p>Add this guide to your home screen to open it like an app, even with weak signal. iPhone: tap Share, then "Add to Home Screen". Android: tap the browser menu, then "Install app".</p>
+    <h3>Credits</h3>
+    <p class="small">Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> (ODbL). Weather from the <a href="https://www.weather.gov/documentation/services-web-API" target="_blank" rel="noopener">National Weather Service</a>. Photos from Wikimedia Commons, credited on each photo. Stocking, reports, seasons and access from <a href="https://wildlifedepartment.com" target="_blank" rel="noopener">ODWC</a>. Rentals from <a href="https://www.travelok.com" target="_blank" rel="noopener">TravelOK</a>.</p>
+  </dialog>
 
   <script src="vendor/leaflet/leaflet.js"></script>
   <script src="vendor/markercluster/leaflet.markercluster.js"></script>
+  <script src="js/config.js"></script>
   <script src="data.js"></script>
   <script src="app.js"></script>
   <script src="map.js"></script>
-  <script src="js/config.js"></script>
   <script type="module" src="js/community.js"></script>
   <script>
     if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {

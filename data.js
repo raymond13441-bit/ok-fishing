@@ -227,6 +227,7 @@ const PHOTOS = {
   tenkiller: { file: "USACE Tenkiller Lake and Dam.jpg", author: "U.S. Army Corps of Engineers", license: "Public domain", alt: "Aerial view of Tenkiller Ferry Dam, where the Lower Illinois River begins" },
   neosho: { file: "Neosho River at Miami, OK..JPG", author: "Tig Steele", license: "CC BY-SA 4.0", licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0", alt: "The Neosho River running through Miami, Oklahoma" },
   texoma: { file: "Denison Dam spillway.jpg", author: "Jpowersok at English Wikipedia", license: "CC BY 2.5", licenseUrl: "https://creativecommons.org/licenses/by/2.5", alt: "The spillway at Denison Dam on Lake Texoma" },
+  keystone: { file: "Keystone Lake - panoramio.jpg", author: "console0", license: "CC BY-SA 3.0", licenseUrl: "https://creativecommons.org/licenses/by-sa/3.0", alt: "Keystone Lake, Oklahoma" },
   illinoisUpper: { file: "Illinois River Oklahoma.jpg", author: "U.S. Army Corps of Engineers", license: "Public domain", alt: "The Illinois River at the upper end of Tenkiller Ferry Lake" }
 };
 
@@ -366,6 +367,10 @@ WATERS.push(...NEW_SPOTS);
 
 // Photos for waters entered earlier
 WATERS.find(w => w.id === "lake-texoma").photo = PHOTOS.texoma;
+// Keystone Lake photo: console0, CC BY-SA 3.0 (license checked with the Commons API 2026-12-16)
+WATERS.find(w => w.id === "keystone-lake").photo = PHOTOS.keystone;
+// Each photo knows its key, so the site can use the copy in images/ (made by scripts/fetch-photos.mjs)
+for (const [k, p] of Object.entries(PHOTOS)) p.key = k;
 WATERS.find(w => w.id === "illinois-river-tahlequah").photo = PHOTOS.illinoisUpper;
 
 // ---------------------------------------------------------------
@@ -393,16 +398,34 @@ const ODWC_LISTED = [
 // ---------------------------------------------------------------
 SOURCES.odwcGuides = { name: "ODWC licensed fishing guides list", url: "https://www.wildlifedepartment.com/fishing/fishing-guides" };
 const GUIDES_CHECKED = "2026-12-16";
+// watersGuided = ODWC's text exactly as listed (kept for the record).
+// waters = the same list tidied for display: spacing fixed, obvious misspellings
+// corrected (Eufala -> Eufaula, Oolagah -> Oologah, "Lake Lake" -> "Lake"), and
+// linked to our lake card when we have one (id).
 const GUIDES = [
-  { business: "Beavers Bend Fly Fishing Guide Service", phone: "(580) 583-4412", watersGuided: "Lower Mountain Fork River", waterIds: ["lower-mountain-fork-river"] },
-  { business: "Captain Kinsey Guide Service", phone: "(405) 314-1882", watersGuided: "Lake Lake Thunderbird, South Canadian River, Konawa Lake, Arkansas River, Lower Mountain Fork River", waterIds: ["konawa-lake", "lower-mountain-fork-river"] },
-  { business: "Flatt Out Fishing", phone: "(918) 774-2782", watersGuided: "Lower Illinois River, San Juan River, Lower Mountain Fork River, Canadian River, Upper Illinois River", waterIds: ["lower-illinois-river", "lower-mountain-fork-river", "illinois-river-tahlequah"] },
-  { business: "Bennett's Fishing Guide Service", phone: "(405) 395-7393", watersGuided: "Eufaula Lake, Sardis Lake, Atoka Lake, Hugo Lake", waterIds: ["lake-eufaula"] },
-  { business: "Big News Charters Llc", phone: "(918) 617-3519", watersGuided: "Lake Eufaula", waterIds: ["lake-eufaula"] },
-  { business: "Chase Livingston", phone: "(918) 397-1002", watersGuided: "Oolagah, Kaw, Skiatook, Grand Lake, Eufaula", waterIds: ["kaw-lake", "grand-lake", "lake-eufaula"] },
-  { business: "Keystone Lake Paddlefish Charters", phone: "(918) 798-6425", watersGuided: "Keystone,Kaw,Grand,Ft Gibson, Skiatook, Eufala", waterIds: ["keystone-lake", "kaw-lake", "grand-lake", "lake-eufaula"] },
-  { business: "Lucky Catz Fishing", phone: "(405) 679-8646", watersGuided: "Arkansas River, Keystone, Kaw, Overholser", waterIds: ["keystone-lake", "kaw-lake"] },
-  { business: "Hooked Up", phone: "(918) 314-8119", watersGuided: "Grand Lake", waterIds: ["grand-lake"] }
+  { business: "Beavers Bend Fly Fishing Guide Service", phone: "(580) 583-4412", watersGuided: "Lower Mountain Fork River",
+    waters: [{ name: "Lower Mountain Fork River", id: "lower-mountain-fork-river" }], waterIds: ["lower-mountain-fork-river"] },
+  { business: "Captain Kinsey Guide Service", phone: "(405) 314-1882", watersGuided: "Lake Lake Thunderbird, South Canadian River, Konawa Lake, Arkansas River, Lower Mountain Fork River",
+    waters: [{ name: "Lake Thunderbird" }, { name: "South Canadian River" }, { name: "Konawa Lake", id: "konawa-lake" }, { name: "Arkansas River" }, { name: "Lower Mountain Fork River", id: "lower-mountain-fork-river" }],
+    waterIds: ["konawa-lake", "lower-mountain-fork-river"] },
+  { business: "Flatt Out Fishing", phone: "(918) 774-2782", watersGuided: "Lower Illinois River, San Juan River, Lower Mountain Fork River, Canadian River, Upper Illinois River",
+    waters: [{ name: "Lower Illinois River", id: "lower-illinois-river" }, { name: "San Juan River" }, { name: "Lower Mountain Fork River", id: "lower-mountain-fork-river" }, { name: "Canadian River" }, { name: "Upper Illinois River", id: "illinois-river-tahlequah" }],
+    waterIds: ["lower-illinois-river", "lower-mountain-fork-river", "illinois-river-tahlequah"] },
+  { business: "Bennett's Fishing Guide Service", phone: "(405) 395-7393", watersGuided: "Eufaula Lake, Sardis Lake, Atoka Lake, Hugo Lake",
+    waters: [{ name: "Lake Eufaula", id: "lake-eufaula" }, { name: "Sardis Lake" }, { name: "Atoka Lake" }, { name: "Hugo Lake" }], waterIds: ["lake-eufaula"] },
+  { business: "Big News Charters Llc", phone: "(918) 617-3519", watersGuided: "Lake Eufaula",
+    waters: [{ name: "Lake Eufaula", id: "lake-eufaula" }], waterIds: ["lake-eufaula"] },
+  { business: "Chase Livingston", phone: "(918) 397-1002", watersGuided: "Oolagah, Kaw, Skiatook, Grand Lake, Eufaula",
+    waters: [{ name: "Oologah Lake" }, { name: "Kaw Lake", id: "kaw-lake" }, { name: "Skiatook Lake" }, { name: "Grand Lake", id: "grand-lake" }, { name: "Lake Eufaula", id: "lake-eufaula" }],
+    waterIds: ["kaw-lake", "grand-lake", "lake-eufaula"] },
+  { business: "Keystone Lake Paddlefish Charters", phone: "(918) 798-6425", watersGuided: "Keystone,Kaw,Grand,Ft Gibson, Skiatook, Eufala",
+    waters: [{ name: "Keystone Lake", id: "keystone-lake" }, { name: "Kaw Lake", id: "kaw-lake" }, { name: "Grand Lake", id: "grand-lake" }, { name: "Fort Gibson Lake" }, { name: "Skiatook Lake" }, { name: "Lake Eufaula", id: "lake-eufaula" }],
+    waterIds: ["keystone-lake", "kaw-lake", "grand-lake", "lake-eufaula"] },
+  { business: "Lucky Catz Fishing", phone: "(405) 679-8646", watersGuided: "Arkansas River, Keystone, Kaw, Overholser",
+    waters: [{ name: "Arkansas River" }, { name: "Keystone Lake", id: "keystone-lake" }, { name: "Kaw Lake", id: "kaw-lake" }, { name: "Lake Overholser" }],
+    waterIds: ["keystone-lake", "kaw-lake"] },
+  { business: "Hooked Up", phone: "(918) 314-8119", watersGuided: "Grand Lake",
+    waters: [{ name: "Grand Lake", id: "grand-lake" }], waterIds: ["grand-lake"] }
 ];
 
 // ---------- Boat rentals (TravelOK, the state tourism site) ----------
@@ -435,6 +458,10 @@ const BOAT_RENTALS = [
 
 // Header photo for Lake Texoma (license checked with the Commons API; see PHOTOS above)
 WATERS.find(w => w.id === "lake-texoma").photo = PHOTOS.texoma;
+// Keystone Lake photo: console0, CC BY-SA 3.0 (license checked with the Commons API 2026-12-16)
+WATERS.find(w => w.id === "keystone-lake").photo = PHOTOS.keystone;
+// Each photo knows its key, so the site can use the copy in images/ (made by scripts/fetch-photos.mjs)
+for (const [k, p] of Object.entries(PHOTOS)) p.key = k;
 
 // Regulation pages we link to (never copy limits onto this site)
 SOURCES.odwcLimits = { name: "ODWC Statewide Daily & Size Limits", url: "https://wildlifedepartment.com/fishing/regs/statewide-daily-size-limits" };

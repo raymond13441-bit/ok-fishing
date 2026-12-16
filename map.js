@@ -14,16 +14,19 @@ const HEAT_STYLE = {
 };
 const NEAR_MILES = 25; // "Near me" = within 25 miles in a straight line (not drive time)
 
-const map = L.map("map", { preferCanvas: true, zoomControl: false });
+const map = L.map("map", { preferCanvas: true, zoomControl: false, center: [35.5, -98.5], zoom: 6 });
 L.control.zoom({ position: "bottomright" }).addTo(map);
-map.fitBounds(OK_BOUNDS);
+// The Map tab starts hidden (zero size), so the Oklahoma view is set the first time it opens.
+let mapFitted = false;
 L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
   maxZoom: 18,
   attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors (ODbL)'
 }).addTo(map);
 
 const clusters = L.markerClusterGroup({
-  chunkedLoading: true, showCoverageOnHover: false, maxClusterRadius: 50,
+  chunkedLoading: true, showCoverageOnHover: false,
+  // Smaller clusters when zoomed out, so the statewide view shows where the water is
+  maxClusterRadius: z => (z <= 7 ? 28 : 45), disableClusteringAtZoom: 12,
   // A cluster turns gold when it holds a "Biting now" water, so hot spots stand out statewide
   iconCreateFunction: c => {
     const kids = c.getAllChildMarkers();
@@ -42,6 +45,9 @@ const fCount = document.getElementById("f-count");
 const fResults = document.getElementById("f-results");
 const chips = [...document.querySelectorAll(".fchip[data-f]")];
 const active = new Set();
+const fLegendBtn = document.getElementById("legend-btn");
+const fListBtn = document.getElementById("list-toggle");
+const mapList = document.getElementById("map-list");
 
 let ALL = [];        // every water as a plain object
 let markersById = {};
@@ -80,10 +86,15 @@ function fromOsm(f) {
   };
 }
 
+// The 3,900-water file is only fetched when the map (or a lake from it) is needed,
+// so Today opens fast on weak lake-side signal.
+let watersPromise = null;
+function ensureWaters() { return watersPromise || (watersPromise = loadWaters()); }
 async function loadWaters() {
   const curated = WATERS.filter(w => w.lat).map(fromCurated);
   const odwc = (typeof ODWC_LISTED !== "undefined" ? ODWC_LISTED : []).map(fromOdwc);
   let osm = [];
+  ALL = [...curated, ...odwc];
   try {
     const res = await fetch("data/waters.geojson");
     if (res.ok) osm = (await res.json()).features.map(fromOsm);
@@ -102,7 +113,7 @@ async function loadWaters() {
   const deduped = osm.filter(o => !linked.has(o.osm) && !known.some(c =>
     sameWater(c, o) || (c.odwc && distanceKm(c, o) < 0.3)));
   const odwcNew = odwc.filter(o => !curated.some(c => sameWater(c, o)));
-  ALL = [...curated, ...odwcNew, ...deduped];
+  ALL = [...curated, ...odwcNew, ...deduped, ...ALL.filter(w => w.community)];
   fName.placeholder = `Search ${ALL.length.toLocaleString()} lakes, rivers and ponds`;
   fillSelects();
   applyFilters();
@@ -132,6 +143,8 @@ function matches(w) {
     const def = SPECIES_DEFS.find(d => d.key === fSpecies.value);
     if (!(w.species || []).some(s => def.match.test(s))) return false;
   }
+  // Unverified ponds (mapped only, no source) are hidden unless asked for: they are often private
+  if (!active.has("unverified") && w.heat === "none" && w.type === "pond" && !q) return false;
   if (active.has("hot") && w.heat !== "hot") return false;
   if (active.has("sourced") && !w.curated && !w.odwc && !w.community) return false;
   if (active.has("rentals") && !w.rentals) return false;
@@ -156,8 +169,11 @@ function applyFilters() {
   markersById = {};
   clusters.addLayers(shown.map(w => (markersById[w.id] = makeMarker(w))));
   const extra = active.has("near") && mapLoc ? ` within ${NEAR_MILES} mi (straight line)` : "";
-  fCount.textContent = `${shown.length.toLocaleString()} of ${ALL.length.toLocaleString()} waters${extra}`;
-  if (fSpecies.value) fCount.textContent += " · species filter shows only waters with sourced species info";
+  const filtering = [...active].some(f => f !== "unverified") || fType.value || fCounty.value || fSpecies.value;
+  fCount.hidden = !filtering;
+  fCount.textContent = `${shown.length.toLocaleString()} waters${extra}`;
+  if (fSpecies.value) fCount.textContent += " with sourced species info";
+  renderMapList(shown);
   if (fName.value.trim().length >= 2) {
     fResults.innerHTML = shown.slice(0, 8).map(w =>
       `<li><button type="button" data-id="${escapeHtml(w.id)}">${escapeHtml(w.name)} <small>${escapeHtml(w.type)} · ${escapeHtml(w.county)}</small></button></li>`).join("");
@@ -204,17 +220,54 @@ fResults.addEventListener("click", e => {
   if (w) { fResults.innerHTML = ""; fName.blur(); focusWater(w); history.replaceState(null, "", "#map"); }
 });
 
-// Leaflet needs a size refresh when its tab becomes visible
-document.addEventListener("view-shown", e => {
-  if (e.detail !== "map") return;
-  setTimeout(() => {
-    map.invalidateSize();
-    if (window.pendingMapFocus) {
-      const w = ALL.find(x => x.id === window.pendingMapFocus);
-      window.pendingMapFocus = null;
-      if (w) map.setView([w.lat, w.lng], 12);
-    }
-  }, 50);
+// ---------- List view (and the left column on wide screens) ----------
+const HEAT_LABEL = { hot: "🔥 Biting", recent: "ODWC report", sourced: "Sourced", none: "Mapped only" };
+function renderMapList(shown) {
+  if (fListBtn.getAttribute("aria-pressed") !== "true" && window.innerWidth < 1000) return;
+  const rank = { hot: 0, recent: 1, sourced: 2, none: 3 };
+  const rows = shown.slice().sort((a, b) => rank[a.heat] - rank[b.heat] ||
+    (mapLoc ? distanceMi(mapLoc, a) - distanceMi(mapLoc, b) : a.name.localeCompare(b.name))).slice(0, 150);
+  mapList.innerHTML = `<ul class="rows">${rows.map(w => `<li class="row"><button type="button" data-id="${escapeHtml(w.id)}">${escapeHtml(w.name)}</button>
+    <span class="heat-chip h-${w.heat}">${HEAT_LABEL[w.heat]}</span>${mapLoc ? `<span class="dist">${Math.round(distanceMi(mapLoc, w))} mi</span>` : ""}
+    <div class="row-detail">${escapeHtml(w.type)} · ${escapeHtml(w.county)}</div></li>`).join("")}</ul>
+    ${shown.length > rows.length ? `<p class="tiny muted">Showing ${rows.length} of ${shown.length.toLocaleString()}. Search or filter to narrow it down.</p>` : ""}`;
+}
+fListBtn.addEventListener("click", () => {
+  const on = fListBtn.getAttribute("aria-pressed") !== "true";
+  fListBtn.setAttribute("aria-pressed", String(on));
+  document.body.classList.toggle("map-list-open", on);
+  fListBtn.textContent = on ? "🗺" : "☰";
+  fListBtn.setAttribute("aria-label", on ? "Show the map" : "Show as a list");
+  if (on) renderMapList(ALL.filter(matches)); else setTimeout(() => map.invalidateSize(), 50);
+});
+mapList.addEventListener("click", e => {
+  const b = e.target.closest("button[data-id]"); if (!b) return;
+  const w = ALL.find(x => x.id === b.dataset.id); if (!w) return;
+  if (window.innerWidth < 1000 && fListBtn.getAttribute("aria-pressed") === "true") fListBtn.click();
+  focusWater(w); history.replaceState(null, "", "#map");
+});
+fLegendBtn.addEventListener("click", () => {
+  const legend = document.getElementById("map-legend");
+  legend.hidden = !legend.hidden; fLegendBtn.setAttribute("aria-expanded", String(!legend.hidden));
 });
 
-loadWaters();
+// Leaflet needs a size refresh when its tab becomes visible; the first time, fit Oklahoma
+document.addEventListener("view-shown", async e => {
+  if (e.detail !== "map") return;
+  ensureWaters();
+  await new Promise(r => requestAnimationFrame(() => setTimeout(r, 30)));
+  map.invalidateSize();
+  if (!mapFitted) {
+    // Phones: zoom 6 on the main body of the state (the panhandle is one swipe away)
+    if (map.getSize().x < 600) map.setView([35.45, -97.4], 6); else map.fitBounds(OK_BOUNDS);
+    mapFitted = true;
+  }
+  if (window.pendingMapFocus) {
+    await ensureWaters();
+    const w = ALL.find(x => x.id === window.pendingMapFocus);
+    window.pendingMapFocus = null;
+    if (w) map.setView([w.lat, w.lng], 12);
+  }
+});
+// Curated and ODWC pins are ready at once; imported waters load when the map is first opened
+ALL = [...WATERS.filter(w => w.lat).map(fromCurated), ...(typeof ODWC_LISTED !== "undefined" ? ODWC_LISTED : []).map(fromOdwc)];

@@ -7,6 +7,7 @@ on:
   push:
     paths:
       - "scripts/**"
+      - "data.js"
       - ".github/workflows/import-waters.yml"
 
 permissions:
@@ -40,10 +41,10 @@ jobs:
       - name: Build data/waters.geojson
         run: |
           cd scripts && npm install --no-audit --no-fund
-          node build-waters.mjs ../water.geojsonseq ../data/waters.geojson ../data/waters-meta.json ../counties.geojson ../data/town-check.json
+          node build-waters.mjs ../water.geojsonseq ../data/waters.geojson ../data/waters-meta.json ../counties.geojson ../data/town-check.json ../data/outlines.json ../data.js
       - name: Commit if changed
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/waters.geojson data/waters-meta.json data/town-check.json
+          git add data/waters.geojson data/waters-meta.json data/town-check.json data/outlines.json
           git diff --cached --quiet || (git commit -m "Update waters from OpenStreetMap" && git pull --rebase && git push)

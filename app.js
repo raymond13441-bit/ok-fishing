@@ -10,7 +10,9 @@
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const $ = id => document.getElementById(id);
 const DAY = 86400000;
-const daysAgo = date => Math.floor((Date.now() - new Date(date + "T12:00:00").getTime()) / DAY);
+// Whole calendar days between a report date ("2026-12-13") and today on this phone
+const ymdUTC = d => Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
+const daysAgo = date => { const [y, m, d] = date.split("-").map(Number); return Math.round((ymdUTC(new Date()) - Date.UTC(y, m - 1, d)) / DAY); };
 const niceDate = date => new Date(date + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" });
 const agoText = d => d <= 0 ? "today" : d === 1 ? "yesterday" : `${d} days ago`;
 const mapsLink = (lat, lng) => `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
@@ -19,8 +21,9 @@ const mapsLink = (lat, lng) => `https://www.google.com/maps/search/?api=1&query=
 function sourceLink(key) {
   const s = SOURCES[key];
   if (!s) return "<em>(source missing, do not trust)</em>";
-  return `<a href="${s.url}" target="_blank" rel="noopener">${s.name}</a>`;
+  return `<a class="srclink" href="${s.url}" target="_blank" rel="noopener">${s.name}</a>`;
 }
+const srcLine = (html) => `<small class="src"><span aria-hidden="true">ⓘ</span> ${html}</small>`;
 
 // ---------- Report heat ----------
 const HOT_DAYS = 21;      // "Biting now" = Good/Excellent ODWC report within 3 weeks
@@ -61,14 +64,14 @@ function stockingHtml(water) {
   if (!water.stocking || water.stocking.length === 0) return "";
   const rows = water.stocking.map(s => `
     <li><strong>${s.species}</strong>: ${s.number.toLocaleString()} fish, ${s.sizeInches} in (${s.year})
-      <small class="src">Source: ${sourceLink(s.source)}</small></li>`).join("");
+      ${srcLine(sourceLink(s.source))}</li>`).join("");
   return `<div class="block verified"><h4><span class="badge badge-verified">Verified</span> Stocking</h4><ul>${rows}</ul></div>`;
 }
 function highlightsHtml(water) {
   if (!water.highlights || water.highlights.length === 0) return "";
   const rows = water.highlights.map(h => `
     <li><strong>${h.species}</strong>: ${h.season}<br>${h.where}
-      <small class="src">Source: ${sourceLink(h.source)}</small></li>`).join("");
+      ${srcLine(sourceLink(h.source))}</li>`).join("");
   return `<div class="block report"><h4><span class="badge badge-report">ODWC</span> Species and seasons</h4><ul>${rows}</ul></div>`;
 }
 function levelHtml(water) {
@@ -84,32 +87,33 @@ function reportsHtml(water) {
     reports.map(r => `
     <p><strong>${r.date}</strong>: ${r.conditions}</p>
     <ul>${r.catches.map(c => `<li><strong>${c.species}</strong> (${c.rating}): ${c.baits}</li>`).join("")}</ul>
-    <small class="src">Source: ${sourceLink(r.source)}. A snapshot from that date, not a guarantee.</small>`).join("") + `</div>`;
+    ${srcLine(sourceLink(r.source))}`).join("") + `</div>`;
 }
 function accessHtml(water) {
   if (!water.facilities && !water.permits) return "";
   return `<div class="block verified"><h4><span class="badge badge-verified">Verified</span> Access and facilities</h4>
     ${water.accessTypes ? `<p class="chips">${water.accessTypes.map(a => `<span class="chip">${a}</span>`).join("")}</p>` : ""}
-    ${water.facilities ? `<p>${water.facilities} <small class="src">Source: ${sourceLink(water.facilitiesSource)}</small></p>` : ""}
-    ${water.permits ? `<p><strong>Permits:</strong> ${water.permits} <small class="src">Source: ${sourceLink(water.permitsSource)}</small></p>` : ""}
+    ${water.facilities ? `<p>${water.facilities} ${srcLine(sourceLink(water.facilitiesSource))}</p>` : ""}
+    ${water.permits ? `<p><strong>Permits:</strong> ${water.permits} ${srcLine(sourceLink(water.permitsSource))}</p>` : ""}
   </div>`;
 }
 const guidesFor = id => (typeof GUIDES !== "undefined" ? GUIDES : []).filter(g => g.waterIds.includes(id));
 const rentalsFor = id => (typeof BOAT_RENTALS !== "undefined" ? BOAT_RENTALS : []).filter(r => r.waterIds.includes(id));
 const telLink = phone => `<a href="tel:${phone.replace(/[^0-9]/g, "")}">${phone}</a>`;
-function guidesHtml(water) {
+const callBtn = phone => `<a class="btn btn-small btn-call" href="tel:${phone.replace(/[^0-9]/g, "")}">📞 ${phone}</a>`;
+const lakeLinks = list => list.map(x => x.id ? `<a href="#lake/${x.id}">${x.name}</a>` : x.name).join(", ");
+function guidesHtml(water, exceptId) {
   const list = guidesFor(water.id);
   if (!list.length) return "";
-  return `<div class="block report"><h4><span class="badge badge-report">ODWC list</span> Licensed fishing guides</h4>
-    <ul>${list.map(g => `<li><strong>${g.business}</strong>, ${telLink(g.phone)}<br><small>Waters guided (as listed by ODWC): ${g.watersGuided}</small></li>`).join("")}</ul>
-    <small class="src">Source: ${sourceLink("odwcGuides")}, checked ${GUIDES_CHECKED}. Listed as licensed by ODWC; not an endorsement. Confirm the license is current before you book. The ODWC list may include more guides for this water.</small></div>`;
+  return `<div class="block report"><h4><span class="badge badge-report">ODWC list</span> Licensed guides</h4>
+    <ul class="plain">${list.map(g => `<li><strong>${g.business}</strong> ${callBtn(g.phone)}<br><small>Guides (as listed by ODWC): ${lakeLinks(g.waters)}</small></li>`).join("")}</ul>
+    ${srcLine(`${sourceLink("odwcGuides")}, checked ${GUIDES_CHECKED}`)}</div>`;
 }
 function rentalsHtml(water) {
   const list = rentalsFor(water.id);
   if (!list.length) return "";
   return `<div class="block verified"><h4><span class="badge badge-verified">Verified</span> Boat rentals</h4>
-    <ul>${list.map(r => `<li><strong>${r.business}</strong>, ${r.town}, ${telLink(r.phone)}<br><small>${r.rentals.join(", ")} · <a href="${r.url}" target="_blank" rel="noopener">TravelOK listing</a></small></li>`).join("")}</ul>
-    <small class="src">Checked ${RENTALS_CHECKED}. Call ahead for prices and availability.</small></div>`;
+    <ul class="plain">${list.map(r => `<li><strong>${r.business}</strong>, ${r.town} ${callBtn(r.phone)}<br><small>${r.rentals.join(", ")}</small> ${srcLine(`<a class="srclink" href="${r.url}" target="_blank" rel="noopener">TravelOK listing</a>, checked ${RENTALS_CHECKED}`)}</li>`).join("")}</ul></div>`;
 }
 function guideHtml(water) {
   if (!water.guideNotes || water.guideNotes.length === 0) return "";
@@ -120,13 +124,32 @@ function locationHtml(water) {
   return `<p class="small muted">Location: ${water.lat}, ${water.lng} ·
     pin source: ${sourceLink(water.locationSource)}${water.locationNote ? "<br>" + water.locationNote : ""}</p>`;
 }
+let OUTLINES = {};
+fetch("data/outlines.json").then(r => r.ok ? r.json() : null).then(d => {
+  if (!d || !d.outlines) return;
+  OUTLINES = d.outlines;
+  document.dispatchEvent(new CustomEvent("outlines-loaded"));
+}).catch(() => {});
+function photoSrc(p, width) { return p.key ? `images/${p.key}-${width >= 800 ? 1000 : 480}.jpg` : commonsImg(p.file, width); }
+function imgTag(p, width, attrs = "") {
+  return `<img src="${photoSrc(p, width)}" data-fallback="${commonsImg(p.file, width)}" onerror="if(this.dataset.fallback&&this.src!==this.dataset.fallback){this.src=this.dataset.fallback}else{this.style.visibility='hidden'}" alt="${p.alt}" ${attrs}>`;
+}
+function outlineSvg(water) {
+  const o = (water.osmIds || []).map(id => OUTLINES[id]).find(Boolean);
+  if (!o) return `<svg class="art-waves" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 22 Q12 16 25 22 T50 22 T75 22 T100 22 V40 H0Z"/><path d="M0 30 Q12 25 25 30 T50 30 T75 30 T100 30 V40 H0Z"/></svg>`;
+  const pad = 6;
+  return `<svg class="art-outline" viewBox="${-pad} ${-pad} ${o.w + pad * 2} ${o.h + pad * 2}" aria-hidden="true">${o.paths.map(d => `<path d="${d}" class="${o.kind}"/>`).join("")}</svg>`;
+}
 function photoHtml(water, cls = "card-photo") {
   const p = water.photo;
-  if (!p) return `<div class="${cls} card-photo-empty" aria-hidden="true"><span>${water.type}</span></div>`;
+  if (!p) {
+    const hasOutline = (water.osmIds || []).some(id => OUTLINES[id]);
+    return `<figure class="${cls} art" aria-hidden="true">${outlineSvg(water)}${hasOutline ? `<figcaption class="art-credit">Outline © OpenStreetMap</figcaption>` : ""}</figure>`;
+  }
   const license = p.licenseUrl ? `<a href="${p.licenseUrl}" target="_blank" rel="noopener">${p.license}</a>` : p.license;
   return `<figure class="${cls}">
-      <img src="${commonsImg(p.file, 800)}" alt="${p.alt}" loading="lazy" decoding="async" width="800" height="500">
-      <figcaption>Photo: ${p.author}, ${license}, <a href="${commonsPage(p.file)}" target="_blank" rel="noopener">Commons</a></figcaption>
+      ${imgTag(p, 800, 'loading="lazy" decoding="async" width="800" height="500"')}
+      <figcaption>${p.author}, ${license}, <a href="${commonsPage(p.file)}" target="_blank" rel="noopener">Commons</a></figcaption>
     </figure>`;
 }
 function speciesList(water) {
@@ -139,41 +162,46 @@ function speciesList(water) {
   return [...new Set(names)];
 }
 
+// ODWC conditions text ("1 ft above normal, falling, clear, 48°F") -> numbers you can scan
+function parseConditions(text) {
+  const t = String(text || "");
+  const temp = t.match(/(\d+)\s*°\s*F/i);
+  const lvl = t.match(/(\d+(?:\.\d+)?)\s*(?:ft|feet)\s*(above|below)\s*normal/i);
+  const trend = /falling/i.test(t) ? "↓" : /rising/i.test(t) ? "↑" : /stable/i.test(t) ? "→" : "";
+  const clarity = (t.match(/\b(clear|murky|muddy|stained|dingy)\b/i) || [])[1];
+  return {
+    temp: temp ? `${temp[1]}°F` : null,
+    level: lvl ? `${lvl[2] === "above" ? "+" : "−"}${lvl[1]} ft` : /normal level/i.test(t) ? "Normal" : null,
+    trend, trendWord: trend === "↓" ? "falling" : trend === "↑" ? "rising" : trend === "→" ? "stable" : "",
+    clarity: clarity ? clarity[0].toUpperCase() + clarity.slice(1).toLowerCase() : null
+  };
+}
+function statsHtml(r, extra = "") {
+  const c = parseConditions(r.conditions);
+  const tiles = [
+    c.temp && `<div class="stat"><b>${c.temp}</b><span>Water</span></div>`,
+    c.level && `<div class="stat"><b>${c.level} ${c.trend}</b><span>Level${c.trendWord ? ", " + c.trendWord : ""}</span></div>`,
+    c.clarity && `<div class="stat"><b>${c.clarity}</b><span>Clarity</span></div>`,
+    extra
+  ].filter(Boolean);
+  return `<div class="stats">${tiles.join("")}</div>`;
+}
+
 // "Fish it like this": plain steps built only from the latest ODWC report (verbatim baits)
 function fishItHtml(water) {
   const r = latestReport(water);
   if (!r) return "";
   const steps = r.catches.slice().sort((a, b) => (RATING_SCORE[b.rating] ?? 0) - (RATING_SCORE[a.rating] ?? 0));
   return `<div class="block fish-it"><h4><span class="badge badge-report">ODWC</span> Fish it like this</h4>
-    <p class="small"><strong>Water:</strong> ${r.conditions}</p>
-    <ol>${steps.map(c => `<li><strong>${c.species}</strong> <span class="rating r-${c.rating.toLowerCase()}">${c.rating}</span><br>Use ${c.baits}.</li>`).join("")}</ol>
-    <small class="src">From ${sourceLink(r.source)}, ${niceDate(r.date)} (${agoText(daysAgo(r.date))}). What ODWC saw working that week, not a guarantee.</small></div>`;
+    ${statsHtml(r, `<div class="stat wind-stat" data-wind-for="${water.id}"><b>…</b><span>Wind now</span></div>`)}
+    <ol>${steps.map(c => `<li><strong>${c.species}</strong> <span class="rating r-${c.rating.toLowerCase()}">${c.rating}</span><br>${c.baits}</li>`).join("")}</ol>
+    ${srcLine(`${sourceLink(r.source)}, ${niceDate(r.date)} (${agoText(daysAgo(r.date))})`)}</div>`;
 }
-
-// ---------- Researched-spot cards (Species tab list) ----------
-function cardHtml(water) {
-  const species = speciesList(water).slice(0, 4);
-  const place = [water.town, water.county ? `${water.county} County` : ""].filter(Boolean).join(" · ");
-  return `
-  <article class="spot-card" id="${water.id}">
-    <a class="card-link" href="#lake/${water.id}" aria-label="Open ${esc(water.name)}">
-      ${photoHtml(water)}
-    </a>
-    <div class="card-body">
-      <p class="card-type">${water.type}${water.access && water.access !== "unknown" ? " · " + water.access : ""}</p>
-      <h3><a href="#lake/${water.id}">${water.name}</a></h3>
-      <p class="card-place">${place}</p>
-      ${hotBadgeHtml(water)} ${reportAgeHtml(water)}
-      ${species.length ? `<p class="chips">${species.map(s => `<span class="chip chip-fish">${s}</span>`).join("")}</p>` : ""}
-    </div>
-  </article>`;
-}
-function renderList(filterText) {
-  const q = (filterText || "").toLowerCase().trim();
-  const ordered = [...WATERS].sort((a, b) => (b.description ? 1 : 0) - (a.description ? 1 : 0));
-  const hits = ordered.filter(w => [w.name, w.county, w.town, w.type, ...speciesList(w),
-    ...(w.reports || []).flatMap(r => r.catches.map(c => c.baits))].join(" ").toLowerCase().includes(q));
-  $("water-list").innerHTML = hits.length ? hits.map(cardHtml).join("") : "<p class='muted'>No spots match that search.</p>";
+// Older reports only: the latest one is already shown in "Fish it like this"
+function olderReportsHtml(water) {
+  const latest = latestReport(water);
+  const older = (water.reports || []).filter(r => r !== latest);
+  return older.length ? reportsHtml({ reports: older }) : "";
 }
 
 // ---------- Species definitions (field guide) ----------
@@ -214,15 +242,16 @@ function watersForSpecies(def) {
     : 0;
   return out.sort((a, b) => score(b) - score(a));
 }
-function speciesWaterRow(x) {
+function speciesWaterRow(x, detailed) {
+  const dist = userLoc ? `<span class="dist">${Math.round(distanceMi(userLoc, x.w))} mi</span>` : "";
   if (x.kind === "report") {
     const hot = daysAgo(x.date) <= HOT_DAYS && HOT_RATINGS.has(x.rating);
-    return `<li><a href="#lake/${x.w.id}"><strong>${x.w.name}</strong></a> ${hot ? "<span class='mini-hot'>🔥</span>" : ""}
-      <span class="rating r-${x.rating.toLowerCase()}">${x.rating}</span>
-      <br><small>${x.baits} · ODWC report ${niceDate(x.date)}</small></li>`;
+    return `<li class="row"><a href="#lake/${x.w.id}">${x.w.name}</a>${hot ? " <span class='mini-hot' title='Biting now'>🔥</span>" : ""}
+      <span class="rating r-${x.rating.toLowerCase()}">${x.rating}</span>${dist}
+      ${detailed ? `<div class="row-detail">${x.baits} ${srcLine(`${sourceLink(x.source)}, ${niceDate(x.date)}`)}</div>` : ""}</li>`;
   }
-  return `<li><a href="#lake/${x.w.id}"><strong>${x.w.name}</strong></a> <span class="tag">Researched</span>
-    <br><small>${x.season} · ${sourceLink(x.source)}</small></li>`;
+  return `<li class="row"><a href="#lake/${x.w.id}">${x.w.name}</a> <span class="rating r-season">${x.season.length > 22 ? "In season guide" : x.season}</span>${dist}
+    ${detailed ? `<div class="row-detail">${x.season}. ${x.where} ${srcLine(sourceLink(x.source))}</div>` : ""}</li>`;
 }
 
 // ---------- Today ----------
@@ -234,10 +263,13 @@ function distanceMi(a, b) {
   return 2 * R * Math.asin(Math.sqrt(h));
 }
 function renderFreshness() {
-  const dates = WATERS.flatMap(w => (w.reports || []).map(r => r.date)).sort();
+  const reported = WATERS.filter(w => (w.reports || []).length);
+  const dates = reported.flatMap(w => w.reports.map(r => r.date)).sort();
   const newest = dates[dates.length - 1];
+  const hotCount = WATERS.filter(w => hotInfo(w).length).length;
   $("freshness").innerHTML = newest
-    ? `<span class="fresh-dot ${daysAgo(newest) > 7 ? "stale" : ""}"></span> Newest ODWC report in this guide: <strong>${niceDate(newest)}</strong> (${agoText(daysAgo(newest))}). ${sourceLink("odwcReports")}`
+    ? `<span class="fresh-dot ${daysAgo(newest) > 7 ? "stale" : ""}"></span>
+       <span><strong>${reported.length} lakes</strong> have ODWC reports in this guide${hotCount ? `, ${hotCount} biting now` : ""} · newest ${niceDate(newest)} (${agoText(daysAgo(newest))})</span>`
     : "No ODWC reports entered yet.";
 }
 function bestBetCandidates() {
@@ -251,40 +283,37 @@ function bestBetCandidates() {
   }
   return out;
 }
-function renderBestBet() {
-  let list = bestBetCandidates();
-  if (!list.length) { $("best-bet").innerHTML = "<p>No ODWC reports entered yet.</p>"; return; }
+// Top bets, swiped sideways: nearest first once we know where you are, otherwise best rated
+function renderBets() {
+  const list = bestBetCandidates();
+  if (!list.length) { $("bets").innerHTML = "<p>No ODWC reports entered yet.</p>"; return; }
   if (userLoc) list.forEach(x => x.mi = distanceMi(userLoc, x.w));
-  list.sort((a, b) => userLoc && a.hot === b.hot ? a.mi - b.mi : b.score - a.score);
-  const b = list[0];
-  const bb = $("best-bet");
-  bb.classList.remove("skeleton");
-  bb.innerHTML = `
-    ${b.w.photo ? `<img class="bb-img" src="${commonsImg(b.w.photo.file, 900)}" alt="${b.w.photo.alt}">` : ""}
-    <div class="bb-shade"></div>
-    <div class="bb-content">
-      <p class="bb-eyebrow">${userLoc ? `Best bet near you · ${Math.round(b.mi)} mi` : "Best bet in Oklahoma"}</p>
-      <h2 class="bb-title">${b.w.name}</h2>
-      <p class="bb-line"><span class="bb-species">${b.c.species}</span> ${b.hot ? `<span class="bb-hot">🔥 Biting now</span>` : `<span class="bb-stale">${b.c.rating}, latest report</span>`}</p>
-      <p class="bb-bait">Top bait: ${b.c.baits}</p>
-      <p class="bb-src">ODWC report, ${niceDate(b.r.date)} (${agoText(daysAgo(b.r.date))}) · <a href="${SOURCES[b.r.source].url}" target="_blank" rel="noopener">source</a></p>
-      <p class="btn-row">
-        <a class="btn btn-primary" href="${mapsLink(b.w.lat, b.w.lng)}" target="_blank" rel="noopener">Directions</a>
-        <a class="btn btn-ghost" href="#lake/${b.w.id}">Lake card</a>
-      </p>
-    </div>
-    ${b.w.photo ? `<p class="bb-credit">Photo: ${b.w.photo.author}, ${b.w.photo.license}</p>` : ""}`;
+  list.sort((a, b) => userLoc ? a.mi - b.mi : b.score - a.score);
+  $("bets").innerHTML = list.slice(0, 5).map((b, i) => `
+    <article class="bet-card ${b.hot ? "is-hot" : ""}">
+      ${b.w.photo ? imgTag(b.w.photo, 800, `class="bet-img" ${i ? 'loading="lazy"' : ""}`) : `<div class="bet-img art">${outlineSvg(b.w)}</div>`}
+      <div class="bet-shade"></div>
+      <div class="bet-body">
+        <p class="bet-eyebrow">${userLoc ? `${Math.round(b.mi)} mi away` : i === 0 ? "Best bet in Oklahoma" : `#${i + 1} in Oklahoma`}</p>
+        <h2 class="bet-title"><a href="#lake/${b.w.id}">${b.w.name}</a></h2>
+        <p class="bet-line">${b.hot ? `<span class="bet-hot">🔥 Biting</span>` : ""}<span class="rating r-${b.c.rating.toLowerCase()}">${b.c.rating}</span> ${b.c.species}</p>
+        ${statsHtml(b.r, `<div class="stat wind-stat" data-wind-for="${b.w.id}"><b>…</b><span>Wind now</span></div>`)}
+        <p class="bet-bait">${b.c.baits}</p>
+        <p class="bet-foot"><a class="btn btn-small btn-primary" href="${mapsLink(b.w.lat, b.w.lng)}" target="_blank" rel="noopener">Directions</a>
+          <span class="bet-src">ODWC · ${niceDate(b.r.date)} · ${agoText(daysAgo(b.r.date))}</span></p>
+      </div>
+      ${b.w.photo ? `<p class="bet-credit">${b.w.photo.author}, ${b.w.photo.license}</p>` : ""}
+    </article>`).join("");
+  list.slice(0, 5).forEach(b => loadWind(b.w));
 }
 const RAIL_KEYS = ["trout", "paddlefish", "crappie", "catfish", "white-bass", "striper", "largemouth", "sunfish"];
 function renderRail() {
-  $("species-rail").innerHTML = RAIL_KEYS.map(k => SPECIES_DEFS.find(d => d.key === k)).map(def => {
-    const top = watersForSpecies(def).slice(0, 3);
-    return `<article class="rail-card">
-      <h3><a href="#species/${def.key}">${def.name}</a></h3>
-      ${top.length ? `<ol class="rail-list">${top.map(speciesWaterRow).join("")}</ol>` : `<p class="small muted">No sourced waters yet.</p>`}
-      <a class="rail-more" href="#species/${def.key}">Field guide →</a>
-    </article>`;
-  }).join("");
+  $("species-rail").innerHTML = RAIL_KEYS.map(k => SPECIES_DEFS.find(d => d.key === k))
+    .map(def => ({ def, top: watersForSpecies(def).slice(0, 3) })).filter(x => x.top.length)
+    .map(({ def, top }) => `<article class="rail-card">
+      <h3><a href="#species/${def.key}">${def.name} <span aria-hidden="true">›</span></a></h3>
+      <ul class="rows">${top.map(x => speciesWaterRow(x)).join("")}</ul>
+    </article>`).join("");
 }
 
 // ---------- Saved lakes (stored only on this phone) ----------
@@ -337,10 +366,10 @@ function genericBodyHtml(w) {
 function sheetHtml(w) {
   const place = [w.town, w.county ? `${esc(w.county)} County` : ""].filter(Boolean).join(" · ");
   const saved = isSaved(w.id);
-  const head = w.curated ? photoHtml(w, "sheet-photo") : `<div class="sheet-photo card-photo-empty"><span>${esc(w.type)}</span></div>`;
+  const head = w.curated ? photoHtml(w, "sheet-photo") : `<figure class="sheet-photo art small-art" aria-hidden="true">${outlineSvg({})}</figure>`;
   const body = w.curated
     ? [w.description ? `<p class="card-desc">${w.description}</p>` : "", fishItHtml(w), `<div id="conditions" class="block conditions"></div>`,
-       highlightsHtml(w), guidesHtml(w), rentalsHtml(w), accessHtml(w), stockingHtml(w), reportsHtml(w), levelHtml(w), guideHtml(w), locationHtml(w)].join("")
+       highlightsHtml(w), guidesHtml(w), rentalsHtml(w), accessHtml(w), stockingHtml(w), olderReportsHtml(w), levelHtml(w), guideHtml(w), locationHtml(w)].join("")
     : genericBodyHtml(w) + `<div id="conditions" class="block conditions"></div>`;
   return `${head}
     <div class="sheet-inner">
@@ -404,48 +433,55 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("lake-s
 })();
 
 // ---------- Live weather: National Weather Service (free, open data) ----------
+const wxInflight = {};
+function getForecast(w) {
+  const key = `okf-wx-${w.lat.toFixed(2)},${w.lng.toFixed(2)}`;
+  const cached = JSON.parse(sessionStorage.getItem(key) || "null");
+  if (cached && Date.now() - cached.t < 30 * 60000) return Promise.resolve(cached.periods);
+  if (wxInflight[key]) return wxInflight[key];
+  return (wxInflight[key] = (async () => {
+    const pt = await fetchJson(`https://api.weather.gov/points/${w.lat.toFixed(4)},${w.lng.toFixed(4)}`);
+    const fc = await fetchJson(pt.properties.forecastHourly);
+    const periods = fc.properties.periods.slice(0, 8).map(p => ({ start: p.startTime, temp: p.temperature, unit: p.temperatureUnit, wind: p.windSpeed, dir: p.windDirection, sky: p.shortForecast }));
+    sessionStorage.setItem(key, JSON.stringify({ t: Date.now(), periods }));
+    return periods;
+  })().finally(() => { delete wxInflight[key]; }));
+}
+async function loadWind(w) {
+  try {
+    const p = (await getForecast(w))[0];
+    document.querySelectorAll(`[data-wind-for="${w.id}"] b`).forEach(b => { b.textContent = `${p.dir} ${p.wind.replace(" mph", "")} mph`.replace("to", "–"); });
+  } catch {
+    document.querySelectorAll(`[data-wind-for="${w.id}"]`).forEach(el => el.remove());
+  }
+}
 async function loadConditions(w) {
   const box = $("conditions");
   if (!box || !w.lat) return;
-  const key = `okf-wx-${w.lat.toFixed(2)},${w.lng.toFixed(2)}`;
-  box.innerHTML = `<h4><span class="badge badge-verified">Live</span> Weather and wind</h4><p class="small muted">Loading the National Weather Service forecast…</p>`;
+  box.innerHTML = `<h4><span class="badge badge-verified">Live</span> Weather and wind</h4><p class="small muted">Loading…</p>`;
   const nwsPage = `https://forecast.weather.gov/MapClick.php?lat=${w.lat}&lon=${w.lng}`;
   try {
-    let periods;
-    const cached = JSON.parse(sessionStorage.getItem(key) || "null");
-    if (cached && Date.now() - cached.t < 30 * 60000) periods = cached.periods;
-    else {
-      const pt = await fetchJson(`https://api.weather.gov/points/${w.lat.toFixed(4)},${w.lng.toFixed(4)}`);
-      const fc = await fetchJson(pt.properties.forecastHourly);
-      periods = fc.properties.periods.slice(0, 8).map(p => ({ start: p.startTime, temp: p.temperature, unit: p.temperatureUnit, wind: p.windSpeed, dir: p.windDirection, sky: p.shortForecast }));
-      sessionStorage.setItem(key, JSON.stringify({ t: Date.now(), periods }));
-    }
+    const periods = await getForecast(w);
     if (!currentWater || currentWater.id !== w.id) return;
     const now = periods[0];
     box.innerHTML = `<h4><span class="badge badge-verified">Live</span> Weather and wind</h4>
-      <p class="wx-now"><strong>${now.temp}°${now.unit}</strong> · ${esc(now.sky)} · Wind <strong>${esc(now.dir)} ${esc(now.wind)}</strong></p>
+      <div class="stats"><div class="stat"><b>${now.temp}°${now.unit}</b><span>Air</span></div>
+        <div class="stat"><b>${esc(now.dir)} ${esc(now.wind)}</b><span>Wind</span></div>
+        <div class="stat"><b>${esc(now.sky)}</b><span>Sky</span></div></div>
       <div class="wx-hours">${periods.slice(1).map(p => `<span><b>${new Date(p.start).toLocaleTimeString("en-US", { hour: "numeric" })}</b>${p.temp}° · ${esc(p.dir)} ${esc(p.wind)}</span>`).join("")}</div>
-      <small class="src">Hourly forecast from the <a href="${nwsPage}" target="_blank" rel="noopener">National Weather Service</a> for this pin. On big lakes, wind matters most: check it before you launch.</small>`;
+      ${srcLine(`<a class="srclink" href="${nwsPage}" target="_blank" rel="noopener">National Weather Service</a> hourly forecast for this pin`)}`;
+    loadWind(w);
   } catch (e) {
     box.innerHTML = `<h4>Weather and wind</h4><p class="small">Live weather didn't load${navigator.onLine ? "" : " (you're offline)"}. <a href="${nwsPage}" target="_blank" rel="noopener">Open the NWS forecast</a>.</p>`;
   }
 }
-async function fetchJson(url) {
-  const ctl = new AbortController();
-  const t = setTimeout(() => ctl.abort(), 9000);
-  try {
-    const r = await fetch(url, { signal: ctl.signal, headers: { Accept: "application/geo+json" } });
-    if (!r.ok) throw new Error(r.status);
-    return await r.json();
-  } finally { clearTimeout(t); }
-}
-
 // ---------- Species pages ----------
 function renderSpeciesIndex() {
-  $("species-grid").innerHTML = SPECIES_DEFS.map(def => {
-    const n = watersForSpecies(def).length;
-    return `<a class="species-tile" href="#species/${def.key}"><strong>${def.name}</strong><span>${n ? `${n} sourced water${n === 1 ? "" : "s"}` : "Coming soon"}</span></a>`;
-  }).join("");
+  const withCount = SPECIES_DEFS.map(def => ({ def, n: watersForSpecies(def).length })).sort((a, b) => b.n - a.n);
+  $("species-grid").innerHTML = withCount.filter(x => x.n).map(({ def, n }) =>
+    `<a class="species-tile" href="#species/${def.key}"><strong>${def.name}</strong><span>${n} water${n === 1 ? "" : "s"}</span></a>`).join("");
+  const soon = withCount.filter(x => !x.n).map(x => x.def.name);
+  $("species-more").textContent = soon.length ? `Coming later: ${soon.join(", ")}.` : "";
 }
 function renderSpeciesPage(key) {
   const def = SPECIES_DEFS.find(d => d.key === key);
@@ -467,67 +503,139 @@ function renderSpeciesPage(key) {
       ${def.special === "gar" ? `<p class="small">Alligator gar are covered on ODWC's statewide limits page.</p>` : ""}
     </div>
     <h2 class="row-title">Best waters right now</h2>
-    ${waters.length ? `<ol class="species-waters">${waters.map(speciesWaterRow).join("")}</ol>
-      <p class="src small">🔥 = Good or Excellent in an ODWC report from the last ${HOT_DAYS} days. "Researched" = an ODWC angler guide names this water for ${def.name.toLowerCase()}, with a season but no recent report.</p>`
+    ${waters.length ? `<ul class="rows rows-detailed">${waters.map(x => speciesWaterRow(x, true)).join("")}</ul>
+      <p class="tiny muted">🔥 Good or Excellent in an ODWC report from the last ${HOT_DAYS} days. A season chip means an ODWC angler guide names the water, with no recent report.</p>`
       : `<p class="muted">${def.missing || "No sourced waters yet."}</p>`}
-    ${ponds.length ? `<h2 class="row-title">ODWC Close to Home ponds</h2><ul class="species-waters">${ponds.map(o => `<li><a href="#lake/${o.id}"><strong>${o.name}</strong></a>, ${o.town}<br><small>Stocked: ${o.stocked} · <a href="${o.url}" target="_blank" rel="noopener">ODWC</a></small></li>`).join("")}</ul>` : ""}
+    ${ponds.length ? `<h2 class="row-title">ODWC Close to Home ponds</h2><ul class="rows rows-detailed">${ponds.map(o => `<li class="row"><a href="#lake/${o.id}">${o.name}</a>, ${o.town}<div class="row-detail">Stocked: ${o.stocked} ${srcLine(`<a class="srclink" href="${o.url}" target="_blank" rel="noopener">ODWC Where to Fish</a>`)}</div></li>`).join("")}</ul>` : ""}
     <h2 class="row-title">Bait</h2>
-    ${baits.length ? baits.map(b => `<div class="block report"><h4><span class="badge badge-report">ODWC</span> ${b.species}</h4><ul>${b.baits.map(x => `<li>${x}</li>`).join("")}</ul><small class="src">Source: ${sourceLink(b.source)}</small></div>`).join("")
+    ${baits.length ? baits.map(b => `<div class="block report"><h4><span class="badge badge-report">ODWC</span> ${b.species}</h4><ul>${b.baits.map(x => `<li>${x}</li>`).join("")}</ul>${srcLine(sourceLink(b.source))}</div>`).join("")
       : `<p class="muted">${def.missing || "No ODWC bait guide entered yet."}${def.special === "paddlefish" ? " " + sourceLink("odwcPaddlefishGuide") : ""}</p>`}
     ${def.beginner ? `<div class="block guide"><h4><span class="badge badge-guide">Guide note</span> Good first fish</h4><p>Sunfish bite readily close to shore on simple tackle, which makes them a good fish for kids and beginners. Try a city or Close to Home pond.</p></div>` : ""}`;
   return true;
 }
 
-// ---------- Trip: rentals, guides, float plan ----------
-function rentalsGuidesHtml() {
-  const waterLink = id => { const w = WATERS.find(x => x.id === id); return w ? `<a href="#lake/${w.id}">${w.name}</a>` : ""; };
-  const rentals = BOAT_RENTALS.map(r => `
+// ---------- Trip: lake picker, rentals, guides ----------
+// Lake names for the picker: every water a rental or guide lists (tidied names)
+function tripLakes() {
+  const names = new Map();
+  BOAT_RENTALS.forEach(r => names.set(r.lake.replace(/ \(.*\)$/, ""), r.waterIds[0] || null));
+  GUIDES.forEach(g => g.waters.forEach(x => { if (!names.has(x.name) || x.id) names.set(x.name, x.id || names.get(x.name) || null); }));
+  return [...names.entries()].sort((a, b) => a[0].localeCompare(b[0]));
+}
+function rentalsGuidesHtml(lake) {
+  const pick = lake ? lake.toLowerCase() : "";
+  const rentals = BOAT_RENTALS.filter(r => !pick || r.lake.toLowerCase().startsWith(pick));
+  const guides = GUIDES.filter(g => !pick || g.waters.some(x => x.name.toLowerCase() === pick));
+  const onMap = id => id ? `<a class="btn btn-small btn-ghost-dark" href="#map" data-focus-map="${id}">On map</a>` : "";
+  const rentalCards = rentals.map(r => `
     <article class="info-card">
       <h3>${r.business}</h3>
       <p class="meta">${r.lake} · ${r.town}</p>
       <p class="chips">${r.rentals.map(x => `<span class="chip">${x}</span>`).join("")}</p>
-      <p>${telLink(r.phone)} · <a href="${r.url}" target="_blank" rel="noopener">TravelOK listing</a></p>
-      ${r.waterIds.length ? `<p class="small">Lake card: ${r.waterIds.map(waterLink).join(", ")}</p>` : ""}
+      <p class="btn-row">${callBtn(r.phone)} ${onMap(r.waterIds[0])}</p>
+      ${srcLine(`<a class="srclink" href="${r.url}" target="_blank" rel="noopener">TravelOK listing</a>, checked ${RENTALS_CHECKED}`)}
     </article>`).join("");
-  const guides = GUIDES.map(g => `
+  const guideCards = guides.map(g => `
     <article class="info-card">
       <h3>${g.business}</h3>
-      <p>${telLink(g.phone)}</p>
-      <p class="small">Waters guided (as listed by ODWC): ${g.watersGuided}</p>
+      <p class="small">Guides: ${lakeLinks(g.waters)}</p>
+      <p class="btn-row">${callBtn(g.phone)}</p>
     </article>`).join("");
   return `
-    <h2 class="row-title"><span class="badge badge-verified">Verified</span> Rent a boat</h2>
-    <div class="info-grid">${rentals}</div>
-    <p class="src small">From each business's listing on TravelOK, the state tourism site, checked ${RENTALS_CHECKED}. These are the marinas we have checked so far, not every rental in Oklahoma. Call ahead for prices, hours and life jacket rules.</p>
-    <h2 class="row-title"><span class="badge badge-report">ODWC list</span> Hire a licensed guide</h2>
-    <div class="info-grid">${guides}</div>
-    <p class="src small">Copied from ${sourceLink("odwcGuides")}, checked ${GUIDES_CHECKED}. ODWC's list has many more guides than shown here. Listed as licensed by ODWC; not an endorsement. Confirm the license is current before you book.</p>`;
+    <h2 class="row-title"><span class="badge badge-verified">Verified</span> Rent a boat <span class="count">${rentals.length}</span></h2>
+    ${rentals.length ? `<div class="info-grid">${rentalCards}</div>` : `<p class="muted small">No checked rentals for this lake yet.</p>`}
+    <h2 class="row-title"><span class="badge badge-report">ODWC list</span> Licensed guides <span class="count">${guides.length}</span></h2>
+    ${guides.length ? `<div class="info-grid">${guideCards}</div>` : `<p class="muted small">None of the guides we copied list this lake.</p>`}
+    ${srcLine(`Guides from ${sourceLink("odwcGuides")}, checked ${GUIDES_CHECKED}. Lake names tidied; ODWC's list has more guides.`)}`;
 }
-$("float-plan").addEventListener("submit", e => {
-  e.preventDefault();
-  const v = Object.fromEntries(new FormData(e.target));
-  const [h, m] = v.back.split(":").map(Number);
-  const back = new Date(); back.setHours(h, m, 0, 0);
-  const msg = `Fishing trip: I'm at ${v.where}. I plan to be back by ${back.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}.${v.boat ? " " + v.boat + "." : ""} If you don't hear from me by then, please check on me.`;
-  location.href = `sms:?&body=${encodeURIComponent(msg)}`;
+function renderTrip() { $("rentals-guides-list").innerHTML = rentalsGuidesHtml($("trip-lake").value); }
+tripLakes().forEach(([name]) => $("trip-lake").add(new Option(name, name)));
+$("trip-lake").addEventListener("change", renderTrip);
+document.addEventListener("click", e => {
+  const a = e.target.closest("[data-focus-map]");
+  if (a) window.pendingMapFocus = a.dataset.focusMap;
 });
 
-// ---------- Community tab: ODWC ranking ----------
-function bestSpotsHtml() {
-  const rows = bestBetCandidates().sort((a, b) => b.score - a.score);
-  if (!rows.length) return `<p class="muted">No ODWC fishing reports entered yet.</p>`;
-  return `<ol class="best-list">${rows.map(r => `
-    <li class="${r.hot ? "is-hot" : ""}">
-      <a href="#lake/${r.w.id}"><strong>${r.w.name}</strong></a>
-      ${r.hot ? `<span class="hot-badge">🔥 Biting</span>` : daysAgo(r.r.date) > HOT_DAYS ? `<span class="badge badge-guide">Older than ${HOT_DAYS} days</span>` : ""}
-      <p class="small">ODWC report ${niceDate(r.r.date)}: ${r.r.catches.map(c => `${c.species} <strong>${c.rating}</strong>`).join(", ")}</p>
-      <small class="src">Source: ${sourceLink(r.r.source)}</small>
-    </li>`).join("")}</ol>
-    <p class="src small">Ranked by ODWC fishing reports: Good or Excellent in the last ${HOT_DAYS} days first, then best rating and newest report. Only waters we have entered reports for are ranked.</p>`;
+// ---------- Share my trip (text message + calendar check-in reminder) ----------
+const PLAN_KEY = "okf-trip";
+function planFromForm() {
+  const v = Object.fromEntries(new FormData($("float-plan")));
+  if (!v.where || !v.back) return null;
+  const [h, m] = v.back.split(":").map(Number);
+  const back = new Date(); back.setHours(h, m, 0, 0);
+  if (back < new Date(Date.now() - 3600e3)) back.setDate(back.getDate() + 1); // after midnight
+  return { where: v.where, boat: v.boat, back: back.toISOString() };
 }
+const timeText = iso => new Date(iso).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+const sms = msg => { location.href = `sms:?&body=${encodeURIComponent(msg)}`; };
+$("float-plan").addEventListener("submit", e => {
+  e.preventDefault();
+  const plan = planFromForm(); if (!plan) return;
+  localStorage.setItem(PLAN_KEY, JSON.stringify(plan));
+  $("fp-late").hidden = false;
+  sms(`Fishing trip: I'm at ${plan.where}. I plan to be back by ${timeText(plan.back)}.${plan.boat ? " " + plan.boat + "." : ""} If you don't hear from me by then, please check on me.`);
+});
+$("fp-reminder").addEventListener("click", () => {
+  const plan = planFromForm();
+  if (!plan) { $("float-plan").reportValidity(); return; }
+  const t = d => new Date(d).toISOString().replace(/[-:]/g, "").replace(/\.\d+/, "");
+  const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//OK Fishing//Trip//EN", "BEGIN:VEVENT",
+    `UID:${Date.now()}@okfishing`, `DTSTAMP:${t(Date.now())}`, `DTSTART:${t(plan.back)}`, `DTEND:${t(new Date(plan.back).getTime() + 15 * 60000)}`,
+    `SUMMARY:Check in: back from fishing at ${plan.where.replace(/[,;]/g, " ")}`,
+    "BEGIN:VALARM", "TRIGGER:-PT0M", "ACTION:DISPLAY", "DESCRIPTION:Text your contact that you're back safe", "END:VALARM",
+    "END:VEVENT", "END:VCALENDAR"].join("\r\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([ics], { type: "text/calendar" }));
+  a.download = "fishing-check-in.ics"; a.click();
+});
+$("fp-late").addEventListener("click", e => {
+  const b = e.target.closest("button[data-late]"); if (!b) return;
+  const plan = JSON.parse(localStorage.getItem(PLAN_KEY) || "null"); if (!plan) return;
+  const add = Number(b.dataset.late);
+  if (!add) { localStorage.removeItem(PLAN_KEY); $("fp-late").hidden = true; return sms(`Back safe from ${plan.where}.`); }
+  plan.back = new Date(new Date(plan.back).getTime() + add * 60000).toISOString();
+  localStorage.setItem(PLAN_KEY, JSON.stringify(plan));
+  sms(`Running late at ${plan.where}. New time to be back: ${timeText(plan.back)}.`);
+});
+if (localStorage.getItem(PLAN_KEY)) $("fp-late").hidden = false;
+
+// ---------- My catch log (stored only on this phone) ----------
+const LOG_KEY = "okf-log";
+const getLog = () => { try { return JSON.parse(localStorage.getItem(LOG_KEY)) || []; } catch { return []; } };
+function renderLog() {
+  const log = getLog();
+  $("log-list").innerHTML = log.length ? `
+    <ul class="rows log-rows">${log.map((c, i) => `<li class="row"><strong>${esc(c.species)}</strong>${c.length ? ` · ${esc(c.length)} in` : ""} · ${esc(c.water)}
+      <span class="dist">${esc(c.date)}</span><div class="row-detail">${[c.bait && "Bait: " + esc(c.bait), c.notes && esc(c.notes)].filter(Boolean).join(" · ")}
+      <button class="c-link" type="button" data-del="${i}">Delete</button></div></li>`).join("")}</ul>
+    <p class="btn-row"><button class="btn btn-small btn-ghost-dark" type="button" id="log-export">Export CSV</button>
+    <span class="tiny muted">${log.length} catch${log.length === 1 ? "" : "es"}, saved on this phone only.</span></p>`
+    : `<p class="small muted">Your catches stay on this phone. Nothing is uploaded.</p>`;
+}
+$("catch-log").addEventListener("submit", e => {
+  e.preventDefault();
+  const v = Object.fromEntries(new FormData(e.target));
+  localStorage.setItem(LOG_KEY, JSON.stringify([v, ...getLog()]));
+  e.target.reset(); e.target.date.valueAsDate = new Date();
+  renderLog();
+});
+$("log-list").addEventListener("click", e => {
+  const del = e.target.closest("[data-del]");
+  if (del) { const log = getLog(); log.splice(Number(del.dataset.del), 1); localStorage.setItem(LOG_KEY, JSON.stringify(log)); return renderLog(); }
+  if (e.target.id === "log-export") {
+    const cols = ["date", "water", "species", "bait", "length", "notes"];
+    const csv = [cols.join(","), ...getLog().map(c => cols.map(k => `"${String(c[k] || "").replace(/"/g, '""')}"`).join(","))].join("\n");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); a.download = "my-catch-log.csv"; a.click();
+  }
+});
+$("catch-log").date.valueAsDate = new Date();
+$("water-names").innerHTML = WATERS.map(w => `<option value="${esc(w.name)}">`).join("");
+$("species-names").innerHTML = ["Largemouth bass", "Channel catfish", "Blue catfish", "Flathead catfish", "Crappie", "White bass", "Hybrid striped bass", "Striped bass", "Rainbow trout", "Bluegill", "Paddlefish", "Gar"].map(x => `<option value="${x}">`).join("");
 
 // ---------- Tabs and routing ----------
 const VIEWS = ["today", "map", "species", "trip", "community"];
+const communityOn = () => !!(window.OKF_CONFIG && window.OKF_CONFIG.SUPABASE_URL);
 let lastView = "today";
 function showView(name) {
   lastView = name;
@@ -544,6 +652,7 @@ function route() {
     if (!openLake(id)) {
       // Imported waters load a moment later; try again once they're in.
       document.addEventListener("waters-loaded", () => openLake(id), { once: true });
+      if (typeof ensureWaters === "function") ensureWaters();
     }
     return;
   }
@@ -558,7 +667,7 @@ function route() {
   if (h === "species") { $("species-index").hidden = false; $("species-page").hidden = true; }
   // Old links like #kaw-lake open the lake card
   if (!VIEWS.includes(h) && h && WATERS.some(w => w.id === h)) { showView(lastView); openLake(h); return; }
-  showView(VIEWS.includes(h) ? h : "today");
+  showView(VIEWS.includes(h) && (h !== "community" || communityOn()) ? h : "today");
   if (h !== "map") window.scrollTo(0, 0);
 }
 
@@ -577,9 +686,33 @@ $("use-location").addEventListener("click", () => {
   navigator.geolocation.getCurrentPosition(p => {
     userLoc = { lat: p.coords.latitude, lng: p.coords.longitude };
     document.dispatchEvent(new CustomEvent("user-location", { detail: userLoc }));
-    $("use-location").textContent = "📍 Showing best bets near you";
-    renderBestBet();
-  }, () => { $("use-location").textContent = "📍 Location not available"; }, { maximumAge: 600000, timeout: 10000 });
+    $("use-location").textContent = "📍 Nearest first";
+    renderBets(); renderRail();
+  }, () => { $("use-location").textContent = "📍 Location off"; }, { maximumAge: 600000, timeout: 10000 });
+});
+
+// ---------- About & trust sheet ----------
+$("trust-btn").addEventListener("click", () => $("trust").showModal());
+$("trust").addEventListener("click", e => { if (e.target === $("trust")) $("trust").close(); });
+
+// ---------- Install prompt ----------
+let installEvent = null;
+const INSTALL_KEY = "okf-install-dismissed";
+const standalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+function showInstall(html) {
+  if (standalone() || localStorage.getItem(INSTALL_KEY)) return;
+  $("install-card").innerHTML = `${html}<button class="icon-btn install-x" type="button" aria-label="Dismiss">×</button>`;
+  $("install-card").hidden = false;
+}
+window.addEventListener("beforeinstallprompt", e => {
+  e.preventDefault(); installEvent = e;
+  showInstall(`<p><strong>Install the app.</strong> Opens full screen and works with weak signal at the lake.</p><button class="btn btn-small btn-primary" type="button" id="install-go">Install</button>`);
+});
+if (/iphone|ipad/i.test(navigator.userAgent) && !standalone())
+  showInstall(`<p><strong>Add to your Home Screen:</strong> tap Share <span aria-hidden="true">⬆︎</span>, then "Add to Home Screen". It opens like an app and works with weak signal.</p>`);
+$("install-card").addEventListener("click", async e => {
+  if (e.target.closest(".install-x")) { localStorage.setItem(INSTALL_KEY, "1"); $("install-card").hidden = true; }
+  if (e.target.id === "install-go" && installEvent) { installEvent.prompt(); await installEvent.userChoice; $("install-card").hidden = true; }
 });
 
 // ---------- Offline banner ----------
@@ -588,14 +721,19 @@ window.addEventListener("online", updateOnline); window.addEventListener("offlin
 
 // ---------- Start ----------
 renderFreshness();
-renderBestBet();
+renderBets();
 renderRail();
 renderSaved();
 renderSpeciesIndex();
-renderList("");
-$("search").addEventListener("input", e => renderList(e.target.value));
-$("rentals-guides-list").innerHTML = rentalsGuidesHtml();
-$("best-odwc").innerHTML = bestSpotsHtml();
+renderTrip();
+renderLog();
+if (communityOn()) document.querySelector('.tabbar a[data-tab="community"]').hidden = false;
+document.addEventListener("outlines-loaded", () => {
+  renderBets();
+  if (currentWater && currentWater.curated && !currentWater.photo) {
+    const head = document.querySelector("#sheet-body .sheet-photo"); if (head) head.outerHTML = photoHtml(currentWater, "sheet-photo");
+  }
+});
 updateOnline();
 window.addEventListener("hashchange", route);
 route();
