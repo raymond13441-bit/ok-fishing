@@ -57,3 +57,44 @@ Database change: the `comments_public` and `media_public` views now include a `c
 **Engagement:** private catch log (Supabase), badges, a link to ODWC's Angler Recognition Program (needs the URL verified), kids mode, free fishing days (dates must come from ODWC each year), and a tournament calendar.
 
 **Monetization (later):** paid featured listings clearly labeled "Paid", guide booking, and pond rentals after legal review (see COMMUNITY-AND-PONDS-PLAN.md).
+
+---
+
+## Review fixes (Dec 16, from Ray's review)
+
+**Bugs fixed**
+1. **The map now opens on Oklahoma.** The view is set the first time the Map tab opens, after the map has a real size (zoom 6 on phones, the whole state on wide screens). Clusters are smaller at state zoom, and pins stop clustering at zoom 12.
+2. **Report ages use calendar days** on the phone's own date, so "Dec 14" on Dec 16 now reads "2 days ago".
+3. **No duplicate report on the lake card.** The latest ODWC report appears once, in "Fish it like this" (with its date and source). Only older reports are listed below it.
+4. **Guide water lists are tidied** ("Keystone, Kaw, Grand, Fort Gibson, Skiatook, Eufaula"), and each lake we have a card for links to it. ODWC's original text is kept word for word in `data.js` (`watersGuided`) for the record. The display list is in `waters`.
+
+**Design changes**
+- **Today:** the top 5 bets are cards you swipe sideways. Each shows the rating, species and the conditions as numbers: water temperature, level with a ↑/↓/→ trend, clarity, and live wind. The numbers are parsed from ODWC's conditions text, and wind comes from the NWS. "Near me" sorts the bets by distance. The page says honestly how many lakes are reported ("4 lakes have ODWC reports in this guide, 2 biting now").
+- **Fewer links and disclaimers:** species cards are now compact rows (lake name, rating chip, distance). Sources are a small grey ⓘ line. The regs banner, privacy note, badge legend and "not a guarantee / not an endorsement" wording now live once each in the **About & trust** sheet (ⓘ button in the top bar).
+- **Pictures:**
+  - Keystone Lake now has a photo: "Keystone Lake - panoramio.jpg" by console0, CC BY-SA 3.0, license checked with the Commons API.
+  - A new GitHub Action (`fetch-photos.yml`) copies every Commons photo into `images/` at 480 and 1000 px. The site uses those copies first and falls back to Commons.
+  - Lakes without a photo get an **outline of the lake drawn from OpenStreetMap** (`data/outlines.json`, made by the monthly import). If neither exists, a simple wave drawing replaces the old "Lake" box.
+- **Species tab:** only species with sourced waters show, most waters first. Sunfish and gar are listed as "Coming later". The researched-spots list moved out of this tab.
+- **Map:**
+  - Search with two round buttons: **☰ list view** and **? legend**.
+  - The count appears only while a filter is on.
+  - **Unverified ponds are hidden by default** (430 of them). Tap "+ Unverified ponds" to show them.
+  - The 920 KB waters file now loads only when the map opens, not on Today.
+- **Wide screens:** a left sidebar replaces the tab bar, and the map tab shows the list and the map side by side.
+- **Trip:** a lake picker at the top filters rentals and guides. Phone numbers are big call buttons, and marinas on our lakes have an "On map" button. Also new:
+  - **Check-in reminder:** downloads a calendar alarm for your back-by time.
+  - **Running late +30 min, +1 hour, and I'm back safe:** each opens a text with the new time.
+  - **My catch log:** stored only on the phone, with CSV export.
+- **Community tab** is hidden until Supabase is set up. "Off the Hook" stays built but hidden with it.
+- **Install:** on Android, an "Install the app" card appears when the browser allows it. On iPhone, a one-time "Add to Home Screen" tip shows.
+
+**Still to do (Ray's priority 4)**
+- **Live levels:**
+  - USGS river flow for the Illinois River gage is ready to wire up (the site ID is already in the data).
+  - Army Corps lake elevations need a source with a stable link.
+  - Mesonet needs a check of its terms of use first.
+- **Dam generation schedules, trout stocking dates and alerts.** Alerts need push notifications and a server job, which come after Supabase.
+- **Winter fallback for "Best now":** show "historically good in December" from ODWC angler-guide seasons when there are no fresh reports.
+- **Access info (ramps, bank access) for the top 200 waters.**
+- **Smaller map data:** split `waters.geojson` by area or simplify its fields. The lazy load is a first step.
