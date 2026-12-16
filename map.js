@@ -45,8 +45,12 @@ function distanceKm(a, b) {
 function fromCurated(w) {
   return {
     id: w.id, name: w.name, type: w.type, county: w.county, lat: w.lat, lng: w.lng,
-    access: w.access, curated: true, source: SOURCES[w.locationSource]
+    access: w.access, curated: true, source: SOURCES[w.locationSource], osmIds: w.osmIds || []
   };
+}
+
+function fromOdwc(o) {
+  return { ...o, access: `listed by ODWC${o.program ? " (" + o.program + ")" : ""}`, odwc: true, curated: false };
 }
 
 function fromOsm(f) {
@@ -62,6 +66,7 @@ function fromOsm(f) {
 
 async function loadWaters() {
   const curated = WATERS.filter(w => w.lat).map(fromCurated);
+  const odwc = (typeof ODWC_LISTED !== "undefined" ? ODWC_LISTED : []).map(fromOdwc);
   let osm = [];
   try {
     const res = await fetch("data/waters.geojson");
@@ -71,12 +76,20 @@ async function loadWaters() {
     console.warn("Could not load data/waters.geojson", e);
   }
   // Skip OSM copies of waters we already entered by hand (same core name, within 15 km).
-  const sameName = (a, b) => {
-    const x = coreName(a), y = coreName(b);
-    return x.length >= 3 && y.length >= 3 && (x === y || x.includes(y) || y.includes(x));
+  // Same lake if the core names match, or one contains the other and they're within 1 km
+  const sameWater = (c, o) => {
+    const x = coreName(c.name), y = coreName(o.name);
+    if (x.length < 3 || y.length < 3) return false;
+    const d = distanceKm(c, o);
+    return (x === y && d < 25) || ((x.includes(y) || y.includes(x)) && d < 1);
   };
-  const deduped = osm.filter(o => !curated.some(c => sameName(c.name, o.name) && distanceKm(c, o) < 25));
-  ALL = [...curated, ...deduped];
+  const known = [...curated, ...odwc];
+  // Hide OSM copies: same name nearby, or (for ODWC-listed ponds) any OSM water within 300 m
+  const linked = new Set(curated.flatMap(c => c.osmIds));
+  const deduped = osm.filter(o => !linked.has(o.osm) && !known.some(c =>
+    sameWater(c, o) || (c.odwc && distanceKm(c, o) < 0.3)));
+  const odwcNew = odwc.filter(o => !curated.some(c => sameWater(c, o)));
+  ALL = [...curated, ...odwcNew, ...deduped];
   const heroCount = document.getElementById("hero-count");
   if (heroCount) heroCount.textContent = ALL.length.toLocaleString();
   fillCountyFilter();
@@ -100,15 +113,16 @@ function matches(w) {
   if (t === "stream" && !["river", "creek", "stream"].includes(w.type)) return false;
   if (t === "pond" && w.type !== "pond") return false;
   if (t === "mine" && !w.curated) return false;
+  if (t === "odwc" && !w.odwc && !w.curated) return false;
   if (fCounty.value && !String(w.county).includes(fCounty.value)) return false;
   return true;
 }
 
 function makeMarker(w) {
   const m = L.circleMarker([w.lat, w.lng], {
-    radius: w.curated ? 9 : 6,
-    color: w.curated ? "#c07a1a" : "#fff",
-    weight: w.curated ? 3 : 1,
+    radius: w.curated ? 9 : w.odwc ? 8 : 6,
+    color: w.curated ? "#e8a33d" : w.odwc ? "#13707c" : "#fff",
+    weight: w.curated || w.odwc ? 3 : 1,
     fillColor: TYPE_COLORS[w.type] || "#1f5fa8",
     fillOpacity: 0.9
   });
@@ -136,10 +150,17 @@ function applyFilters() {
 function selectWater(w) {
   map.setView([w.lat, w.lng], Math.max(map.getZoom(), 11));
   const size = w.acres ? `${w.acres.toLocaleString()} acres (mapped area)` : w.miles ? `${w.miles} miles mapped in this county` : "";
-  const accessNote = w.curated
+  const accessNote = w.odwc
+    ? `Public access: <strong>listed by ODWC</strong>${w.program ? " as a " + escapeHtml(w.program) + " site" : ""}. Operator: ${escapeHtml(w.operator || "not listed")}.`
+    : w.curated
     ? `Access: ${escapeHtml(w.access)}`
     : `Public access: <strong>not verified</strong>. Check ODWC, the lake operator or posted signs before fishing.`;
-  const sourceLine = w.curated
+  const extra = w.odwc
+    ? `<p>Species of interest: ${w.species.map(escapeHtml).join(", ")}<br>Stocked: ${escapeHtml(w.stocked || "not listed")}</p>`
+    : (w.aliases ? `<p class="meta">Also mapped as: ${w.aliases.map(escapeHtml).join(", ")}</p>` : "");
+  const sourceLine = w.odwc
+    ? `Source: <a href="${w.url}" target="_blank" rel="noopener">ODWC Where to Fish</a> (checked ${escapeHtml(w.checked)})`
+    : w.curated
     ? `Pin source: <a href="${w.source.url}" target="_blank" rel="noopener">${escapeHtml(w.source.name)}</a>`
     : `Source: <a href="https://www.openstreetmap.org/${escapeHtml(w.osm)}" target="_blank" rel="noopener">OpenStreetMap</a> (ODbL)`;
   panel.innerHTML = `
@@ -147,9 +168,10 @@ function selectWater(w) {
     <h2>${escapeHtml(w.name)}</h2>
     <p class="meta">${escapeHtml(w.type)} · County: ${escapeHtml(w.county)}${w.operator ? " · Operator: " + escapeHtml(w.operator) : ""}</p>
     ${size ? `<p>${size}</p>` : ""}
+    ${extra}
     <p>${accessNote}</p>
     <p><a href="https://www.google.com/maps/search/?api=1&query=${w.lat},${w.lng}" target="_blank" rel="noopener">Open in maps</a></p>
-    ${w.curated ? `<p><a href="#${escapeHtml(w.id)}">See seasons, access and sources ↓</a></p>` : `<p class="empty">No stocking, reports or notes entered for this water yet.</p>`}
+    ${w.curated ? `<p><a href="#${escapeHtml(w.id)}">See seasons, access and sources ↓</a></p>` : w.odwc ? "" : `<p class="muted">No stocking, reports or notes entered for this water yet.</p>`}
     <p><small>${sourceLine}</small></p>`;
   panel.hidden = false;
   panel.scrollIntoView({ behavior: "smooth", block: "nearest" });

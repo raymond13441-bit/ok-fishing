@@ -20,8 +20,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Install osmium
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq osmium-tool
+      - name: Install osmium and GDAL
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq osmium-tool gdal-bin
+      - name: Download Oklahoma county boundaries (US Census, public domain)
+        run: |
+          curl -sSfL -o counties.zip https://www2.census.gov/geo/tiger/GENZ2024/shp/cb_2024_us_county_500k.zip
+          ogr2ogr -f GeoJSON -t_srs EPSG:4326 -where "STATEFP='40'" -select NAME counties.geojson /vsizip/counties.zip
       - name: Download Oklahoma OpenStreetMap extract (Geofabrik)
         run: curl -sSfL -o ok.osm.pbf https://download.geofabrik.de/north-america/us/oklahoma-latest.osm.pbf
       - name: Keep only water features and county boundaries
@@ -30,15 +34,16 @@ jobs:
             nwr/natural=water nwr/water nwr/landuse=reservoir \
             w/waterway=river,stream \
             r/admin_level=6 \
+            nwr/leisure=park \
             -o water.osm.pbf --overwrite
           osmium export water.osm.pbf -f geojsonseq -a type,id -o water.geojsonseq --overwrite
       - name: Build data/waters.geojson
         run: |
           cd scripts && npm install --no-audit --no-fund
-          node build-waters.mjs ../water.geojsonseq ../data/waters.geojson ../data/waters-meta.json
+          node build-waters.mjs ../water.geojsonseq ../data/waters.geojson ../data/waters-meta.json ../counties.geojson ../data/town-check.json
       - name: Commit if changed
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/waters.geojson data/waters-meta.json
+          git add data/waters.geojson data/waters-meta.json data/town-check.json
           git diff --cached --quiet || (git commit -m "Update waters from OpenStreetMap" && git pull --rebase && git push)

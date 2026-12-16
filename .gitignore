@@ -2,3 +2,5 @@
 scripts/node_modules/
 *.pbf
 *.geojsonseq
+counties.zip
+counties.geojson

@@ -53,6 +53,8 @@ SOURCES.odwcSunfishGuide = {
 };
 
 // Map pin locations (approximate center of each water)
+SOURCES.osmHoldenville = { name: "OpenStreetMap: Lake Holdenville", url: "https://www.openstreetmap.org/relation/1887779" };
+SOURCES.odwcHoldenville = { name: "ODWC: Holdenville Lake", url: "https://wildlifedepartment.com/fishing/wheretofish/southeast/holdenville-lake" };
 SOURCES.wikiHoldenville = { name: "Wikipedia: Holdenville Lake", url: "https://en.wikipedia.org/wiki/Holdenville_Lake" };
 SOURCES.wikiKonawa = { name: "Wikipedia: Konawa Reservoir", url: "https://en.wikipedia.org/wiki/Konawa_Reservoir" };
 SOURCES.wikiKeystone = { name: "Wikipedia: Keystone Lake", url: "https://en.wikipedia.org/wiki/Keystone_Lake" };
@@ -80,21 +82,23 @@ const SPECIES_BAIT = [
 
 const WATERS = [
   {
-    id: "holdenville-city-lake",
-    lat: 35.031, lng: -96.361, locationSource: "wikiHoldenville",
-    locationNote: "Pin from Wikipedia page for the city-owned Holdenville Lake. Confirm it is the same lake as the ODWC stocking entry.",
-    name: "Holdenville City Lake",
-    type: "lake",            // lake, river, creek, pond, tailwater...
+    id: "holdenville-city-lake", osmIds: ["relation/1887779"],
+    lat: 35.0329, lng: -96.35678, locationSource: "osmHoldenville",
+    locationNote: "ODWC's stocking report lists this as \"Holdenville City\"; ODWC's lake page calls it Holdenville Lake (550 acres, Hughes County). I matched them by name and county; ask ODWC to confirm.",
+    name: "Holdenville Lake",
+    type: "lake",
     county: "Hughes",
-    access: "unknown",       // public, permission-required, private, unknown
-    usgsSiteId: null,        // no gage linked yet
+    town: "Holdenville",
+    access: "listed by ODWC",
+    accessSource: "odwcHoldenville",
+    usgsSiteId: null,
     stocking: [
       { year: 2025, species: "Florida largemouth bass", number: 52208, sizeInches: "1.5", source: "odwcStocking2025" }
     ],
     guideNotes: []
   },
   {
-    id: "konawa-lake",
+    id: "konawa-lake", osmIds: ["relation/1904049"],
     lat: 34.9597, lng: -96.7073, locationSource: "wikiKonawa",
     name: "Konawa Lake",
     type: "lake",
@@ -115,7 +119,7 @@ const WATERS = [
     guideNotes: []
   },
   {
-    id: "illinois-river-tahlequah",
+    id: "illinois-river-tahlequah", osmIds: ["way/156842253"],
     lat: 35.9255, lng: -94.9217, locationSource: "usgsLoc07196500",
     locationNote: "Pin is the USGS gage location.",
     name: "Illinois River (near Tahlequah)",
@@ -130,7 +134,7 @@ const WATERS = [
     ]
   },
   {
-    id: "grand-lake",
+    id: "grand-lake", osmIds: ["relation/6427895"],
     lat: 36.6119, lng: -94.8415, locationSource: "wikiGrand",
     name: "Grand Lake (Lake O' the Cherokees)",
     type: "lake",
@@ -150,7 +154,7 @@ const WATERS = [
     guideNotes: []
   },
   {
-    id: "keystone-lake",
+    id: "keystone-lake", osmIds: ["relation/8530059"],
     lat: 36.2306, lng: -96.305, locationSource: "wikiKeystone",
     name: "Keystone Lake",
     type: "lake",
@@ -169,7 +173,7 @@ const WATERS = [
     guideNotes: []
   },
   {
-    id: "lake-texoma",
+    id: "lake-texoma", osmIds: ["relation/2735772"],
     lat: 33.83194, lng: -96.57111, locationSource: "wikiTexoma",
     name: "Lake Texoma",
     type: "lake",
@@ -228,7 +232,7 @@ const PHOTOS = {
 
 const NEW_SPOTS = [
   {
-    id: "lower-mountain-fork-river", name: "Lower Mountain Fork River", type: "river", county: "McCurtain",
+    id: "lower-mountain-fork-river", osmIds: ["way/670149360"], name: "Lower Mountain Fork River", type: "river", county: "McCurtain",
     town: "Broken Bow (Beavers Bend State Park)", access: "public (state park)",
     lat: 34.00131, lng: -94.60286, locationSource: "osmLowerMountainFork",
     locationNote: "Pin is a point on the mapped river, not a specific access site.",
@@ -244,7 +248,7 @@ const NEW_SPOTS = [
     photo: PHOTOS.mountainFork, stocking: [], guideNotes: []
   },
   {
-    id: "lower-illinois-river", name: "Lower Illinois River (below Tenkiller)", type: "river", county: "Sequoyah",
+    id: "lower-illinois-river", osmIds: ["way/1046973741"], name: "Lower Illinois River (below Tenkiller)", type: "river", county: "Sequoyah",
     town: "Gore", access: "public (walk-in and public access areas)",
     lat: 35.537, lng: -95.0823, locationSource: "osmIllinoisSequoyah",
     locationNote: "Pin is a point on the mapped river in Sequoyah County.",
@@ -275,7 +279,7 @@ const NEW_SPOTS = [
     photo: PHOTOS.robbersCave, stocking: [], guideNotes: []
   },
   {
-    id: "neosho-river-miami", name: "Neosho River at Miami", type: "river", county: "Ottawa",
+    id: "neosho-river-miami", osmIds: ["way/136278339"], name: "Neosho River at Miami", type: "river", county: "Ottawa",
     town: "Miami", access: "public (Miami Park)",
     lat: 36.85396, lng: -94.86479, locationSource: "osmNeoshoOttawa",
     locationNote: "Pin is a point on the mapped river in Ottawa County, not Miami Park itself.",
@@ -291,7 +295,7 @@ const NEW_SPOTS = [
     photo: PHOTOS.neosho, stocking: [], guideNotes: []
   },
   {
-    id: "lake-eufaula", name: "Lake Eufaula", type: "reservoir", county: "McIntosh, Pittsburg",
+    id: "lake-eufaula", osmIds: ["relation/1923319", "relation/1539481"], name: "Lake Eufaula", type: "reservoir", county: "McIntosh, Pittsburg",
     town: "Eufaula", access: "public (Corps lake, state park)",
     lat: 35.28083, lng: -95.52972, locationSource: "wikiEufaula",
     accessTypes: ["Shore", "Boat ramp", "Enclosed fishing docks"],
@@ -308,7 +312,7 @@ const NEW_SPOTS = [
     photo: PHOTOS.eufaula, stocking: [], guideNotes: []
   },
   {
-    id: "kaw-lake", name: "Kaw Lake", type: "reservoir", county: "Kay",
+    id: "kaw-lake", osmIds: ["relation/18053738"], name: "Kaw Lake", type: "reservoir", county: "Kay",
     town: "Kaw City / Ponca City", access: "public (Corps lake)",
     lat: 36.7708, lng: -96.8335, locationSource: "wikiKaw",
     accessTypes: ["Shore", "Boat ramp", "Marina", "Accessible spillway walk"],
@@ -326,7 +330,7 @@ const NEW_SPOTS = [
     photo: PHOTOS.kaw, stocking: [], guideNotes: []
   },
   {
-    id: "lake-carl-blackwell", name: "Lake Carl Blackwell", type: "lake", county: "Payne",
+    id: "lake-carl-blackwell", osmIds: ["relation/1203569"], name: "Lake Carl Blackwell", type: "lake", county: "Payne",
     town: "Stillwater (8 miles west)", access: "public (permit required)",
     lat: 36.134, lng: -97.224, locationSource: "wikiCarlBlackwell",
     accessTypes: ["Shore", "Boat ramp (ADA)", "Fishing docks", "Heated dock (Turtle Pond)"],
@@ -342,7 +346,7 @@ const NEW_SPOTS = [
     photo: null, stocking: [], guideNotes: []
   },
   {
-    id: "canton-lake", name: "Canton Lake", type: "reservoir", county: "Blaine",
+    id: "canton-lake", osmIds: ["relation/1841032"], name: "Canton Lake", type: "reservoir", county: "Blaine",
     town: "Canton", access: "public (Corps lake, WMA)",
     lat: 36.1265, lng: -98.62695, locationSource: "osmCanton",
     accessTypes: ["Shore", "Jetties", "Boat ramp"],
@@ -363,3 +367,20 @@ WATERS.push(...NEW_SPOTS);
 // Photos for waters entered earlier
 WATERS.find(w => w.id === "lake-texoma").photo = PHOTOS.texoma;
 WATERS.find(w => w.id === "illinois-river-tahlequah").photo = PHOTOS.illinoisUpper;
+
+// ---------------------------------------------------------------
+// Waters listed in ODWC's "Where to Fish" directory. Being listed by
+// ODWC is the best public-access evidence we have, so these show as
+// "Listed by ODWC" on the map. Coordinates come from the map embedded
+// on each ODWC page. Add more from https://wildlifedepartment.com/fishing/wheretofish
+// ---------------------------------------------------------------
+const ODWC_LISTED = [
+  { id: "odwc-government-springs-park", name: "Government Springs Park", type: "pond", county: "Garfield", town: "Enid",
+    lat: 36.39225, lng: -97.87201, acres: 1.6, operator: "City of Enid", program: "Close to Home",
+    species: ["Channel catfish", "Largemouth bass"], stocked: "Channel catfish and hybrid sunfish (annual)",
+    url: "https://wildlifedepartment.com/fishing/wheretofish/northwest/government-springs-park", checked: "2026-12-16" },
+  { id: "odwc-meadowlake-park", name: "Meadowlake Park", type: "pond", county: "Garfield", town: "Enid",
+    lat: 36.3761, lng: -97.8953, acres: 8.5, operator: "City of Enid", program: "Close to Home",
+    species: ["Channel catfish", "Largemouth bass"], stocked: "Channel catfish and hybrid sunfish (annual)",
+    url: "https://wildlifedepartment.com/fishing/wheretofish/northwest/meadowlake-park", checked: "2026-12-16" }
+];
