@@ -1,0 +1,3024 @@
+{
+  "generated": "2026-12-16T01:35:21.169Z",
+  "towns": {
+    "Enid": [
+      {
+        "osm": "way/61861614",
+        "lat": 36.44407,
+        "lng": -97.90157,
+        "acres": 0.3,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107563381",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002007748",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61861705",
+        "lat": 36.35841,
+        "lng": -97.90179,
+        "acres": 0.5,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107564383",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002008222",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61862070",
+        "lat": 36.36748,
+        "lng": -97.97148,
+        "acres": 0.6,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107564279",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002008173",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61862169",
+        "lat": 36.36115,
+        "lng": -97.84852,
+        "acres": 0.5,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107564365",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002008215",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61889430",
+        "lat": 36.34847,
+        "lng": -97.86955,
+        "acres": 0.8,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107564565",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002008305",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61889438",
+        "lat": 36.45989,
+        "lng": -97.92826,
+        "acres": 0.3,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107563231",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002007674",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61889472",
+        "lat": 36.35044,
+        "lng": -97.87447,
+        "acres": 0.5,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107564531",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002008293",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61889668",
+        "lat": 36.45358,
+        "lng": -97.95551,
+        "acres": 0.5,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107563285",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002007701",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61889670",
+        "lat": 36.36999,
+        "lng": -97.84911,
+        "acres": 0.2,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107564273",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002008171",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61889848",
+        "lat": 36.41209,
+        "lng": -97.83411,
+        "acres": 0.7,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107563811",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002007952",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61889907",
+        "lat": 36.36959,
+        "lng": -97.82226,
+        "acres": 0.8,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107564287",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002008175",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61890026",
+        "lat": 36.35988,
+        "lng": -97.93268,
+        "acres": 0.4,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107564363",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002008214",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61890078",
+        "lat": 36.38592,
+        "lng": -97.82086,
+        "acres": 0.6,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107564121",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002008099",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61890089",
+        "lat": 36.34462,
+        "lng": -97.87753,
+        "acres": 0.5,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107564605",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002008325",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61890123",
+        "lat": 36.35327,
+        "lng": -97.84672,
+        "acres": 0.9,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107564479",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002008266",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61890144",
+        "lat": 36.40758,
+        "lng": -97.89919,
+        "acres": 3.7,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107563877",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002007984",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61890178",
+        "lat": 36.42985,
+        "lng": -97.91944,
+        "acres": 7.8,
+        "outcome": "kept as \"Willow Lake\"",
+        "tags": {
+          "NHD:ComID": "107563553",
+          "NHD:Elevation": "402.30000000000",
+          "NHD:FCode": "39009",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002007832",
+          "ele": "402.3",
+          "name": "Willow Lake",
+          "natural": "water",
+          "source": "NHD",
+          "water": "pond"
+        }
+      },
+      {
+        "osm": "way/61890202",
+        "lat": 36.36497,
+        "lng": -97.90081,
+        "acres": 0.2,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107564317",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002008191",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61890237",
+        "lat": 36.4471,
+        "lng": -97.96785,
+        "acres": 0.3,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107563351",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002007734",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61890346",
+        "lat": 36.36217,
+        "lng": -97.94608,
+        "acres": 0.2,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107564335",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002008200",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61890367",
+        "lat": 36.35099,
+        "lng": -97.85656,
+        "acres": 0.6,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107564521",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002008287",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61890375",
+        "lat": 36.36037,
+        "lng": -97.9462,
+        "acres": 0.2,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107564359",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002008212",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61890393",
+        "lat": 36.40988,
+        "lng": -97.83518,
+        "acres": 0.3,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107563855",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002007973",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61890477",
+        "lat": 36.33519,
+        "lng": -97.8323,
+        "acres": 0.3,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107564771",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002008405",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61890552",
+        "lat": 36.38088,
+        "lng": -97.85096,
+        "acres": 0.5,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107564171",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002008123",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61890596",
+        "lat": 36.41043,
+        "lng": -97.82855,
+        "acres": 1.4,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107563825",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002007959",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61890666",
+        "lat": 36.43873,
+        "lng": -97.96811,
+        "acres": 1.5,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107563431",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002007773",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61890749",
+        "lat": 36.34877,
+        "lng": -97.87984,
+        "acres": 1.5,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107564551",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002008298",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61894577",
+        "lat": 36.45259,
+        "lng": -97.95102,
+        "acres": 0.1,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107563295",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002007706",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61894586",
+        "lat": 36.43383,
+        "lng": -97.85565,
+        "acres": 2.1,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107563541",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002007827",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61894674",
+        "lat": 36.35144,
+        "lng": -97.88411,
+        "acres": 1.2,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107564505",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002008279",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61894713",
+        "lat": 36.37098,
+        "lng": -97.85805,
+        "acres": 0.6,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107564267",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002008166",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61894718",
+        "lat": 36.42499,
+        "lng": -97.84545,
+        "acres": 0.3,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107563655",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002007883",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61894799",
+        "lat": 36.34137,
+        "lng": -97.85629,
+        "acres": 0.5,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107564661",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002008354",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61894810",
+        "lat": 36.33977,
+        "lng": -97.88252,
+        "acres": 0.8,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107564691",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002008362",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61894829",
+        "lat": 36.33679,
+        "lng": -97.84952,
+        "acres": 1.2,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107564733",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002008387",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61894862",
+        "lat": 36.35217,
+        "lng": -97.86898,
+        "acres": 0.3,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107564495",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002008274",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61894947",
+        "lat": 36.3323,
+        "lng": -97.82323,
+        "acres": 0.3,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107564811",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002008424",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61895106",
+        "lat": 36.435,
+        "lng": -97.85275,
+        "acres": 0.3,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107563531",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002007822",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61895157",
+        "lat": 36.39395,
+        "lng": -97.80799,
+        "acres": 7.3,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107564025",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002008055",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61895253",
+        "lat": 36.35649,
+        "lng": -97.85262,
+        "acres": 0.5,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107564437",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002008246",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61895394",
+        "lat": 36.37579,
+        "lng": -97.88544,
+        "acres": 0.2,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107564207",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002008141",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61895470",
+        "lat": 36.40343,
+        "lng": -97.97637,
+        "acres": 0.4,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107563923",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002008007",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61895539",
+        "lat": 36.35833,
+        "lng": -97.88361,
+        "acres": 0.8,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107564387",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002008223",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61895592",
+        "lat": 36.4516,
+        "lng": -97.88504,
+        "acres": 0.2,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107563319",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002007718",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61895674",
+        "lat": 36.41786,
+        "lng": -97.97535,
+        "acres": 0.9,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107563723",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002007916",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61895841",
+        "lat": 36.33646,
+        "lng": -97.89215,
+        "acres": 0.3,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107564731",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002008386",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61895857",
+        "lat": 36.35177,
+        "lng": -97.94023,
+        "acres": 0.6,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107564481",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002008267",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61897738",
+        "lat": 36.33638,
+        "lng": -97.86995,
+        "acres": 1.3,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107564739",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002008390",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61897782",
+        "lat": 36.36997,
+        "lng": -97.8805,
+        "acres": 1.8,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107564269",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002008168",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61897844",
+        "lat": 36.3589,
+        "lng": -97.82451,
+        "acres": 0.3,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107564401",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002008230",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61897909",
+        "lat": 36.3511,
+        "lng": -97.95319,
+        "acres": 0.8,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107564487",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002008271",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61898032",
+        "lat": 36.39249,
+        "lng": -97.84533,
+        "acres": 2.8,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107564051",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002008061",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61898335",
+        "lat": 36.41044,
+        "lng": -97.82911,
+        "acres": 1.5,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107563827",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002007960",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61898529",
+        "lat": 36.35974,
+        "lng": -97.85706,
+        "acres": 0.2,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107564381",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002008220",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61898587",
+        "lat": 36.42222,
+        "lng": -97.82383,
+        "acres": 1.1,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107563689",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002007898",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61898639",
+        "lat": 36.45235,
+        "lng": -97.86044,
+        "acres": 0.6,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107563309",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002007714",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61898730",
+        "lat": 36.36055,
+        "lng": -97.84833,
+        "acres": 0.7,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107564375",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002008218",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61898770",
+        "lat": 36.3342,
+        "lng": -97.83027,
+        "acres": 0.1,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107564793",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002008415",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61898850",
+        "lat": 36.36429,
+        "lng": -97.86702,
+        "acres": 1.2,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107564321",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002008193",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61898866",
+        "lat": 36.34075,
+        "lng": -97.85583,
+        "acres": 1.2,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107564667",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002008356",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61899160",
+        "lat": 36.37483,
+        "lng": -97.85415,
+        "acres": 0.9,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107564223",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002008149",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61899329",
+        "lat": 36.36984,
+        "lng": -97.97784,
+        "acres": 0.3,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107564257",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002008162",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61899335",
+        "lat": 36.34931,
+        "lng": -97.81115,
+        "acres": 0.4,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107564569",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002008307",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61899350",
+        "lat": 36.43685,
+        "lng": -97.93601,
+        "acres": 2.9,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107563449",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002007782",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61901017",
+        "lat": 36.44225,
+        "lng": -97.93134,
+        "acres": 0.5,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107563395",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002007755",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61901082",
+        "lat": 36.43155,
+        "lng": -97.8397,
+        "acres": 3,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107563569",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002007840",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61901104",
+        "lat": 36.33843,
+        "lng": -97.84932,
+        "acres": 2.3,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107564715",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002008376",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61901304",
+        "lat": 36.37395,
+        "lng": -97.83971,
+        "acres": 0.9,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107564245",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002008156",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61901321",
+        "lat": 36.33157,
+        "lng": -97.96909,
+        "acres": 2.2,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107564797",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002008416",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61901343",
+        "lat": 36.36985,
+        "lng": -97.82164,
+        "acres": 0.4,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107564281",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002008174",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61901485",
+        "lat": 36.42821,
+        "lng": -97.96857,
+        "acres": 2.7,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107563577",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002007844",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61901558",
+        "lat": 36.36234,
+        "lng": -97.95678,
+        "acres": 1,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107564333",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002008199",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61901826",
+        "lat": 36.41372,
+        "lng": -97.83442,
+        "acres": 0.4,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107563783",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002007944",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61901922",
+        "lat": 36.41131,
+        "lng": -97.96723,
+        "acres": 0.4,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107563787",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002007946",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61901960",
+        "lat": 36.4506,
+        "lng": -97.90036,
+        "acres": 1.9,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107563331",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002007721",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61901969",
+        "lat": 36.4433,
+        "lng": -97.96818,
+        "acres": 0.2,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107563379",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002007747",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61902075",
+        "lat": 36.37415,
+        "lng": -97.81655,
+        "acres": 0.9,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107564247",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002008157",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61915220",
+        "lat": 36.33438,
+        "lng": -97.80133,
+        "acres": 0.8,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107564787",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002008412",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61915640",
+        "lat": 36.45718,
+        "lng": -97.88055,
+        "acres": 1.6,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107563269",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002007693",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61915803",
+        "lat": 36.36794,
+        "lng": -97.81533,
+        "acres": 0.1,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107564299",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002008183",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61915853",
+        "lat": 36.34602,
+        "lng": -97.88383,
+        "acres": 1.6,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107564585",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002008314",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61916123",
+        "lat": 36.40661,
+        "lng": -97.93009,
+        "acres": 0.8,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107563893",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002007992",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61916524",
+        "lat": 36.42453,
+        "lng": -97.85036,
+        "acres": 1.8,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107563657",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002007882",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61916732",
+        "lat": 36.3482,
+        "lng": -97.88642,
+        "acres": 1.2,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107564561",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002008303",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61916857",
+        "lat": 36.34125,
+        "lng": -97.87622,
+        "acres": 2,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107564653",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002008349",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61916894",
+        "lat": 36.36408,
+        "lng": -97.87171,
+        "acres": 0.3,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107564331",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002008198",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61922817",
+        "lat": 36.45768,
+        "lng": -97.84366,
+        "acres": 1.1,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107563263",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002007690",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61922825",
+        "lat": 36.35236,
+        "lng": -97.95151,
+        "acres": 1,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107564463",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002008258",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61922906",
+        "lat": 36.42169,
+        "lng": -97.97224,
+        "acres": 1.8,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107563669",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002007888",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61923078",
+        "lat": 36.41216,
+        "lng": -97.96888,
+        "acres": 4.7,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107563777",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002002185",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61923168",
+        "lat": 36.43162,
+        "lng": -97.90675,
+        "acres": 0.6,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107563555",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002007833",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61923584",
+        "lat": 36.35329,
+        "lng": -97.83216,
+        "acres": 0.3,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107564483",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002008269",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61923689",
+        "lat": 36.39479,
+        "lng": -97.97241,
+        "acres": 2.3,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107564005",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002008047",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61923729",
+        "lat": 36.35319,
+        "lng": -97.83127,
+        "acres": 0.3,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107564489",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002008272",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61923743",
+        "lat": 36.35074,
+        "lng": -97.8154,
+        "acres": 0.4,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107564545",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002008297",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61923818",
+        "lat": 36.38207,
+        "lng": -97.96283,
+        "acres": 0.1,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107564141",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002008109",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61923823",
+        "lat": 36.33447,
+        "lng": -97.83919,
+        "acres": 0.3,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107564785",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002008410",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61923855",
+        "lat": 36.44333,
+        "lng": -97.84595,
+        "acres": 3.9,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107563391",
+          "NHD:Elevation": "371.90000000000",
+          "NHD:FCode": "39009",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002007753",
+          "ele": "371.9",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61924243",
+        "lat": 36.44027,
+        "lng": -97.81866,
+        "acres": 0.5,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107563443",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002007779",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61924396",
+        "lat": 36.37492,
+        "lng": -97.85214,
+        "acres": 0.9,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107564217",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002008148",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61934714",
+        "lat": 36.36061,
+        "lng": -97.94269,
+        "acres": 0.3,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107564353",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002008209",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61934868",
+        "lat": 36.35728,
+        "lng": -97.87111,
+        "acres": 0.7,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107564415",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002008236",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61934898",
+        "lat": 36.35709,
+        "lng": -97.83379,
+        "acres": 0.2,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107564435",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002008245",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61935230",
+        "lat": 36.37194,
+        "lng": -97.83431,
+        "acres": 0.5,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107564263",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002008164",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61935266",
+        "lat": 36.35519,
+        "lng": -97.87323,
+        "acres": 0.2,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107564451",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002008253",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61935861",
+        "lat": 36.35344,
+        "lng": -97.81585,
+        "acres": 0.2,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107564485",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002008270",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61935973",
+        "lat": 36.42016,
+        "lng": -97.94812,
+        "acres": 0.3,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107563695",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002007901",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61936080",
+        "lat": 36.35224,
+        "lng": -97.94477,
+        "acres": 0.6,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107564471",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002008260",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61936153",
+        "lat": 36.41744,
+        "lng": -97.81739,
+        "acres": 0.6,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107563751",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002007929",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61936180",
+        "lat": 36.35743,
+        "lng": -97.81504,
+        "acres": 2.6,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107564407",
+          "NHD:Elevation": "339.90000000000",
+          "NHD:FCode": "39009",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002008233",
+          "ele": "339.9",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61936288",
+        "lat": 36.40959,
+        "lng": -97.83105,
+        "acres": 1.3,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107563865",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002007978",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61936394",
+        "lat": 36.33727,
+        "lng": -97.86895,
+        "acres": 2.1,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107564719",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002008380",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61943244",
+        "lat": 36.36411,
+        "lng": -97.95608,
+        "acres": 0.8,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107564315",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002008189",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61943682",
+        "lat": 36.36606,
+        "lng": -97.86567,
+        "acres": 8,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107564305",
+          "NHD:Elevation": "376.40000000000",
+          "NHD:FCode": "39009",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002002196",
+          "ele": "376.4",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61943984",
+        "lat": 36.34956,
+        "lng": -97.93667,
+        "acres": 1.7,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107564515",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002008284",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61944056",
+        "lat": 36.35394,
+        "lng": -97.81986,
+        "acres": 0.3,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107564477",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002008265",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61944144",
+        "lat": 36.41234,
+        "lng": -97.96715,
+        "acres": 0.4,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107563775",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002007940",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61944325",
+        "lat": 36.3673,
+        "lng": -97.84957,
+        "acres": 0.2,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107564303",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002008185",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61944666",
+        "lat": 36.37253,
+        "lng": -97.84106,
+        "acres": 0.3,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107564255",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002008161",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61944842",
+        "lat": 36.38213,
+        "lng": -97.93555,
+        "acres": 0.7,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107564147",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002008112",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61945085",
+        "lat": 36.39179,
+        "lng": -97.87076,
+        "acres": 1.8,
+        "outcome": "kept as \"Government Springs Park pond\"",
+        "tags": {
+          "NHD:ComID": "107564053",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002008067",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61945092",
+        "lat": 36.37971,
+        "lng": -97.85928,
+        "acres": 0.5,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107564183",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002008129",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61945442",
+        "lat": 36.34886,
+        "lng": -97.96671,
+        "acres": 0.8,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107564519",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002008286",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61945666",
+        "lat": 36.33774,
+        "lng": -97.95112,
+        "acres": 2.9,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107564685",
+          "NHD:Elevation": "387.10000000000",
+          "NHD:FCode": "39009",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002008365",
+          "ele": "387.1",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61945810",
+        "lat": 36.3726,
+        "lng": -97.83999,
+        "acres": 1.5,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107564251",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002008158",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61945903",
+        "lat": 36.36384,
+        "lng": -97.82713,
+        "acres": 0.3,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107564337",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002008201",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61949170",
+        "lat": 36.33774,
+        "lng": -97.88059,
+        "acres": 3.5,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107564703",
+          "NHD:Elevation": "371.90000000000",
+          "NHD:FCode": "39009",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002008373",
+          "ele": "371.9",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61949381",
+        "lat": 36.34554,
+        "lng": -97.87042,
+        "acres": 1.7,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107564589",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002008317",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61949429",
+        "lat": 36.39302,
+        "lng": -97.97339,
+        "acres": 1.7,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002008053",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61949513",
+        "lat": 36.45578,
+        "lng": -97.92948,
+        "acres": 1.8,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107563271",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002007695",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61949580",
+        "lat": 36.37889,
+        "lng": -97.85887,
+        "acres": 0.3,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107564187",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002008131",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61949663",
+        "lat": 36.38034,
+        "lng": -97.85044,
+        "acres": 0.2,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107564179",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002008127",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61949717",
+        "lat": 36.41057,
+        "lng": -97.83107,
+        "acres": 1.6,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107563841",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002007966",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61949734",
+        "lat": 36.35336,
+        "lng": -97.81451,
+        "acres": 0.3,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107564491",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002008273",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61949767",
+        "lat": 36.40107,
+        "lng": -97.8155,
+        "acres": 0.6,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107563963",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002008026",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61949847",
+        "lat": 36.41325,
+        "lng": -97.82472,
+        "acres": 0.7,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107563789",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002007947",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61950051",
+        "lat": 36.45019,
+        "lng": -97.90506,
+        "acres": 0.3,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107563337",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002007727",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61950110",
+        "lat": 36.33575,
+        "lng": -97.89212,
+        "acres": 1.5,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107564741",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002008391",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/61950173",
+        "lat": 36.42057,
+        "lng": -97.81617,
+        "acres": 0.2,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107563727",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002007915",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/86225992",
+        "lat": 36.41722,
+        "lng": -97.92089,
+        "acres": 1.3,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "natural": "water"
+        }
+      },
+      {
+        "osm": "way/86255665",
+        "lat": 36.41266,
+        "lng": -97.92082,
+        "acres": 0.1,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "natural": "water"
+        }
+      },
+      {
+        "osm": "way/191039786",
+        "lat": 36.42449,
+        "lng": -97.83835,
+        "acres": 3.4,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "natural": "water",
+          "source": "Bing"
+        }
+      },
+      {
+        "osm": "way/191039788",
+        "lat": 36.42515,
+        "lng": -97.84005,
+        "acres": 5.5,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "natural": "water",
+          "source": "Bing"
+        }
+      },
+      {
+        "osm": "way/191039790",
+        "lat": 36.42612,
+        "lng": -97.83881,
+        "acres": 6.8,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "natural": "water",
+          "source": "Bing"
+        }
+      },
+      {
+        "osm": "way/191059790",
+        "lat": 36.43363,
+        "lng": -97.85683,
+        "acres": 2.3,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "NHD:ComID": "107563541",
+          "NHD:FCode": "39004",
+          "NHD:FDate": "2003/10/14",
+          "NHD:FTYPE": "LakePond",
+          "NHD:ReachCode": "11050002007827",
+          "natural": "water",
+          "source": "NHD"
+        }
+      },
+      {
+        "osm": "way/468450969",
+        "lat": 36.45003,
+        "lng": -97.92311,
+        "acres": 1.5,
+        "outcome": "skipped: not a fishing water",
+        "tags": {
+          "area": "yes"
+        }
+      },
+      {
+        "osm": "way/468492669",
+        "lat": 36.45176,
+        "lng": -97.92224,
+        "acres": 3.7,
+        "outcome": "skipped: not a fishing water",
+        "tags": {
+          "area": "yes"
+        }
+      },
+      {
+        "osm": "relation/21535621",
+        "lat": 36.45184,
+        "lng": -97.9225,
+        "acres": 6.7,
+        "outcome": "kept as \"Baptist Village Pond\"",
+        "tags": {
+          "name": "Baptist Village Pond",
+          "natural": "water",
+          "water": "pond"
+        }
+      },
+      {
+        "osm": "way/468492805",
+        "lat": 36.45352,
+        "lng": -97.92183,
+        "acres": 1.5,
+        "outcome": "skipped: not a fishing water",
+        "tags": {
+          "area": "yes"
+        }
+      },
+      {
+        "osm": "way/468493716",
+        "lat": 36.44839,
+        "lng": -97.92541,
+        "acres": 0.4,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "natural": "water",
+          "water": "pond"
+        }
+      },
+      {
+        "osm": "way/468494033",
+        "lat": 36.43256,
+        "lng": -97.91944,
+        "acres": 1.6,
+        "outcome": "kept as \"Willow Lake\"",
+        "tags": {
+          "name": "Willow Lake",
+          "natural": "water",
+          "water": "pond"
+        }
+      },
+      {
+        "osm": "way/468494304",
+        "lat": 36.43403,
+        "lng": -97.91894,
+        "acres": 0.3,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "natural": "water",
+          "water": "pond"
+        }
+      },
+      {
+        "osm": "way/468494914",
+        "lat": 36.43164,
+        "lng": -97.89386,
+        "acres": 8.7,
+        "outcome": "kept as \"Crosslin Pond\"",
+        "tags": {
+          "name": "Crosslin Pond",
+          "natural": "water",
+          "water": "pond"
+        }
+      },
+      {
+        "osm": "way/468536175",
+        "lat": 36.39987,
+        "lng": -97.9428,
+        "acres": 2.7,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "natural": "water"
+        }
+      },
+      {
+        "osm": "way/468559890",
+        "lat": 36.39849,
+        "lng": -97.91715,
+        "acres": 0.2,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "natural": "water",
+          "water": "pond"
+        }
+      },
+      {
+        "osm": "way/469714638",
+        "lat": 36.41808,
+        "lng": -97.91972,
+        "acres": 0.4,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "golf": "water_hazard",
+          "natural": "water"
+        }
+      },
+      {
+        "osm": "way/494442681",
+        "lat": 36.42457,
+        "lng": -97.86194,
+        "acres": 1.5,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "natural": "water"
+        }
+      },
+      {
+        "osm": "way/546660239",
+        "lat": 36.40094,
+        "lng": -97.90584,
+        "acres": 0.7,
+        "outcome": "kept as \"Fountain Lake Pond\"",
+        "tags": {
+          "name": "Fountain Lake Pond",
+          "natural": "water",
+          "water": "pond"
+        }
+      },
+      {
+        "osm": "way/546660296",
+        "lat": 36.40117,
+        "lng": -97.90692,
+        "acres": 0.3,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "natural": "water",
+          "water": "pond"
+        }
+      },
+      {
+        "osm": "way/547741089",
+        "lat": 36.40798,
+        "lng": -97.91003,
+        "acres": 4.1,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "natural": "water",
+          "water": "pond"
+        }
+      },
+      {
+        "osm": "way/547753324",
+        "lat": 36.40691,
+        "lng": -97.90434,
+        "acres": 0.1,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "natural": "water",
+          "water": "pond"
+        }
+      },
+      {
+        "osm": "way/663012610",
+        "lat": 36.43284,
+        "lng": -97.85534,
+        "acres": 1.1,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "natural": "water"
+        }
+      },
+      {
+        "osm": "way/663012611",
+        "lat": 36.4328,
+        "lng": -97.85622,
+        "acres": 1.2,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "natural": "water"
+        }
+      },
+      {
+        "osm": "way/663012612",
+        "lat": 36.4299,
+        "lng": -97.86606,
+        "acres": 2.2,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "natural": "water"
+        }
+      },
+      {
+        "osm": "way/663079219",
+        "lat": 36.33698,
+        "lng": -97.88266,
+        "acres": 0.6,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "natural": "water"
+        }
+      },
+      {
+        "osm": "way/663316032",
+        "lat": 36.44334,
+        "lng": -97.89502,
+        "acres": 1.3,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "natural": "water"
+        }
+      },
+      {
+        "osm": "way/663316061",
+        "lat": 36.45858,
+        "lng": -97.92118,
+        "acres": 0.6,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "natural": "water"
+        }
+      },
+      {
+        "osm": "way/663316067",
+        "lat": 36.44103,
+        "lng": -97.91697,
+        "acres": 0.7,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "natural": "water"
+        }
+      },
+      {
+        "osm": "way/663316072",
+        "lat": 36.43648,
+        "lng": -97.92004,
+        "acres": 0.6,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "natural": "water"
+        }
+      },
+      {
+        "osm": "way/663437702",
+        "lat": 36.43601,
+        "lng": -97.97798,
+        "acres": 5.5,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "natural": "water"
+        }
+      },
+      {
+        "osm": "way/663437703",
+        "lat": 36.43214,
+        "lng": -97.97817,
+        "acres": 5.6,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "natural": "water"
+        }
+      },
+      {
+        "osm": "way/663437711",
+        "lat": 36.42846,
+        "lng": -97.9567,
+        "acres": 0.3,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "natural": "water"
+        }
+      },
+      {
+        "osm": "relation/9219753",
+        "lat": 36.44297,
+        "lng": -97.91354,
+        "acres": 1.9,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "natural": "water"
+        }
+      },
+      {
+        "osm": "way/663437736",
+        "lat": 36.4315,
+        "lng": -97.96442,
+        "acres": 0.4,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "natural": "water"
+        }
+      },
+      {
+        "osm": "relation/9219754",
+        "lat": 36.44936,
+        "lng": -97.96156,
+        "acres": 0.5,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "natural": "water"
+        }
+      },
+      {
+        "osm": "way/663437858",
+        "lat": 36.44552,
+        "lng": -97.93478,
+        "acres": 0.6,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "natural": "water"
+        }
+      },
+      {
+        "osm": "way/688873771",
+        "lat": 36.41271,
+        "lng": -97.86834,
+        "acres": 0.3,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "natural": "water"
+        }
+      },
+      {
+        "osm": "way/689010343",
+        "lat": 36.44371,
+        "lng": -97.8498,
+        "acres": 0.7,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "natural": "water"
+        }
+      },
+      {
+        "osm": "relation/9575799",
+        "lat": 36.44663,
+        "lng": -97.86132,
+        "acres": 3.7,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "natural": "water"
+        }
+      },
+      {
+        "osm": "way/689010349",
+        "lat": 36.44603,
+        "lng": -97.87524,
+        "acres": 2.3,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "natural": "water"
+        }
+      },
+      {
+        "osm": "way/689010401",
+        "lat": 36.39449,
+        "lng": -97.92325,
+        "acres": 0.6,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "natural": "water"
+        }
+      },
+      {
+        "osm": "way/798033474",
+        "lat": 36.40767,
+        "lng": -97.83153,
+        "acres": 6,
+        "outcome": "skipped: not a fishing water",
+        "tags": {
+          "natural": "water",
+          "source": "survey & Esri World Imagery 28-04-20",
+          "water": "basin"
+        }
+      },
+      {
+        "osm": "way/798983252",
+        "lat": 36.44918,
+        "lng": -97.81545,
+        "acres": 0.2,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "natural": "water",
+          "source": "survey & Esri World Imagery 01-05-20"
+        }
+      },
+      {
+        "osm": "way/799494273",
+        "lat": 36.44542,
+        "lng": -97.89736,
+        "acres": 0.1,
+        "outcome": "skipped: not a fishing water",
+        "tags": {
+          "natural": "heath"
+        }
+      },
+      {
+        "osm": "way/799494350",
+        "lat": 36.44117,
+        "lng": -97.86057,
+        "acres": 0.1,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "natural": "water"
+        }
+      },
+      {
+        "osm": "relation/11065414",
+        "lat": 36.44543,
+        "lng": -97.8972,
+        "acres": 0.7,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "man_made": "basin",
+          "natural": "water"
+        }
+      },
+      {
+        "osm": "way/799494385",
+        "lat": 36.44543,
+        "lng": -97.8972,
+        "acres": 0.8,
+        "outcome": "skipped: not a fishing water",
+        "tags": {
+          "source": "survey & Esri World Imagery 03-05-20"
+        }
+      },
+      {
+        "osm": "way/799494387",
+        "lat": 36.44836,
+        "lng": -97.89799,
+        "acres": 0.1,
+        "outcome": "skipped: not a fishing water",
+        "tags": {
+          "natural": "rock"
+        }
+      },
+      {
+        "osm": "relation/11065418",
+        "lat": 36.44848,
+        "lng": -97.8983,
+        "acres": 1,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "natural": "water"
+        }
+      },
+      {
+        "osm": "way/799494388",
+        "lat": 36.44848,
+        "lng": -97.8983,
+        "acres": 1.1,
+        "outcome": "skipped: not a fishing water",
+        "tags": {
+          "source": "survey & Esri World Imagery 03-05-20"
+        }
+      },
+      {
+        "osm": "way/944368450",
+        "lat": 36.44842,
+        "lng": -97.85995,
+        "acres": 0.1,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "natural": "water"
+        }
+      },
+      {
+        "osm": "way/944368457",
+        "lat": 36.44666,
+        "lng": -97.86158,
+        "acres": 0,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "natural": "water"
+        }
+      },
+      {
+        "osm": "way/944368458",
+        "lat": 36.44675,
+        "lng": -97.86161,
+        "acres": 0,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "natural": "water"
+        }
+      },
+      {
+        "osm": "way/944368460",
+        "lat": 36.44545,
+        "lng": -97.8651,
+        "acres": 0.2,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "natural": "water"
+        }
+      },
+      {
+        "osm": "way/944368461",
+        "lat": 36.44635,
+        "lng": -97.86485,
+        "acres": 0.4,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "natural": "water"
+        }
+      },
+      {
+        "osm": "way/966095746",
+        "lat": 36.37206,
+        "lng": -97.89559,
+        "acres": 10.7,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "golf": "water_hazard",
+          "natural": "water",
+          "water": "pond"
+        }
+      },
+      {
+        "osm": "way/1026256786",
+        "lat": 36.41902,
+        "lng": -97.94922,
+        "acres": 0.2,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "golf": "water_hazard",
+          "natural": "water",
+          "water": "pond"
+        }
+      },
+      {
+        "osm": "way/1026256788",
+        "lat": 36.41154,
+        "lng": -97.94977,
+        "acres": 2,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "golf": "water_hazard",
+          "natural": "water",
+          "water": "pond"
+        }
+      },
+      {
+        "osm": "way/1026256789",
+        "lat": 36.41344,
+        "lng": -97.94511,
+        "acres": 2.6,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "golf": "water_hazard",
+          "natural": "water",
+          "water": "pond"
+        }
+      },
+      {
+        "osm": "way/1026256790",
+        "lat": 36.41379,
+        "lng": -97.94456,
+        "acres": 0.2,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "golf": "water_hazard",
+          "natural": "water",
+          "water": "pond"
+        }
+      },
+      {
+        "osm": "way/1026256792",
+        "lat": 36.4077,
+        "lng": -97.9362,
+        "acres": 0.8,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "golf": "water_hazard",
+          "natural": "water",
+          "water": "pond"
+        }
+      },
+      {
+        "osm": "way/1026257404",
+        "lat": 36.40823,
+        "lng": -97.94093,
+        "acres": 0.7,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "golf": "water_hazard",
+          "natural": "water",
+          "water": "pond"
+        }
+      },
+      {
+        "osm": "way/1026257405",
+        "lat": 36.40866,
+        "lng": -97.94189,
+        "acres": 0.3,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "golf": "water_hazard",
+          "natural": "water",
+          "water": "pond"
+        }
+      },
+      {
+        "osm": "way/1256774990",
+        "lat": 36.3594,
+        "lng": -97.89351,
+        "acres": 0.7,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "golf": "water_hazard",
+          "natural": "water",
+          "water": "pond"
+        }
+      },
+      {
+        "osm": "way/1385056324",
+        "lat": 36.43046,
+        "lng": -97.9086,
+        "acres": 0.2,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "natural": "water"
+        }
+      },
+      {
+        "osm": "way/1435694998",
+        "lat": 36.40693,
+        "lng": -97.94712,
+        "acres": 2,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "golf": "water_hazard",
+          "natural": "water",
+          "water": "pond"
+        }
+      },
+      {
+        "osm": "way/1435783034",
+        "lat": 36.41131,
+        "lng": -97.94222,
+        "acres": 0.6,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "golf": "water_hazard",
+          "natural": "water",
+          "water": "pond"
+        }
+      },
+      {
+        "osm": "way/1530483045",
+        "lat": 36.38778,
+        "lng": -97.94225,
+        "acres": 1.7,
+        "outcome": "skipped: tagged private",
+        "tags": {
+          "access": "private",
+          "name": "Peek Pond",
+          "natural": "water",
+          "water": "pond",
+          "wikimedia_commons": "File:Peek pond.jpg"
+        }
+      },
+      {
+        "osm": "way/1530938108",
+        "lat": 36.38259,
+        "lng": -97.94255,
+        "acres": 2.2,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "natural": "water"
+        }
+      },
+      {
+        "osm": "way/1532138484",
+        "lat": 36.38425,
+        "lng": -97.93544,
+        "acres": 1.2,
+        "outcome": "skipped: unnamed, not in a named park",
+        "tags": {
+          "natural": "water"
+        }
+      }
+    ]
+  }
+}
