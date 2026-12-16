@@ -184,3 +184,28 @@ input[type="search"]:focus, select:focus { border-color: var(--teal); box-shadow
 .c-list li p { margin: 0 0 4px; }
 .c-msg:empty { display: none; }
 .c-msg { font-weight: 600; color: var(--navy); }
+
+/* ---------- Best recent spots + Rentals & guides ---------- */
+.sub-head { font-family: var(--font-head); color: var(--navy); font-size: 1.15rem; margin: 22px 0 10px; }
+.info-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+.info-card { background: var(--card); border-radius: var(--radius); padding: 14px 16px; box-shadow: var(--shadow); border-top: 4px solid var(--teal); }
+.info-card h3 { font-family: var(--font-head); margin: 0 0 4px; color: var(--navy); font-size: 1.05rem; }
+.info-card p { margin: 6px 0; }
+.info-card .meta { color: var(--muted); font-size: .9rem; }
+.best-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; counter-reset: best; }
+.best-list li { counter-increment: best; background: var(--card); border-radius: var(--radius); padding: 12px 14px 12px 48px; box-shadow: var(--shadow); position: relative; }
+.best-list li::before { content: counter(best); position: absolute; left: 14px; top: 12px; width: 24px; height: 24px; border-radius: 50%; background: var(--navy); color: #fff; font-weight: 700; font-size: .85rem; display: grid; place-items: center; }
+.best-list li.is-hot { border-left: 4px solid #d9480f; }
+.best-list li.is-hot::before { background: #d9480f; }
+.best-list p { margin: 4px 0; }
+.best-list .hot-badge { display: inline-block; margin-left: 6px; }
+.media-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.media-card { margin: 0; background: var(--card); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); }
+.media-card img { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; background: #e8e4da; }
+.media-card .media-body { padding: 8px 10px; font-size: .85rem; }
+.media-card .media-body p { margin: 2px 0; }
+@media (min-width: 700px) { .info-grid { grid-template-columns: repeat(2, 1fr); } .media-grid { grid-template-columns: repeat(3, 1fr); } }
+@media (min-width: 1000px) { .info-grid { grid-template-columns: repeat(3, 1fr); } .media-grid { grid-template-columns: repeat(4, 1fr); } }
+.media-video { font-size: .85rem; overflow-wrap: anywhere; display: grid; place-items: center; aspect-ratio: 1; background: var(--navy); color: #fff; font-weight: 600; text-decoration: none; padding: 10px; text-align: center; }
+.c-picks:empty { display: none; }
+.community [hidden] { display: none !important; }

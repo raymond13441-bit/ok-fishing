@@ -28,8 +28,10 @@
       <nav aria-label="Main">
         <ul class="nav-links">
           <li><a href="#map-section">Map</a></li>
+          <li><a href="#best">Best now</a></li>
           <li><a href="#spots">Spots</a></li>
           <li><a href="#bait">Bait guide</a></li>
+          <li><a href="#rentals">Rentals &amp; guides</a></li>
           <li><a href="#about">Sources</a></li>
         </ul>
       </nav>
@@ -92,6 +94,20 @@
       <p class="muted small">Dots without a ring come from OpenStreetMap and show where water is mapped, <strong>not</strong> whether it's public or legal to fish. Map data © OpenStreetMap contributors, ODbL.</p>
     </section>
 
+    <!-- Best recent spots -->
+    <section id="best" class="section" aria-labelledby="best-title">
+      <div class="section-head">
+        <h2 id="best-title">Best recent spots</h2>
+        <p>Where the fish have been biting lately, from ODWC fishing reports and, soon, angler photos and catch reports.</p>
+      </div>
+      <h3 class="sub-head"><span class="badge badge-report">ODWC</span> From official fishing reports</h3>
+      <div id="best-odwc"></div>
+      <h3 class="sub-head"><span class="badge badge-community">Anglers</span> Photos, videos and memes</h3>
+      <div id="best-community">
+        <p class="muted">Coming soon: free sign-in so anglers can share catch photos, video links and memes, and a ranking of the waters with the most catch reports. Posts will be labeled as user posts, not verified.</p>
+      </div>
+    </section>
+
     <!-- Researched spots -->
     <section id="spots" class="section" aria-labelledby="spots-title">
       <div class="section-head">
@@ -110,6 +126,14 @@
         <p>Statewide tips summarized from ODWC angler guides.</p>
       </div>
       <div id="species-bait-list" class="bait-grid"></div>
+    </section>
+    <!-- Rentals & guides -->
+    <section id="rentals" class="section" aria-labelledby="rentals-title">
+      <div class="section-head">
+        <h2 id="rentals-title">Boat rentals, guides and tours</h2>
+        <p>Rent a boat or book a licensed guide. Every listing links to where we found it.</p>
+      </div>
+      <div id="rentals-guides-list"></div>
     </section>
   </main>
 

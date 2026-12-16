@@ -83,6 +83,16 @@ function guidesHtml(water) {
     <small class="src">Source: ${sourceLink("odwcGuides")}, checked ${GUIDES_CHECKED}. Listed as licensed by ODWC; not an endorsement. Confirm the license is current before you book. The ODWC list may include more guides for this water.</small></div>`;
 }
 
+// ---------- Boat rentals (TravelOK listings) ----------
+const telLink = phone => `<a href="tel:${phone.replace(/[^0-9]/g, "")}">${phone}</a>`;
+function rentalsHtml(water) {
+  const list = (typeof BOAT_RENTALS !== "undefined" ? BOAT_RENTALS : []).filter(r => r.waterIds.includes(water.id));
+  if (!list.length) return "";
+  return `<div class="block verified"><h4><span class="badge badge-verified">Verified</span> Boat rentals</h4>
+    <ul>${list.map(r => `<li><strong>${r.business}</strong>, ${r.town}, ${telLink(r.phone)}<br><small>${r.rentals.join(", ")} · <a href="${r.url}" target="_blank" rel="noopener">TravelOK listing</a></small></li>`).join("")}</ul>
+    <small class="src">Checked ${RENTALS_CHECKED}. Call ahead for prices and availability.</small></div>`;
+}
+
 function guideHtml(water) {
   if (!water.guideNotes || water.guideNotes.length === 0) return "";
   return `<div class="block guide"><h4><span class="badge badge-guide">Guide note</span> Tips</h4><ul>${water.guideNotes.map(n => `<li>${n}</li>`).join("")}</ul></div>`;
@@ -120,7 +130,7 @@ function speciesList(water) {
 function cardHtml(water) {
   const species = speciesList(water);
   const place = [water.town, water.county ? `${water.county} County` : ""].filter(Boolean).join(" · ");
-  const details = [highlightsHtml(water), accessHtml(water), stockingHtml(water), reportsHtml(water), guidesHtml(water), levelHtml(water), guideHtml(water)].join("");
+  const details = [highlightsHtml(water), accessHtml(water), stockingHtml(water), reportsHtml(water), guidesHtml(water), rentalsHtml(water), levelHtml(water), guideHtml(water)].join("");
   return `
   <article class="spot-card" id="${water.id}">
     ${photoHtml(water)}
@@ -164,6 +174,56 @@ function speciesBaitHtml() {
     </article>`).join("");
 }
 
+// ---------- "Rentals & guides" section ----------
+function rentalsGuidesHtml() {
+  const waterLink = id => {
+    const w = WATERS.find(x => x.id === id);
+    return w ? `<a href="#${w.id}">${w.name}</a>` : "";
+  };
+  const rentals = BOAT_RENTALS.map(r => `
+    <article class="info-card">
+      <h3>${r.business}</h3>
+      <p class="meta">${r.lake} · ${r.town}</p>
+      <p class="chips">${r.rentals.map(x => `<span class="chip">${x}</span>`).join("")}</p>
+      <p>${telLink(r.phone)} · <a href="${r.url}" target="_blank" rel="noopener">TravelOK listing</a></p>
+      ${r.waterIds.length ? `<p class="small">Spot card: ${r.waterIds.map(waterLink).join(", ")}</p>` : ""}
+    </article>`).join("");
+  const guides = GUIDES.map(g => `
+    <article class="info-card">
+      <h3>${g.business}</h3>
+      <p>${telLink(g.phone)}</p>
+      <p class="small">Waters guided (as listed by ODWC): ${g.watersGuided}</p>
+    </article>`).join("");
+  return `
+    <h3 class="sub-head"><span class="badge badge-verified">Verified</span> Boat rentals</h3>
+    <div class="info-grid">${rentals}</div>
+    <p class="src small">From each business's listing on TravelOK, the state tourism site, checked ${RENTALS_CHECKED}. These are the marinas we have checked so far, not every rental in Oklahoma. Call ahead for prices, hours and life jacket rules.</p>
+    <h3 class="sub-head"><span class="badge badge-report">ODWC list</span> Fishing guides and tours</h3>
+    <div class="info-grid">${guides}</div>
+    <p class="src small">Copied from ${sourceLink("odwcGuides")}, checked ${GUIDES_CHECKED}. ODWC's list has many more guides than shown here. Listed as licensed by ODWC; not an endorsement. Confirm the license is current before you book.</p>`;
+}
+
+// ---------- "Best recent spots" section (ODWC reports, newest first) ----------
+function bestSpotsHtml() {
+  const rows = [];
+  for (const w of WATERS) {
+    const best = (w.reports || []).slice().sort((a, b) => b.date.localeCompare(a.date))[0];
+    if (!best) continue;
+    const good = best.catches.filter(c => HOT_RATINGS.has(c.rating));
+    rows.push({ w, best, good, ageDays: Math.floor((Date.now() - new Date(best.date + "T12:00:00")) / 86400000) });
+  }
+  rows.sort((a, b) => (b.good.length > 0) - (a.good.length > 0) || a.ageDays - b.ageDays);
+  if (!rows.length) return `<p class="muted">No ODWC fishing reports entered yet.</p>`;
+  return `<ol class="best-list">${rows.map(r => `
+    <li class="${r.ageDays <= HOT_DAYS && r.good.length ? "is-hot" : ""}">
+      <a href="#${r.w.id}"><strong>${r.w.name}</strong></a>
+      ${r.ageDays <= HOT_DAYS && r.good.length ? `<span class="hot-badge">🔥 Biting</span>` : r.ageDays > HOT_DAYS ? `<span class="badge badge-guide">Older than ${HOT_DAYS} days</span>` : ""}
+      <p class="small">ODWC report ${r.best.date}: ${r.best.catches.map(c => `${c.species} <strong>${c.rating}</strong>`).join(", ")}</p>
+      <small class="src">Source: ${sourceLink(r.best.source)}</small>
+    </li>`).join("")}</ol>
+    <p class="src small">Ranked by ODWC fishing reports: waters with a Good or Excellent rating in the last ${HOT_DAYS} days first, then newest report. Only waters we have entered reports for are ranked.</p>`;
+}
+
 // Opening a card from the map ("See details") expands it
 function openCardFromHash() {
   const card = location.hash && document.getElementById(location.hash.slice(1));
@@ -175,6 +235,8 @@ function openCardFromHash() {
 }
 
 document.getElementById("species-bait-list").innerHTML = speciesBaitHtml();
+document.getElementById("rentals-guides-list").innerHTML = rentalsGuidesHtml();
+document.getElementById("best-odwc").innerHTML = bestSpotsHtml();
 searchEl.addEventListener("input", () => render(searchEl.value));
 window.addEventListener("hashchange", openCardFromHash);
 render("");

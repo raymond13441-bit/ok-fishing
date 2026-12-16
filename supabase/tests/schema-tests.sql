@@ -59,7 +59,7 @@ select set_config('request.jwt.claim.sub','33333333-3333-3333-3333-333333333333'
 select 'T18 admin reads flags (expect 3)', count(*) from flags;
 \echo T19 admin restores comment, approves spot, approves cert
 update comments set status='visible' where id=1;
-update spot_submissions set status='approved' where id=1;
+update spot_submissions set status='approved' where name='Meadowlake Park';
 update certification_requests set status='approved' where id=1;
 select 'T20 user1 role now', role from profiles where id='11111111-1111-1111-1111-111111111111';
 \echo T21 admin bans user 4 via function

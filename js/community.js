@@ -91,6 +91,112 @@ async function start() {
       </section>`;
   }
 
+  // ---------- "Best recent spots": angler ranking + photo/meme/video gallery ----------
+  const waterName = id => (typeof ALL !== "undefined" && (ALL.find(w => w.id === id) || {}).name) || id;
+  const publicUrl = path => sb.storage.from("media").getPublicUrl(path).data.publicUrl;
+  const videoHost = url => { try { return new URL(url).hostname.replace(/^(www|m)\./, ""); } catch { return "video"; } };
+
+  async function renderBest() {
+    const box = document.getElementById("best-community");
+    if (!box) return;
+    const [{ data: ranks }, { data: media }] = await Promise.all([
+      sb.from("best_spots_community").select("water_id, catch_reports, posts, score"),
+      sb.from("media_public").select("id, water_id, kind, storage_path, video_url, caption, created_at, display_name").order("created_at", { ascending: false }).limit(24),
+    ]);
+    const rankHtml = ranks && ranks.length
+      ? `<ol class="best-list">${ranks.slice(0, 10).map(r => `<li><strong>${esc(waterName(r.water_id))}</strong>
+          <p class="small">${r.catch_reports} catch report${r.catch_reports === 1 ? "" : "s"} · ${r.posts} post${r.posts === 1 ? "" : "s"} in the last 14 days</p></li>`).join("")}</ol>
+         <p class="src small">Ranked by angler catch reports and posts in the last 14 days. User posts, not verified.</p>`
+      : `<p class="c-small">No angler reports in the last 14 days yet. Be the first.</p>`;
+    const mediaHtml = (media || []).map(m => `
+      <figure class="media-card">
+        ${m.kind === "video_link"
+          ? `<a class="media-video" href="${esc(m.video_url)}" target="_blank" rel="noopener nofollow">▶ Watch on ${esc(videoHost(m.video_url))}</a>`
+          : `<img src="${esc(publicUrl(m.storage_path))}" alt="${esc(m.caption || (m.kind === "meme" ? "Fishing meme" : "Catch photo"))}" loading="lazy">`}
+        <figcaption class="media-body">
+          <p><strong>${esc(waterName(m.water_id))}</strong>${m.kind === "meme" ? " · meme" : ""}</p>
+          ${m.caption ? `<p>${esc(m.caption)}</p>` : ""}
+          <p class="c-small">${esc(m.display_name)} · ${esc(m.created_at.slice(0, 10))}
+          ${me ? `<button class="c-link c-flag" data-type="media" data-id="${m.id}" type="button">Report</button>` : ""}</p>
+        </figcaption>
+      </figure>`).join("");
+    const canPost = me && !me.banned;
+    box.innerHTML = `<div class="community">
+      ${rankHtml}
+      ${accountHtml()}
+      ${canPost ? `<details class="c-box"><summary>Share a photo, meme or video</summary>
+        <form class="c-media">
+          <label>Which water? <input class="c-water-search" type="search" placeholder="Type a lake, pond or river" autocomplete="off" required></label>
+          <ul class="c-picks results"></ul>
+          <input type="hidden" name="water_id" required>
+          <label>Type <select name="kind"><option value="photo">Catch photo</option><option value="meme">Meme</option><option value="video_link">Video link</option></select></label>
+          <label class="c-file">Image (JPG, PNG, WebP or GIF, up to 2 MB after shrinking) <input type="file" name="file" accept="image/jpeg,image/png,image/webp,image/gif"></label>
+          <label class="c-video" hidden>Video link (YouTube, TikTok, Instagram or Facebook) <input type="url" name="video_url" placeholder="https://youtu.be/..."></label>
+          <label>Caption (optional) <input name="caption" maxlength="200"></label>
+          <p class="c-small">Photos are shrunk and their hidden location data (GPS) is removed before upload.
+          Don't show faces without permission, private property, or anything you didn't make.
+          ${me.role === "user" ? "Until you are a certified angler, posts wait for a quick admin check." : ""}</p>
+          <button class="c-btn" type="submit">Share</button>
+        </form></details>` : ""}
+      <p class="c-msg" role="status"></p>
+      ${mediaHtml ? `<div class="media-grid">${mediaHtml}</div>` : `<p class="c-small">No photos or videos yet.</p>`}
+    </div>`;
+  }
+
+  // Re-draw an image through a canvas: shrinks it and drops EXIF (including GPS).
+  async function cleanImage(file) {
+    if (file.type === "image/gif") return file; // keep animated memes as-is; GIF has no EXIF GPS block
+    const bmp = await createImageBitmap(file);
+    const scale = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+    const c = document.createElement("canvas");
+    c.width = Math.round(bmp.width * scale); c.height = Math.round(bmp.height * scale);
+    c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+    return await new Promise(res => c.toBlob(res, "image/jpeg", 0.82));
+  }
+
+  async function postMedia(f) {
+    const v = Object.fromEntries(new FormData(f));
+    if (!v.water_id) return say("Pick a water from the list.");
+    const row = { water_id: v.water_id, kind: v.kind, caption: v.caption ? v.caption.trim() : null };
+    if (v.kind === "video_link") {
+      if (!v.video_url) return say("Paste a video link.");
+      row.video_url = v.video_url.trim();
+    } else {
+      const file = f.file.files[0];
+      if (!file) return say("Choose an image.");
+      say("Uploading…");
+      const blob = await cleanImage(file);
+      if (blob.size > 2 * 1024 * 1024) return say("That image is over 2 MB even after shrinking.");
+      const ext = blob.type === "image/gif" ? "gif" : "jpg";
+      row.storage_path = `${me.id}/${Date.now()}.${ext}`;
+      const up = await sb.storage.from("media").upload(row.storage_path, blob, { contentType: blob.type, upsert: false });
+      if (up.error) return say(nice(up.error));
+    }
+    const { error } = await sb.from("media_posts").insert(row);
+    if (error) {
+      if (row.storage_path) await sb.storage.from("media").remove([row.storage_path]);
+      return say(nice(error));
+    }
+    await renderBest();
+    say(me.role === "user" ? "Thanks! It will show after a quick admin check." : "Posted. Thank you!");
+  }
+
+  // Water picker and photo/video toggle inside the share form
+  document.addEventListener("input", e => {
+    const t = e.target;
+    if (t.matches(".c-water-search")) {
+      const f = t.closest("form"); f.water_id.value = "";
+      const q = t.value.trim().toLowerCase();
+      const hits = q.length < 2 || typeof ALL === "undefined" ? [] : ALL.filter(w => w.name.toLowerCase().includes(q)).slice(0, 8);
+      f.querySelector(".c-picks").innerHTML = hits.map(w => `<li><button type="button" class="c-pick" data-id="${esc(w.id)}" data-name="${esc(w.name)}">${esc(w.name)} <small>${esc(w.county)}</small></button></li>`).join("");
+    }
+  });
+  document.addEventListener("change", e => {
+    if (!e.target.matches(".c-media select[name=kind]")) return;
+    const f = e.target.closest("form"), video = e.target.value === "video_link";
+    f.querySelector(".c-video").hidden = !video; f.querySelector(".c-file").hidden = video;
+  });
+
   function spotFormHtml() {
     return `<details class="c-box"><summary>Suggest a new public spot</summary>
       <form class="c-spot">
@@ -107,7 +213,13 @@ async function start() {
       </form></details>`;
   }
 
-  function say(msg) { const el = document.querySelector("#community-slot .c-msg"); if (el) el.textContent = msg; }
+  let sayHost = "community-slot"; // which box (map panel or Best section) the last action came from
+  function say(msg) {
+    // look the box up by id: the form may have been re-drawn since the action started
+    const box = document.querySelector(`#${sayHost} .community`);
+    const el = box && box.querySelector(".c-msg"); if (el) el.textContent = msg;
+  }
+  const rerender = () => Promise.all([render(), renderBest()]);
   const nice = e => (e && e.message && e.message.includes("Slow down")) ? e.message :
     e ? "Sorry, that did not save. " + (e.message || "") : "";
 
@@ -115,14 +227,17 @@ async function start() {
 
   document.addEventListener("submit", async e => {
     const f = e.target;
-    if (!f.closest("#community-slot")) return;
+    if (!f.closest(".community")) return;
     e.preventDefault();
+    sayHost = f.closest("#best-community") ? "best-community" : "community-slot";
+    if (f.matches(".c-media")) return postMedia(f);
     const v = Object.fromEntries(new FormData(f));
     let res;
     if (f.matches(".c-signin")) {
       res = await sb.auth.signInWithOtp({ email: v.email, options: { emailRedirectTo: location.origin + location.pathname } });
       return say(res.error ? nice(res.error) : "Check your email for the sign-in link.");
     }
+    if (!current && !f.matches(".c-cert")) return say("Pick a water on the map first.");
     if (f.matches(".c-comment")) res = await sb.from("comments").insert({ water_id: current.id, body: v.body.trim() });
     if (f.matches(".c-catch")) res = await sb.from("catch_reports").insert({ water_id: current.id, species: v.species, caught_on: v.caught_on, bait: v.bait || null, note: v.note || null });
     if (f.matches(".c-cert")) res = await sb.from("certification_requests").insert({ reason: v.reason.trim() });
@@ -131,21 +246,26 @@ async function start() {
       source_url: v.source_url, description: v.description || null, public_attested: v.public_attested === "on" });
     if (!res) return;
     if (res.error) return say(nice(res.error));
-    await render();
+    await rerender();
     say("Saved. Thank you!");
   });
 
   document.addEventListener("click", async e => {
-    const b = e.target.closest("#community-slot button");
+    const b = e.target.closest(".community button");
     if (!b) return;
+    sayHost = b.closest("#best-community") ? "best-community" : "community-slot";
+    if (b.matches(".c-pick")) {
+      const f = b.closest("form"); f.water_id.value = b.dataset.id;
+      f.querySelector(".c-water-search").value = b.dataset.name; f.querySelector(".c-picks").innerHTML = ""; return;
+    }
     if (b.matches(".c-oauth")) return sb.auth.signInWithOAuth({ provider: b.dataset.provider, options: { redirectTo: location.origin + location.pathname } });
-    if (b.matches(".c-signout")) { await sb.auth.signOut(); me = null; return render(); }
+    if (b.matches(".c-signout")) { await sb.auth.signOut(); me = null; return rerender(); }
     if (b.matches(".c-rename")) {
       const name = prompt("Display name (2–40 characters)", me.display_name);
       if (!name) return;
       const { error } = await sb.from("profiles").update({ display_name: name.trim() }).eq("id", me.id);
       if (error) return say(nice(error));
-      await loadMe(); return render();
+      await loadMe(); return rerender();
     }
     if (b.matches(".c-flag")) {
       const reason = prompt("Why? Type one: spam, rude, unsafe, private property, wrong info, other", "spam");
@@ -177,7 +297,8 @@ async function start() {
     tryAdd();
   }
 
-  sb.auth.onAuthStateChange(async () => { await loadMe(); render(); });
+  sb.auth.onAuthStateChange(async () => { await loadMe(); rerender(); });
   await loadMe();
   loadApprovedSpots();
+  renderBest();
 }

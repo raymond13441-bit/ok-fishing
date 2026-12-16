@@ -74,6 +74,66 @@ It **pauses after 1 week of inactivity**, and Pro starts at $25/month.
 - [x] The Kaw Lake card shows highlights, the ODWC report with its date and source (unchanged), and guides.
 - [x] An unsourced "Spring" crappie season on Kaw was removed. It now reads "Season not specified by ODWC".
 
+## Phase 2b: Boat rentals, guides and tours section. **Built, live**
+
+**Goal:** a section where anglers can find a boat to rent or a licensed guide.
+
+- **Boat rentals.** There are 7 marinas. Each one's TravelOK listing (the state tourism site) names the boat rentals it offers. I checked them on 2026-12-16.
+
+  | Marina | Lake |
+  |---|---|
+  | Paradise Cove | Fort Gibson |
+  | Burnt Cabin | Tenkiller |
+  | Cookson Bend | Tenkiller |
+  | Sixshooter | Tenkiller |
+  | Pier 51 | Keystone |
+  | Xtreme Cove | Eufaula |
+  | Willow Springs | Texoma |
+
+  The section shows the rental types, phone number and a link to each listing. I left out prices because they change. The page says "call ahead". Marinas at Keystone, Eufaula and Texoma also appear on those spot cards.
+- **Guides and tours.** The 9 guides copied from ODWC's licensed-guide list, with a note that ODWC lists many more.
+- **Not covered yet:** Grand Lake, Broken Bow and many other lakes. I'll add more only from listings that actually name rentals.
+
+**Files:** `data.js` (`BOAT_RENTALS`, `RENTALS_CHECKED`), `app.js` (`rentalsHtml`, `rentalsGuidesHtml`), `index.html` (`#rentals` and the nav link), `styles.css`.
+
+## Phase 2c: Best recent spots. **ODWC part live; angler part built, not live**
+
+**Goal:** one place to see where fishing has been best lately, with angler photos, videos and memes.
+
+- **From ODWC (live now).** Every water with an ODWC fishing report is ranked. Waters with a Good or Excellent rating in the last 21 days come first, then the newest reports. Each entry shows the report date, ratings and source. Reports older than 21 days get an "Older than 21 days" label.
+- **From anglers (turns on with Supabase).**
+  - **Ranking:** the top 10 waters by catch reports plus posts in the last 14 days. Database view: `best_spots_community`.
+  - **Gallery:** the latest 24 photos, memes and video links, each with a Report button.
+  - **Share form:** choose a water by name, choose the type, add a caption.
+- **Costs and limits.** Supabase's free plan has 1 GB of storage and 5 GB of egress a month. To stay free:
+  - Photos are shrunk to 1,600 px JPEG, usually well under 1 MB, with a 2 MB cap.
+  - **Videos are links** (YouTube, TikTok, Instagram, Facebook), not uploads. A few uploaded videos would use up the free plan.
+- **Privacy.** Redrawing photos in the browser before upload **removes their hidden GPS and camera data**, so a photo doesn't give away someone's exact spot.
+- **Moderation.**
+  - Posts from regular users wait for your approval in `admin.html`.
+  - Certified anglers and admins post straight away.
+  - 3 reports hide any post.
+  - Deleting a post also deletes its file.
+- **Rules shown on the form.** No faces without permission, no private property, nothing the poster didn't make.
+
+**Files:**
+- `supabase/schema.sql` adds the `media_posts` table, the `media_public` and `best_spots_community` views, the "media" storage bucket (public, images only, 2 MB) and storage rules: you can upload only into your own folder, and banned users can't upload.
+- `js/community.js` adds `renderBest`, `postMedia` and `cleanImage`.
+- `admin.html` adds a "Photos, memes and videos waiting" section.
+- `index.html` adds the `#best` section; `styles.css` styles it.
+
+**Test checklist:**
+- [x] (Local Postgres) A user can upload only into their own folder.
+- [x] (Local Postgres) A post can't point at someone else's file.
+- [x] (Local Postgres) Video links from other sites are rejected.
+- [x] (Local Postgres) A user can't post as visible: user posts start pending, certified posts start visible.
+- [x] (Local Postgres) Admin approval shows the post. A banned user can't upload.
+- [x] (Local Postgres) The ranking view counts reports and posts.
+- [x] (Browser, fake client) The ranking and gallery render.
+- [x] (Browser, fake client) Picking a water works. A 3000×2000 photo shrinks to about 11 KB before upload. The "waits for admin check" message shows. The video-link field swaps in.
+- [x] With config empty, the section shows a "Coming soon" note and nothing else changes.
+- [ ] After Supabase setup: post a real phone photo, approve it, and confirm it shows. Download the file and confirm it has no GPS data.
+
 ## Phase 3: Comments, catch reports, certified users. **Built and tested locally, not live**
 
 **Goal:** let people comment and report catches, and let trusted users add spots, safely.
@@ -121,9 +181,11 @@ This text appears next to the sign-in box.
 | `comments` | water_id, user_id, body (2–1000), status visible/hidden | Visible to all; own and hidden to author and admin | Signed-in, not banned. Delete: author or admin. Status: admin |
 | `catch_reports` | water_id, species (fixed list), caught_on, bait, note, status | Same as comments | Same as comments |
 | `flags` | target_type comment/catch/spot, target_id, reason; unique per user | Admin only | Signed-in |
+| `media_posts` | water_id, kind photo/meme/video_link, storage_path (own folder) or video_url (approved sites), caption, status pending/visible/hidden | Visible to all; own and pending to author and admin | Signed-in, not banned. Status forced by role. Delete: author or admin |
 | `spot_submissions` | name, county, lat, lng, access_type, source_url, description, public_attested, status pending/approved/rejected/hidden | Approved to all; own to author; all to admin | **Certified or admin** insert (always pending). Status: admin |
 | `certification_requests` | user_id, reason, status | Own and admin | Users with role `user`. Status: admin |
 | View `comments_public` | comment and display name, visible only | Everyone | — |
+| View `best_spots_community` | water_id, catch_reports, posts, score (last 14 days, top 20) | Everyone | — |
 | View `catch_hotspots` | water_id, species, count, latest (last 21 days) | Everyone | — |
 
 `water_id` uses the site's existing ids: `kaw-lake`, `odwc-meadowlake-park` or `way/123…`.
@@ -211,6 +273,7 @@ Done in the browser at phone width, with a fake Supabase client:
 - **Moderation load.** Posts are public right away. Auto-hide covers abuse only after 3 reports, so check admin.html weekly.
 - **Unverified user content.** Community posts and spots are labeled "not verified" everywhere, but users can still be wrong about access. Spot approval needs a source link, and you are the final check.
 - **Private property.** Users might post private ponds. The attestation box, the "private property" report reason and admin review reduce this but can't prevent it.
+- **Image abuse.** Memes and photos can be offensive or copyrighted. Pre-approval for regular users and the Report button help, but you must check the queue. If storage fills up (1 GB free), delete old posts or upgrade.
 - **CDN dependency.** supabase-js loads from jsDelivr. If that CDN is down, community features fail and the map still works.
 - **Sign-in email.** The built-in sender won't reach the public (see Question 2).
 

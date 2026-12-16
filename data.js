@@ -404,3 +404,31 @@ const GUIDES = [
   { business: "Lucky Catz Fishing", phone: "(405) 679-8646", watersGuided: "Arkansas River, Keystone, Kaw, Overholser", waterIds: ["keystone-lake", "kaw-lake"] },
   { business: "Hooked Up", phone: "(918) 314-8119", watersGuided: "Grand Lake", waterIds: ["grand-lake"] }
 ];
+
+// ---------- Boat rentals (TravelOK, the state tourism site) ----------
+// Only businesses whose TravelOK listing names boat rentals. Prices and hours
+// change, so we don't copy them; anglers should call ahead. Checked 2026-12-16.
+const RENTALS_CHECKED = "2026-12-16";
+const BOAT_RENTALS = [
+  { business: "Paradise Cove Marina", lake: "Fort Gibson Lake (Sequoyah State Park)", town: "Hulbert", phone: "918-772-3270",
+    rentals: ["Fishing boat", "Pontoon", "Paddleboat", "Kayak", "Canoe"], waterIds: [],
+    url: "https://www.travelok.com/listings/view.profile/id.5735" },
+  { business: "Burnt Cabin Marina & Resort", lake: "Lake Tenkiller", town: "Park Hill", phone: "918-457-5421",
+    rentals: ["Pontoon", "Ski boat", "Jet ski"], waterIds: [],
+    url: "https://www.travelok.com/listings/view.profile/id.954" },
+  { business: "Cookson Bend Resort & Marina", lake: "Lake Tenkiller", town: "Cookson", phone: "918-506-8217",
+    rentals: ["Pontoon", "Tritoon"], waterIds: [],
+    url: "https://www.travelok.com/listings/view.profile/id.1753" },
+  { business: "Sixshooter Resort & Marina", lake: "Lake Tenkiller", town: "Cookson", phone: "918-457-5152",
+    rentals: ["Pontoon"], waterIds: [],
+    url: "https://www.travelok.com/listings/view.profile/id.6886" },
+  { business: "Pier 51 Marina", lake: "Keystone Lake", town: "Sand Springs", phone: "918-865-3177",
+    rentals: ["Pontoon", "Ski boat"], waterIds: ["keystone-lake"],
+    url: "https://www.travelok.com/listings/view.profile/id.4162" },
+  { business: "Xtreme Cove Marina", lake: "Lake Eufaula", town: "Eufaula", phone: "918-689-7723",
+    rentals: ["Pontoon", "Ski boat"], waterIds: ["lake-eufaula"],
+    url: "https://www.travelok.com/listings/view.profile/id.2660" },
+  { business: "Willow Springs Marina & Resort", lake: "Lake Texoma", town: "Mead", phone: "580-924-6240",
+    rentals: ["Pontoon"], waterIds: ["lake-texoma"],
+    url: "https://www.travelok.com/listings/view.profile/id.34213" }
+];

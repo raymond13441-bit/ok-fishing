@@ -45,7 +45,7 @@ create index if not exists catch_water_idx on public.catch_reports (water_id, ca
 
 create table if not exists public.flags (
   id          bigint generated always as identity primary key,
-  target_type text not null check (target_type in ('comment','catch','spot')),
+  target_type text not null check (target_type in ('comment','catch','spot','media')),
   target_id   bigint not null,
   user_id     uuid not null default auth.uid() references public.profiles(id) on delete cascade,
   reason      text not null check (reason in ('spam','rude','unsafe','private property','wrong info','other')),
@@ -76,6 +76,24 @@ create table if not exists public.certification_requests (
   status      text not null default 'pending' check (status in ('pending','approved','rejected')),
   created_at  timestamptz not null default now()
 );
+
+-- Photos, memes and video links for "Best recent spots".
+-- Photos/memes are files in the public Storage bucket "media" (max 2 MB, images only).
+-- Videos are LINKS (YouTube, TikTok, Instagram, Facebook) to save free storage/bandwidth.
+create table if not exists public.media_posts (
+  id           bigint generated always as identity primary key,
+  water_id     text not null check (char_length(water_id) between 1 and 80),
+  user_id      uuid not null default auth.uid() references public.profiles(id) on delete cascade,
+  kind         text not null check (kind in ('photo','meme','video_link')),
+  storage_path text check (storage_path ~ '^[0-9a-f-]{36}/[A-Za-z0-9._-]{1,80}$'),
+  video_url    text check (video_url ~ '^https://(www\.|m\.)?(youtube\.com|youtu\.be|tiktok\.com|instagram\.com|facebook\.com)/'),
+  caption      text check (char_length(caption) <= 200),
+  status       text not null default 'pending' check (status in ('pending','visible','hidden')),
+  created_at   timestamptz not null default now(),
+  check ((kind = 'video_link') = (video_url is not null)),
+  check ((kind = 'video_link') or storage_path is not null)
+);
+create index if not exists media_water_idx on public.media_posts (water_id, created_at desc);
 
 -- ---------- Helper functions ----------
 create or replace function public.my_role() returns text
@@ -132,6 +150,7 @@ begin
     if new.target_type = 'comment' then update public.comments set status = 'hidden' where id = new.target_id;
     elsif new.target_type = 'catch' then update public.catch_reports set status = 'hidden' where id = new.target_id;
     elsif new.target_type = 'spot' then update public.spot_submissions set status = 'hidden' where id = new.target_id and status = 'approved';
+    elsif new.target_type = 'media' then update public.media_posts set status = 'hidden' where id = new.target_id;
     end if;
   end if;
   return new;
@@ -276,6 +295,76 @@ begin
 end $$;
 revoke all on function public.set_user_role(uuid, text, boolean) from public, anon;
 grant execute on function public.set_user_role(uuid, text, boolean) to authenticated;
+
+-- ---------- Photos, memes, video links ----------
+-- New registered users' media waits for an admin (status 'pending').
+-- Certified anglers and admins post straight to 'visible'. 3 reports hide anything.
+create or replace function public.media_default_status() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  new.status := case when public.my_role() in ('certified','admin') then 'visible' else 'pending' end;
+  -- a photo must live in the poster's own folder
+  if new.storage_path is not null and split_part(new.storage_path, '/', 1) <> new.user_id::text then
+    raise exception 'storage_path must start with your user id';
+  end if;
+  return new;
+end $$;
+drop trigger if exists media_status on public.media_posts;
+create trigger media_status before insert on public.media_posts for each row execute function public.media_default_status();
+drop trigger if exists rl_media on public.media_posts;
+create trigger rl_media before insert on public.media_posts for each row execute function public.rate_limit(5);
+
+create or replace view public.media_public with (security_invoker = true) as
+  select m.id, m.water_id, m.kind, m.storage_path, m.video_url, m.caption, m.created_at, p.display_name
+  from public.media_posts m join public.profiles p on p.id = m.user_id
+  where m.status = 'visible' and not p.banned;
+
+-- "Best recent spots" from anglers: catch reports + visible posts per water, last 14 days.
+create or replace view public.best_spots_community with (security_invoker = true) as
+  with c as (select water_id, count(*) n from public.catch_reports
+             where status = 'visible' and caught_on > current_date - 14 group by water_id),
+       m as (select water_id, count(*) n from public.media_posts
+             where status = 'visible' and created_at > now() - interval '14 days' group by water_id)
+  select coalesce(c.water_id, m.water_id) as water_id,
+         coalesce(c.n, 0)::int as catch_reports, coalesce(m.n, 0)::int as posts,
+         (coalesce(c.n, 0) + coalesce(m.n, 0))::int as score
+  from c full join m on m.water_id = c.water_id
+  order by score desc limit 20;
+
+alter table public.media_posts enable row level security;
+drop policy if exists media_read on public.media_posts;
+create policy media_read on public.media_posts for select
+  using (status = 'visible' or user_id = auth.uid() or public.is_admin());
+drop policy if exists media_insert on public.media_posts;
+create policy media_insert on public.media_posts for insert to authenticated
+  with check (user_id = auth.uid() and public.my_role() in ('user','certified','admin'));
+drop policy if exists media_delete on public.media_posts;
+create policy media_delete on public.media_posts for delete to authenticated
+  using (user_id = auth.uid() or public.is_admin());
+drop policy if exists media_admin_update on public.media_posts;
+create policy media_admin_update on public.media_posts for update to authenticated
+  using (public.is_admin()) with check (public.is_admin());
+
+revoke all on public.media_posts from anon, authenticated;
+grant select on public.media_posts to anon, authenticated;
+grant insert (water_id, kind, storage_path, video_url, caption) on public.media_posts to authenticated;
+grant delete on public.media_posts to authenticated;
+grant update (status) on public.media_posts to authenticated;
+grant select on public.media_public, public.best_spots_community to anon, authenticated;
+
+-- Storage bucket: public read, images only, 2 MB max. Files go in a folder named after the user id.
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('media', 'media', true, 2097152, array['image/jpeg','image/png','image/webp','image/gif'])
+on conflict (id) do update set public = true, file_size_limit = 2097152,
+  allowed_mime_types = array['image/jpeg','image/png','image/webp','image/gif'];
+
+drop policy if exists media_upload on storage.objects;
+create policy media_upload on storage.objects for insert to authenticated
+  with check (bucket_id = 'media' and (storage.foldername(name))[1] = auth.uid()::text
+              and public.my_role() in ('user','certified','admin'));
+drop policy if exists media_owner_delete on storage.objects;
+create policy media_owner_delete on storage.objects for delete to authenticated
+  using (bucket_id = 'media' and ((storage.foldername(name))[1] = auth.uid()::text or public.is_admin()));
 
 -- Make yourself admin ONCE after you sign up (run in SQL Editor, which bypasses RLS):
 --   update public.profiles set role = 'admin' where id = (select id from auth.users where email = 'YOUR-EMAIL');
