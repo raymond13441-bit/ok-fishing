@@ -133,6 +133,8 @@ input[type="search"]:focus, select:focus { border-color: var(--teal); box-shadow
 .badge-report { background: var(--teal); }
 .badge-guide { background: var(--amber-dark); }
 
+.hot-badge { margin: 4px 0; padding: 6px 10px; border-radius: 10px; background: #fff1e8; color: #8a2f06; font-size: .88rem; font-weight: 600; }
+
 /* ---------- Bait guide ---------- */
 .bait-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
 .bait-card { background: var(--card); border-radius: var(--radius); padding: 16px 18px; box-shadow: var(--shadow); border-top: 4px solid var(--teal); }

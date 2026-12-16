@@ -55,6 +55,34 @@ function accessHtml(water) {
   </div>`;
 }
 
+// ---------- Hotspots (from dated ODWC fishing reports) ----------
+const HOT_DAYS = 21;
+const HOT_RATINGS = new Set(["Good", "Excellent"]);
+function hotInfo(water) {
+  const now = Date.now();
+  const hits = [];
+  for (const r of water.reports || []) {
+    const ageDays = (now - new Date(r.date + "T12:00:00").getTime()) / 86400000;
+    if (ageDays > HOT_DAYS) continue;
+    for (const c of r.catches) if (HOT_RATINGS.has(c.rating)) hits.push({ species: c.species, rating: c.rating, date: r.date, source: r.source });
+  }
+  return hits;
+}
+function hotBadgeHtml(water) {
+  const hot = hotInfo(water);
+  if (!hot.length) return "";
+  return `<p class="hot-badge" title="From ODWC fishing reports in the last ${HOT_DAYS} days">🔥 Biting: ${hot.map(h => `${h.species} (${h.rating}, ${h.date})`).join("; ")}</p>`;
+}
+
+// ---------- Licensed guides (ODWC list) ----------
+function guidesHtml(water) {
+  const list = (typeof GUIDES !== "undefined" ? GUIDES : []).filter(g => g.waterIds.includes(water.id));
+  if (!list.length) return "";
+  return `<div class="block report"><h4><span class="badge badge-report">ODWC list</span> Licensed fishing guides</h4>
+    <ul>${list.map(g => `<li><strong>${g.business}</strong>, <a href="tel:${g.phone.replace(/[^0-9]/g, "")}">${g.phone}</a><br><small>Waters guided (as listed by ODWC): ${g.watersGuided}</small></li>`).join("")}</ul>
+    <small class="src">Source: ${sourceLink("odwcGuides")}, checked ${GUIDES_CHECKED}. Listed as licensed by ODWC; not an endorsement. Confirm the license is current before you book. The ODWC list may include more guides for this water.</small></div>`;
+}
+
 function guideHtml(water) {
   if (!water.guideNotes || water.guideNotes.length === 0) return "";
   return `<div class="block guide"><h4><span class="badge badge-guide">Guide note</span> Tips</h4><ul>${water.guideNotes.map(n => `<li>${n}</li>`).join("")}</ul></div>`;
@@ -92,7 +120,7 @@ function speciesList(water) {
 function cardHtml(water) {
   const species = speciesList(water);
   const place = [water.town, water.county ? `${water.county} County` : ""].filter(Boolean).join(" · ");
-  const details = [highlightsHtml(water), accessHtml(water), stockingHtml(water), reportsHtml(water), levelHtml(water), guideHtml(water)].join("");
+  const details = [highlightsHtml(water), accessHtml(water), stockingHtml(water), reportsHtml(water), guidesHtml(water), levelHtml(water), guideHtml(water)].join("");
   return `
   <article class="spot-card" id="${water.id}">
     ${photoHtml(water)}
@@ -100,6 +128,7 @@ function cardHtml(water) {
       <p class="card-type">${water.type}${water.access && water.access !== "unknown" ? " · " + water.access : ""}</p>
       <h3>${water.name}</h3>
       <p class="card-place">${place}</p>
+      ${hotBadgeHtml(water)}
       ${water.description ? `<p class="card-desc">${water.description}</p>` : ""}
       ${species.length ? `<p class="chips">${species.map(s => `<span class="chip chip-fish">${s}</span>`).join("")}</p>` : ""}
       <details class="card-details">

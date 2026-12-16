@@ -321,7 +321,7 @@ const NEW_SPOTS = [
     permits: "Oklahoma fishing license.", permitsSource: "odwcLicenses",
     description: "A big Arkansas River reservoir near Ponca City with strong blue catfish, crappie and white bass fishing. The tailwater below the dam is known for trophy striped bass and paddlefish.",
     highlights: [
-      { species: "Crappie", season: "Spring", where: "Best bank access in the Washunga Bay area", source: "odwcCrappieGuide" },
+      { species: "Crappie", season: "Season not specified by ODWC", where: "Best bank access in the Washunga Bay area", source: "odwcCrappieGuide" },
       { species: "Blue catfish", season: "June to September", where: "Coon Creek, Sarge Creek, Washunga Bay, Bear Creek", source: "odwcCatfishGuide" },
       { species: "White bass", season: "Spawning runs start around the last week of March", where: "Little Beaver Creek, Newkirk Bridge", source: "odwcWhiteBassGuide" },
       { species: "Striped bass", season: "Not specified", where: "Tailwater", source: "odwcStriperGuide" },
@@ -383,4 +383,24 @@ const ODWC_LISTED = [
     lat: 36.3761, lng: -97.8953, acres: 8.5, operator: "City of Enid", program: "Close to Home",
     species: ["Channel catfish", "Largemouth bass"], stocked: "Channel catfish and hybrid sunfish (annual)",
     url: "https://wildlifedepartment.com/fishing/wheretofish/northwest/meadowlake-park", checked: "2026-12-16" }
+];
+
+// ---------------------------------------------------------------
+// Licensed fishing guides, copied from ODWC's list of "known licensed
+// fishing guides" on 16 Dec 2026. Listed here only when ODWC's
+// "Waters Guided" text names one of our researched waters. Not an
+// endorsement; anglers should confirm the license is current.
+// ---------------------------------------------------------------
+SOURCES.odwcGuides = { name: "ODWC licensed fishing guides list", url: "https://www.wildlifedepartment.com/fishing/fishing-guides" };
+const GUIDES_CHECKED = "2026-12-16";
+const GUIDES = [
+  { business: "Beavers Bend Fly Fishing Guide Service", phone: "(580) 583-4412", watersGuided: "Lower Mountain Fork River", waterIds: ["lower-mountain-fork-river"] },
+  { business: "Captain Kinsey Guide Service", phone: "(405) 314-1882", watersGuided: "Lake Lake Thunderbird, South Canadian River, Konawa Lake, Arkansas River, Lower Mountain Fork River", waterIds: ["konawa-lake", "lower-mountain-fork-river"] },
+  { business: "Flatt Out Fishing", phone: "(918) 774-2782", watersGuided: "Lower Illinois River, San Juan River, Lower Mountain Fork River, Canadian River, Upper Illinois River", waterIds: ["lower-illinois-river", "lower-mountain-fork-river", "illinois-river-tahlequah"] },
+  { business: "Bennett's Fishing Guide Service", phone: "(405) 395-7393", watersGuided: "Eufaula Lake, Sardis Lake, Atoka Lake, Hugo Lake", waterIds: ["lake-eufaula"] },
+  { business: "Big News Charters Llc", phone: "(918) 617-3519", watersGuided: "Lake Eufaula", waterIds: ["lake-eufaula"] },
+  { business: "Chase Livingston", phone: "(918) 397-1002", watersGuided: "Oolagah, Kaw, Skiatook, Grand Lake, Eufaula", waterIds: ["kaw-lake", "grand-lake", "lake-eufaula"] },
+  { business: "Keystone Lake Paddlefish Charters", phone: "(918) 798-6425", watersGuided: "Keystone,Kaw,Grand,Ft Gibson, Skiatook, Eufala", waterIds: ["keystone-lake", "kaw-lake", "grand-lake", "lake-eufaula"] },
+  { business: "Lucky Catz Fishing", phone: "(405) 679-8646", watersGuided: "Arkansas River, Keystone, Kaw, Overholser", waterIds: ["keystone-lake", "kaw-lake"] },
+  { business: "Hooked Up", phone: "(918) 314-8119", watersGuided: "Grand Lake", waterIds: ["grand-lake"] }
 ];

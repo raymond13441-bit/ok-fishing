@@ -45,7 +45,8 @@ function distanceKm(a, b) {
 function fromCurated(w) {
   return {
     id: w.id, name: w.name, type: w.type, county: w.county, lat: w.lat, lng: w.lng,
-    access: w.access, curated: true, source: SOURCES[w.locationSource], osmIds: w.osmIds || []
+    access: w.access, curated: true, source: SOURCES[w.locationSource], osmIds: w.osmIds || [],
+    hot: hotInfo(w)
   };
 }
 
@@ -114,6 +115,7 @@ function matches(w) {
   if (t === "pond" && w.type !== "pond") return false;
   if (t === "mine" && !w.curated) return false;
   if (t === "odwc" && !w.odwc && !w.curated) return false;
+  if (t === "hot" && !(w.hot && w.hot.length)) return false;
   if (fCounty.value && !String(w.county).includes(fCounty.value)) return false;
   return true;
 }
@@ -123,7 +125,7 @@ function makeMarker(w) {
     radius: w.curated ? 9 : w.odwc ? 8 : 6,
     color: w.curated ? "#e8a33d" : w.odwc ? "#13707c" : "#fff",
     weight: w.curated || w.odwc ? 3 : 1,
-    fillColor: TYPE_COLORS[w.type] || "#1f5fa8",
+    fillColor: w.hot && w.hot.length ? "#d9480f" : (TYPE_COLORS[w.type] || "#1f5fa8"),
     fillOpacity: 0.9
   });
   m.on("click", () => selectWater(w));
@@ -168,6 +170,7 @@ function selectWater(w) {
     <h2>${escapeHtml(w.name)}</h2>
     <p class="meta">${escapeHtml(w.type)} · County: ${escapeHtml(w.county)}${w.operator ? " · Operator: " + escapeHtml(w.operator) : ""}</p>
     ${size ? `<p>${size}</p>` : ""}
+    ${w.hot && w.hot.length ? `<p class="hot-badge">🔥 Biting (ODWC report): ${w.hot.map(h => `${escapeHtml(h.species)} ${escapeHtml(h.rating)}, ${escapeHtml(h.date)}`).join("; ")}</p>` : ""}
     ${extra}
     <p>${accessNote}</p>
     <p><a href="https://www.google.com/maps/search/?api=1&query=${w.lat},${w.lng}" target="_blank" rel="noopener">Open in maps</a></p>

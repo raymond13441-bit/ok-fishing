@@ -24,6 +24,8 @@ if (!input || !output || !metaOut) {
 // Water tags that are not fishing waters
 const SKIP_WATER = new Set(["wastewater", "swimming_pool", "reflecting_pool", "fountain", "basin", "lock", "moat", "canal", "ditch", "drain"]);
 const SKIP_ACCESS = new Set(["private", "no"]);
+// Golf course water hazards are not fishing waters
+const isGolf = t => t.golf === "water_hazard" || t.golf === "lateral_water_hazard";
 // Unnamed water inside a named public park is kept if at least this big
 const MIN_PARK_POND_ACRES = 0.5;
 // Towns to report on every run: [name, [west, south, east, north]]
@@ -109,7 +111,7 @@ for (const f of polys) {
   const t = f.properties;
   const isWater = t.natural === "water" || t.landuse === "reservoir" || t.water;
   const pt = pointOnFeature(f);
-  if (!isWater || SKIP_WATER.has(t.water) || t.landuse === "basin") { stats.skippedNotWater++; noteTown(f, pt, "skipped: not a fishing water"); continue; }
+  if (!isWater || SKIP_WATER.has(t.water) || t.landuse === "basin" || isGolf(t)) { stats.skippedNotWater++; noteTown(f, pt, "skipped: not a fishing water"); continue; }
   if (SKIP_ACCESS.has(t.access)) { stats.skippedPrivate++; noteTown(f, pt, "skipped: tagged private"); continue; }
   const acres = area(f) / 4046.86;
   let name = t.name;
