@@ -123,8 +123,8 @@ function matches(w) {
 function makeMarker(w) {
   const m = L.circleMarker([w.lat, w.lng], {
     radius: w.curated ? 9 : w.odwc ? 8 : 6,
-    color: w.curated ? "#e8a33d" : w.odwc ? "#13707c" : "#fff",
-    weight: w.curated || w.odwc ? 3 : 1,
+    color: w.curated ? "#e8a33d" : w.odwc ? "#13707c" : w.community ? "#6b3fa0" : "#fff",
+    weight: w.curated || w.odwc || w.community ? 3 : 1,
     fillColor: w.hot && w.hot.length ? "#d9480f" : (TYPE_COLORS[w.type] || "#1f5fa8"),
     fillOpacity: 0.9
   });
@@ -152,7 +152,9 @@ function applyFilters() {
 function selectWater(w) {
   map.setView([w.lat, w.lng], Math.max(map.getZoom(), 11));
   const size = w.acres ? `${w.acres.toLocaleString()} acres (mapped area)` : w.miles ? `${w.miles} miles mapped in this county` : "";
-  const accessNote = w.odwc
+  const accessNote = w.community
+    ? `Suggested by a certified angler and approved by a site admin. Access type given: ${escapeHtml(w.access)}. <strong>Not checked by ODWC.</strong> Confirm before you go.`
+    : w.odwc
     ? `Public access: <strong>listed by ODWC</strong>${w.program ? " as a " + escapeHtml(w.program) + " site" : ""}. Operator: ${escapeHtml(w.operator || "not listed")}.`
     : w.curated
     ? `Access: ${escapeHtml(w.access)}`
@@ -160,7 +162,9 @@ function selectWater(w) {
   const extra = w.odwc
     ? `<p>Species of interest: ${w.species.map(escapeHtml).join(", ")}<br>Stocked: ${escapeHtml(w.stocked || "not listed")}</p>`
     : (w.aliases ? `<p class="meta">Also mapped as: ${w.aliases.map(escapeHtml).join(", ")}</p>` : "");
-  const sourceLine = w.odwc
+  const sourceLine = w.community
+    ? `Source given by submitter: <a href="${escapeHtml(w.url)}" target="_blank" rel="noopener">${escapeHtml(w.url)}</a>`
+    : w.odwc
     ? `Source: <a href="${w.url}" target="_blank" rel="noopener">ODWC Where to Fish</a> (checked ${escapeHtml(w.checked)})`
     : w.curated
     ? `Pin source: <a href="${w.source.url}" target="_blank" rel="noopener">${escapeHtml(w.source.name)}</a>`
@@ -174,9 +178,13 @@ function selectWater(w) {
     ${extra}
     <p>${accessNote}</p>
     <p><a href="https://www.google.com/maps/search/?api=1&query=${w.lat},${w.lng}" target="_blank" rel="noopener">Open in maps</a></p>
-    ${w.curated ? `<p><a href="#${escapeHtml(w.id)}">See seasons, access and sources ↓</a></p>` : w.odwc ? "" : `<p class="muted">No stocking, reports or notes entered for this water yet.</p>`}
-    <p><small>${sourceLine}</small></p>`;
+    ${w.description ? `<p>${escapeHtml(w.description)}</p>` : ""}
+    ${w.curated ? `<p><a href="#${escapeHtml(w.id)}">See seasons, access and sources ↓</a></p>` : w.odwc || w.community ? "" : `<p class="muted">No stocking, reports or notes entered for this water yet.</p>`}
+    <p><small>${sourceLine}</small></p>
+    <div id="community-slot"></div>`;
   panel.hidden = false;
+  // Lets js/community.js (optional) add comments and catch reports for this water.
+  document.dispatchEvent(new CustomEvent("water-selected", { detail: { id: w.id, name: w.name } }));
   panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
   panel.querySelector(".panel-close").addEventListener("click", () => { panel.hidden = true; });
 }

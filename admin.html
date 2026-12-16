@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Moderation · OK Fishing</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    main { max-width: 900px; margin: 0 auto; padding: 16px; }
+    .q { background: #fff; border-radius: 12px; padding: 12px 16px; margin: 12px 0; box-shadow: 0 2px 10px rgba(0,0,0,.06); }
+    .q h2 { font-family: var(--font-head); color: var(--navy); font-size: 1.15rem; }
+    .row { border-top: 1px solid #e5e1d8; padding: 10px 0; }
+    .row button { margin: 4px 6px 0 0; }
+    .muted { color: #5b6770; font-size: .85rem; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Moderation queue</h1>
+  <p class="muted">Only admins can load data here. The database rejects everyone else, even if they open this page.
+    <a href="./">Back to the map</a></p>
+  <p id="status" role="status">Loading…</p>
+  <section class="q"><h2>Reported items</h2><div id="flags"></div></section>
+  <section class="q"><h2>Spot submissions waiting</h2><div id="spots"></div></section>
+  <section class="q"><h2>Certification requests</h2><div id="certs"></div></section>
+  <section class="q"><h2>Hidden comments</h2><div id="hidden"></div></section>
+</main>
+<script src="js/config.js"></script>
+<script type="module">
+const cfg = window.OKF_CONFIG || {};
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+if (!cfg.SUPABASE_URL) { $("status").textContent = "Community features are not set up yet (js/config.js is empty)."; }
+else main();
+
+async function main() {
+  const { createClient } = await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm");
+  const sb = createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) { $("status").innerHTML = 'Sign in on the <a href="./">map page</a> first.'; return; }
+  const { data: me } = await sb.from("profiles").select("role").eq("id", session.user.id).single();
+  if (!me || me.role !== "admin") { $("status").textContent = "Admins only."; return; }
+
+  async function load() {
+    $("status").textContent = "";
+    const [flags, spots, certs, hidden] = await Promise.all([
+      sb.from("flags").select("id, target_type, target_id, reason, created_at").order("created_at", { ascending: false }).limit(200),
+      sb.from("spot_submissions").select("*").eq("status", "pending").order("created_at"),
+      sb.from("certification_requests").select("id, user_id, reason, created_at, profiles(display_name)").eq("status", "pending").order("created_at"),
+      sb.from("comments").select("id, water_id, body, created_at").eq("status", "hidden").order("created_at", { ascending: false }).limit(100),
+    ]);
+    // group flags by item
+    const groups = {};
+    (flags.data || []).forEach(f => { const k = f.target_type + ":" + f.target_id; (groups[k] ||= []).push(f.reason); });
+    const flagRows = await Promise.all(Object.entries(groups).map(async ([k, reasons]) => {
+      const [type, id] = k.split(":");
+      const table = type === "comment" ? "comments" : type === "catch" ? "catch_reports" : "spot_submissions";
+      const { data } = await sb.from(table).select("*").eq("id", id).maybeSingle();
+      const text = !data ? "(already deleted)" : type === "comment" ? data.body : type === "catch" ? `${data.species} ${data.caught_on} ${data.note || ""}` : data.name;
+      return `<div class="row"><strong>${esc(type)} #${esc(id)}</strong> on ${esc(data?.water_id || "")} · ${reasons.length} report(s): ${esc(reasons.join(", "))}
+        <p>${esc(text)}</p> Status: ${esc(data?.status || "-")}<br>
+        <button class="c-btn" data-act="restore" data-table="${table}" data-id="${id}" data-type="${type}">Keep (clear reports)</button>
+        <button class="c-btn" data-act="hide" data-table="${table}" data-id="${id}">Hide</button>
+        <button class="c-btn" data-act="delete" data-table="${table}" data-id="${id}" data-type="${type}">Delete</button></div>`;
+    }));
+    $("flags").innerHTML = flagRows.join("") || '<p class="muted">Nothing reported.</p>';
+    $("spots").innerHTML = (spots.data || []).map(s => `<div class="row"><strong>${esc(s.name)}</strong> · ${esc(s.county)} County ·
+        ${s.lat}, ${s.lng} · ${esc(s.access_type)}<br>Source: <a href="${esc(s.source_url)}" target="_blank" rel="noopener">${esc(s.source_url)}</a>
+        <p>${esc(s.description)}</p><p class="muted">Check: does the source really show public access? Is the pin on the water?</p>
+        <button class="c-btn" data-act="approve-spot" data-id="${s.id}">Approve</button>
+        <button class="c-btn" data-act="reject-spot" data-id="${s.id}">Reject</button></div>`).join("") || '<p class="muted">None waiting.</p>';
+    $("certs").innerHTML = (certs.data || []).map(c => `<div class="row"><strong>${esc(c.profiles?.display_name)}</strong> · ${esc(c.created_at.slice(0, 10))}
+        <p>${esc(c.reason)}</p>
+        <button class="c-btn" data-act="approve-cert" data-id="${c.id}">Approve</button>
+        <button class="c-btn" data-act="reject-cert" data-id="${c.id}">Reject</button></div>`).join("") || '<p class="muted">None waiting.</p>';
+    $("hidden").innerHTML = (hidden.data || []).map(c => `<div class="row">${esc(c.water_id)} · ${esc(c.created_at.slice(0, 10))}<p>${esc(c.body)}</p>
+        <button class="c-btn" data-act="unhide" data-table="comments" data-id="${c.id}">Make visible</button>
+        <button class="c-btn" data-act="delete" data-table="comments" data-id="${c.id}" data-type="comment">Delete</button></div>`).join("") || '<p class="muted">None.</p>';
+  }
+
+  document.addEventListener("click", async e => {
+    const b = e.target.closest("button[data-act]"); if (!b) return;
+    const { act, table, id, type } = b.dataset; let r;
+    if (act === "hide") r = await sb.from(table).update({ status: "hidden" }).eq("id", id);
+    if (act === "unhide") r = await sb.from(table).update({ status: "visible" }).eq("id", id);
+    if (act === "restore") {
+      if (table !== "spot_submissions") await sb.from(table).update({ status: "visible" }).eq("id", id);
+      else await sb.from(table).update({ status: "approved" }).eq("id", id).eq("status", "hidden");
+      r = await sb.from("flags").delete().eq("target_type", type).eq("target_id", id);
+    }
+    if (act === "delete") {
+      if (!confirm("Delete permanently?")) return;
+      r = await sb.from(table).delete().eq("id", id);
+      await sb.from("flags").delete().eq("target_type", type).eq("target_id", id);
+    }
+    if (act === "approve-spot") r = await sb.from("spot_submissions").update({ status: "approved" }).eq("id", id);
+    if (act === "reject-spot") r = await sb.from("spot_submissions").update({ status: "rejected", admin_note: prompt("Note (optional)") || null }).eq("id", id);
+    if (act === "approve-cert") r = await sb.from("certification_requests").update({ status: "approved" }).eq("id", id);
+    if (act === "reject-cert") r = await sb.from("certification_requests").update({ status: "rejected" }).eq("id", id);
+    $("status").textContent = r && r.error ? "Error: " + r.error.message : "Done.";
+    load();
+  });
+  load();
+}
+</script>
+</body>
+</html>
