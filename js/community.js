@@ -49,7 +49,7 @@ async function start() {
     if (!slot || !current) return;
     const wid = current.id;
     const [{ data: comments }, { data: hot }] = await Promise.all([
-      sb.from("comments_public").select("id, body, created_at, display_name").eq("water_id", wid).order("created_at", { ascending: false }).limit(30),
+      sb.from("comments_public").select("id, body, created_at, display_name, certified").eq("water_id", wid).order("created_at", { ascending: false }).limit(30),
       sb.from("catch_hotspots").select("species, reports, latest").eq("water_id", wid),
     ]);
     if (current.id !== wid) return; // user tapped another water meanwhile
@@ -58,7 +58,7 @@ async function start() {
       ? `<p class="c-hot">🎣 Community reports, last 21 days (not verified): ${hot.map(h => `${esc(h.species)} ×${h.reports} (latest ${esc(h.latest)})`).join("; ")}</p>`
       : `<p class="c-small">No community catch reports in the last 21 days.</p>`;
     const list = (comments || []).map(c => `
-      <li><p>${esc(c.body)}</p><span class="c-small">${esc(c.display_name)} · ${esc(c.created_at.slice(0, 10))}
+      <li><p>${esc(c.body)}</p><span class="c-small">${esc(c.display_name)}${c.certified ? certBadge : ""} · ${esc(c.created_at.slice(0, 10))}
       ${me ? `<button class="c-link c-flag" data-type="comment" data-id="${c.id}" type="button">Report</button>` : ""}
       ${me && me.role === "admin" ? `<button class="c-link c-hide" data-id="${c.id}" type="button">Hide</button>` : ""}</span></li>`).join("");
 
@@ -96,19 +96,22 @@ async function start() {
   const publicUrl = path => sb.storage.from("media").getPublicUrl(path).data.publicUrl;
   const videoHost = url => { try { return new URL(url).hostname.replace(/^(www|m)\./, ""); } catch { return "video"; } };
 
+  let feedTab = "catches";
+  const certBadge = `<span class="cert-badge" title="Certified angler">✔ Certified</span>`;
   async function renderBest() {
     const box = document.getElementById("best-community");
     if (!box) return;
     const [{ data: ranks }, { data: media }] = await Promise.all([
       sb.from("best_spots_community").select("water_id, catch_reports, posts, score"),
-      sb.from("media_public").select("id, water_id, kind, storage_path, video_url, caption, created_at, display_name").order("created_at", { ascending: false }).limit(24),
+      sb.from("media_public").select("id, water_id, kind, storage_path, video_url, caption, created_at, display_name, certified").order("created_at", { ascending: false }).limit(48),
     ]);
     const rankHtml = ranks && ranks.length
       ? `<ol class="best-list">${ranks.slice(0, 10).map(r => `<li><strong>${esc(waterName(r.water_id))}</strong>
           <p class="small">${r.catch_reports} catch report${r.catch_reports === 1 ? "" : "s"} · ${r.posts} post${r.posts === 1 ? "" : "s"} in the last 14 days</p></li>`).join("")}</ol>
          <p class="src small">Ranked by angler catch reports and posts in the last 14 days. User posts, not verified.</p>`
       : `<p class="c-small">No angler reports in the last 14 days yet. Be the first.</p>`;
-    const mediaHtml = (media || []).map(m => `
+    const shown = (media || []).filter(m => feedTab === "memes" ? m.kind === "meme" : m.kind !== "meme");
+    const mediaHtml = shown.map(m => `
       <figure class="media-card">
         ${m.kind === "video_link"
           ? `<a class="media-video" href="${esc(m.video_url)}" target="_blank" rel="noopener nofollow">▶ Watch on ${esc(videoHost(m.video_url))}</a>`
@@ -116,7 +119,7 @@ async function start() {
         <figcaption class="media-body">
           <p><strong>${esc(waterName(m.water_id))}</strong>${m.kind === "meme" ? " · meme" : ""}</p>
           ${m.caption ? `<p>${esc(m.caption)}</p>` : ""}
-          <p class="c-small">${esc(m.display_name)} · ${esc(m.created_at.slice(0, 10))}
+          <p class="c-small">${esc(m.display_name)}${m.certified ? certBadge : ""} · ${esc(m.created_at.slice(0, 10))}
           ${me ? `<button class="c-link c-flag" data-type="media" data-id="${m.id}" type="button">Report</button>` : ""}</p>
         </figcaption>
       </figure>`).join("");
@@ -139,7 +142,11 @@ async function start() {
           <button class="c-btn" type="submit">Share</button>
         </form></details>` : ""}
       <p class="c-msg" role="status"></p>
-      ${mediaHtml ? `<div class="media-grid">${mediaHtml}</div>` : `<p class="c-small">No photos or videos yet.</p>`}
+      <div class="feed-tabs" role="tablist" aria-label="Angler posts">
+        <button type="button" role="tab" class="c-tab" data-tab="catches" aria-selected="${feedTab === "catches"}">Catches &amp; videos</button>
+        <button type="button" role="tab" class="c-tab" data-tab="memes" aria-selected="${feedTab === "memes"}">😂 Off the Hook</button>
+      </div>
+      ${mediaHtml ? `<div class="media-grid">${mediaHtml}</div>` : `<p class="c-small">${feedTab === "memes" ? "No memes yet. Memes live here so the catch feed stays useful." : "No photos or videos yet."}</p>`}
     </div>`;
   }
 
@@ -259,6 +266,7 @@ async function start() {
       f.querySelector(".c-water-search").value = b.dataset.name; f.querySelector(".c-picks").innerHTML = ""; return;
     }
     if (b.matches(".c-oauth")) return sb.auth.signInWithOAuth({ provider: b.dataset.provider, options: { redirectTo: location.origin + location.pathname } });
+    if (b.matches(".c-tab")) { feedTab = b.dataset.tab; return renderBest(); }
     if (b.matches(".c-signout")) { await sb.auth.signOut(); me = null; return rerender(); }
     if (b.matches(".c-rename")) {
       const name = prompt("Display name (2–40 characters)", me.display_name);
@@ -287,7 +295,7 @@ async function start() {
     if (error || !data || typeof ALL === "undefined") return;
     const add = data.map(s => ({
       id: "community-" + s.id, name: s.name, type: "pond", county: s.county, lat: s.lat, lng: s.lng,
-      community: true, access: s.access_type, url: s.source_url, description: s.description || "",
+      community: true, heat: "sourced", access: s.access_type, url: s.source_url, description: s.description || "",
     }));
     const tryAdd = () => {
       if (!ALL.length) return setTimeout(tryAdd, 500); // wait for waters.geojson
@@ -301,4 +309,6 @@ async function start() {
   await loadMe();
   loadApprovedSpots();
   renderBest();
+  // A lake card may already be open (e.g. a shared #lake/... link) before this module loaded
+  if (typeof currentWater !== "undefined" && currentWater) { current = { id: currentWater.id, name: currentWater.name }; render(); }
 }

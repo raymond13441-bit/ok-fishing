@@ -2,10 +2,12 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>OK Fishing Spots: Oklahoma lakes, rivers and creeks</title>
-  <meta name="description" content="Research Oklahoma fishing spots: a statewide map, cited stocking and ODWC reports, and bait by species.">
-  <meta name="theme-color" content="#0f2a3d">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>OK Fishing: the Oklahoma angler's daily pocket guide</title>
+  <meta name="description" content="Where to fish in Oklahoma today, and how: ODWC-sourced reports, bait by species, a statewide map of thousands of waters, boat rentals and licensed guides.">
+  <meta name="theme-color" content="#0f6e73">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
   <!-- Fonts: Fraunces for headings, Inter for body text -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,144 +16,166 @@
   <link rel="stylesheet" href="vendor/markercluster/MarkerCluster.css">
   <link rel="stylesheet" href="vendor/markercluster/MarkerCluster.Default.css">
   <link rel="stylesheet" href="styles.css">
+  <script>
+    // Apply the saved theme before the page paints (no white flash at 5 a.m.)
+    (function () {
+      var t = localStorage.getItem("okf-theme");
+      if (!t) t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      document.documentElement.dataset.theme = t;
+    })();
+  </script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
 
-  <!-- Sticky navigation -->
-  <header class="site-nav">
-    <div class="nav-inner">
-      <a class="brand" href="#top" aria-label="OK Fishing Spots home">
-        <svg class="brand-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12c3-5 9-7 14-3l4-3v12l-4-3c-5 4-11 2-14-3z" fill="currentColor"/><circle cx="7" cy="11" r="1.2" fill="#0f2a3d"/></svg>
-        OK Fishing Spots
-      </a>
-      <nav aria-label="Main">
-        <ul class="nav-links">
-          <li><a href="#map-section">Map</a></li>
-          <li><a href="#best">Best now</a></li>
-          <li><a href="#spots">Spots</a></li>
-          <li><a href="#bait">Bait guide</a></li>
-          <li><a href="#rentals">Rentals &amp; guides</a></li>
-          <li><a href="#about">Sources</a></li>
-        </ul>
-      </nav>
+  <!-- Top bar -->
+  <header class="topbar">
+    <a class="brand" href="#today" aria-label="OK Fishing, Today">
+      <svg class="brand-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12c3-5 9-7 14-3l4-3v12l-4-3c-5 4-11 2-14-3z" fill="currentColor"/><circle cx="7" cy="11" r="1.2" fill="var(--bg)"/></svg>
+      <span>OK Fishing</span>
+    </a>
+    <div class="topbar-actions">
+      <a class="pill-link" href="https://wildlifedepartment.com/fishing/regs" target="_blank" rel="noopener">ODWC regs</a>
+      <button id="theme-toggle" class="icon-btn" type="button" aria-label="Switch to pre-dawn dark mode" title="Pre-dawn mode">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 15.5A8.5 8.5 0 0 1 8.5 4a8.5 8.5 0 1 0 11.5 11.5z" fill="currentColor"/></svg>
+      </button>
     </div>
   </header>
-
-  <!-- Hero -->
-  <section class="hero" id="top" aria-labelledby="hero-title">
-    <img class="hero-img" src="https://commons.wikimedia.org/wiki/Special:FilePath/Mountain%20Fork%20River%2C%20OK%20IMG%208525.JPG?width=1600"
-         alt="The Mountain Fork River flowing through forest in southeastern Oklahoma" fetchpriority="high">
-    <div class="hero-content">
-      <p class="eyebrow">Oklahoma lakes, rivers and creeks</p>
-      <h1 id="hero-title">Find your next fishing spot</h1>
-      <p class="hero-sub">A statewide map of <span id="hero-count">thousands of</span> waters, plus cited stocking records, ODWC fishing reports and bait tips for the places worth the drive.</p>
-      <div class="hero-actions">
-        <a class="btn btn-primary" href="#map-section">Open the map</a>
-        <a class="btn btn-ghost" href="#spots">Browse spots</a>
-      </div>
-    </div>
-    <p class="hero-credit">Photo: Mountain Fork River by Billy Hathorn, <a href="https://creativecommons.org/licenses/by-sa/3.0" target="_blank" rel="noopener">CC BY-SA 3.0</a>, via <a href="https://commons.wikimedia.org/wiki/File:Mountain_Fork_River,_OK_IMG_8525.JPG" target="_blank" rel="noopener">Wikimedia Commons</a></p>
-  </section>
-
-  <!-- Always-visible reminder about regulations -->
-  <aside class="regs-banner" aria-label="Regulations reminder">
-    <strong>Before every trip:</strong> check current Oklahoma fishing regulations and license rules at
-    <a href="https://wildlifedepartment.com/fishing/regs" target="_blank" rel="noopener">ODWC Fishing Regulations</a>. This site doesn't list limits or rules.
-  </aside>
+  <div id="offline-note" class="offline-note" hidden>You're offline. Saved lakes and tips still work; the map tiles and live weather need signal.</div>
 
   <main id="main">
-    <!-- Map -->
-    <section id="map-section" class="section" aria-labelledby="map-title">
-      <div class="section-head">
-        <h2 id="map-title">Statewide map</h2>
-        <p>Tap a dot or a cluster. Orange rings are researched spots; teal rings are waters listed by ODWC; red dots had a Good or Excellent ODWC report in the last 3 weeks.</p>
-      </div>
-      <div class="map-layout">
-        <div class="filters">
-          <label for="f-name" class="visually-hidden">Find a water by name</label>
-          <input id="f-name" type="search" placeholder="Find a lake, river or creek" autocomplete="off">
-          <div class="filter-row">
-            <label for="f-type" class="visually-hidden">Type</label>
+    <!-- ============ TODAY ============ -->
+    <section class="view" id="view-today" data-view="today" aria-labelledby="today-title">
+      <h1 id="today-title" class="view-title">Where to fish today</h1>
+      <p id="freshness" class="freshness"></p>
+      <div id="best-bet" class="best-bet skeleton" aria-live="polite"></div>
+      <p class="near-row">
+        <button id="use-location" class="btn btn-ghost-dark" type="button">📍 Best bets near me</button>
+        <span class="tiny muted">Your location stays on your phone. It is never sent to us.</span>
+      </p>
+
+      <h2 class="row-title">Best waters by species</h2>
+      <div id="species-rail" class="rail" tabindex="0" aria-label="Species, swipe sideways"></div>
+
+      <h2 class="row-title">Your saved lakes</h2>
+      <div id="saved-list" class="saved-list"></div>
+
+      <aside class="regs-banner" aria-label="Regulations reminder">
+        <strong>Before every trip:</strong> check current Oklahoma fishing regulations and license rules at
+        <a href="https://wildlifedepartment.com/fishing/regs" target="_blank" rel="noopener">ODWC Fishing Regulations</a>. This site doesn't list limits or rules.
+      </aside>
+    </section>
+
+    <!-- ============ MAP ============ -->
+    <section class="view view-map" id="view-map" data-view="map" aria-labelledby="map-title" hidden>
+      <h1 id="map-title" class="visually-hidden">Statewide map</h1>
+      <div class="map-overlay">
+        <label for="f-name" class="visually-hidden">Find a water by name</label>
+        <input id="f-name" type="search" placeholder="Search 3,900+ lakes, rivers and ponds" autocomplete="off">
+        <ul id="f-results" class="results"></ul>
+        <div class="chip-row" role="group" aria-label="Filters">
+          <button type="button" class="fchip" data-f="hot" aria-pressed="false">🔥 Biting now</button>
+          <button type="button" class="fchip" data-f="near" aria-pressed="false">📍 Near me</button>
+          <button type="button" class="fchip" data-f="rentals" aria-pressed="false">Has rentals</button>
+          <button type="button" class="fchip" data-f="guide" aria-pressed="false">Has guide</button>
+          <button type="button" class="fchip" data-f="sourced" aria-pressed="false">ODWC-sourced</button>
+          <label class="fchip fchip-select"><span class="visually-hidden">Species</span>
+            <select id="f-species"><option value="">Any species</option></select></label>
+          <label class="fchip fchip-select"><span class="visually-hidden">Type</span>
             <select id="f-type">
               <option value="">All types</option>
-              <option value="lake">Lakes and reservoirs</option>
+              <option value="lake">Lakes</option>
               <option value="stream">Rivers and creeks</option>
               <option value="pond">Ponds</option>
-              <option value="hot">Biting now (ODWC reports, last 3 weeks)</option>
-              <option value="odwc">Listed by ODWC or researched</option>
-              <option value="mine">Researched spots only</option>
-            </select>
-            <label for="f-county" class="visually-hidden">County</label>
-            <select id="f-county"><option value="">All counties</option></select>
-          </div>
-          <ul id="f-results" class="results"></ul>
-          <p id="f-count" class="muted small"></p>
-          <section id="detail-panel" class="detail-panel" hidden aria-live="polite"></section>
+            </select></label>
+          <label class="fchip fchip-select"><span class="visually-hidden">County</span>
+            <select id="f-county"><option value="">All counties</option></select></label>
         </div>
-        <div id="map" aria-label="Map of Oklahoma waters"></div>
+        <p id="f-count" class="map-count"></p>
+  <div class="map-legend" aria-label="Pin colors">
+        <span><i class="dot dot-hot"></i>Biting now</span>
+        <span><i class="dot dot-recent"></i>Recent ODWC report</span>
+        <span><i class="dot dot-sourced"></i>Sourced, no report</span>
+        <span><i class="dot dot-none"></i>Mapped only</span>
       </div>
-      <p class="muted small">Dots without a ring come from OpenStreetMap and show where water is mapped, <strong>not</strong> whether it's public or legal to fish. Map data © OpenStreetMap contributors, ODbL.</p>
+      </div>
+      <div id="map" aria-label="Map of Oklahoma waters"><div class="map-loading">Loading waters…</div></div>
     </section>
 
-    <!-- Best recent spots -->
-    <section id="best" class="section" aria-labelledby="best-title">
-      <div class="section-head">
-        <h2 id="best-title">Best recent spots</h2>
-        <p>Where the fish have been biting lately, from ODWC fishing reports and, soon, angler photos and catch reports.</p>
+    <!-- ============ SPECIES ============ -->
+    <section class="view" id="view-species" data-view="species" aria-labelledby="species-title" hidden>
+      <div id="species-index">
+        <h1 id="species-title" class="view-title">Field guide by fish</h1>
+        <div id="species-grid" class="species-grid"></div>
+        <h2 class="row-title">Researched spots</h2>
+        <label for="search" class="visually-hidden">Search researched spots</label>
+        <input id="search" type="search" placeholder="Search by water, town, county or species">
+        <div id="water-list" class="card-grid" aria-live="polite"></div>
       </div>
-      <h3 class="sub-head"><span class="badge badge-report">ODWC</span> From official fishing reports</h3>
-      <div id="best-odwc"></div>
-      <h3 class="sub-head"><span class="badge badge-community">Anglers</span> Photos, videos and memes</h3>
-      <div id="best-community">
-        <p class="muted">Coming soon: free sign-in so anglers can share catch photos, video links and memes, and a ranking of the waters with the most catch reports. Posts will be labeled as user posts, not verified.</p>
-      </div>
+      <article id="species-page" hidden></article>
     </section>
 
-    <!-- Researched spots -->
-    <section id="spots" class="section" aria-labelledby="spots-title">
-      <div class="section-head">
-        <h2 id="spots-title">Researched spots</h2>
-        <p>Every fact links to its source. Open a card for seasons, access and reports.</p>
-      </div>
-      <label for="search" class="visually-hidden">Search researched spots</label>
-      <input id="search" type="search" placeholder="Search by water, town, county or species">
-      <div id="water-list" class="card-grid" aria-live="polite"></div>
-    </section>
-
-    <!-- Bait guide -->
-    <section id="bait" class="section" aria-labelledby="bait-title">
-      <div class="section-head">
-        <h2 id="bait-title">Bait by species</h2>
-        <p>Statewide tips summarized from ODWC angler guides.</p>
-      </div>
-      <div id="species-bait-list" class="bait-grid"></div>
-    </section>
-    <!-- Rentals & guides -->
-    <section id="rentals" class="section" aria-labelledby="rentals-title">
-      <div class="section-head">
-        <h2 id="rentals-title">Boat rentals, guides and tours</h2>
-        <p>Rent a boat or book a licensed guide. Every listing links to where we found it.</p>
+    <!-- ============ TRIP ============ -->
+    <section class="view" id="view-trip" data-view="trip" aria-labelledby="trip-title" hidden>
+      <h1 id="trip-title" class="view-title">Plan a trip</h1>
+      <div class="trip-grid">
+        <div class="panel">
+          <h2>License first</h2>
+          <p>Buy or renew your Oklahoma fishing license on Go Outdoors Oklahoma, ODWC's official licensing system.</p>
+          <p class="btn-row">
+            <a class="btn btn-primary" href="https://gooutdoorsoklahoma.com/" target="_blank" rel="noopener">Buy a license</a>
+            <a class="btn btn-ghost-dark" href="https://apps.apple.com/us/app/go-outdoors-oklahoma/id1448541318" target="_blank" rel="noopener">iPhone app</a>
+            <a class="btn btn-ghost-dark" href="https://play.google.com/store/apps/details?id=com.brandtinfo.outdoorsok" target="_blank" rel="noopener">Android app</a>
+          </p>
+          <small class="src">Links from <a href="https://www.wildlifedepartment.com/licensing" target="_blank" rel="noopener">ODWC Licensing</a>, checked 2026-12-16.</small>
+        </div>
+        <div class="panel">
+          <h2>Share my trip</h2>
+          <p>Text someone where you'll be and when you'll be back. Nothing is saved or sent by this site; it opens your phone's messages app.</p>
+          <form id="float-plan">
+            <label>Where <input name="where" required maxlength="80" placeholder="e.g. Keystone Lake, Washington Irving ramp"></label>
+            <label>Back by <input name="back" type="time" required></label>
+            <label>Boat or vehicle (optional) <input name="boat" maxlength="80" placeholder="e.g. white jon boat, gray truck"></label>
+            <button class="btn btn-primary" type="submit">Open text message</button>
+          </form>
+        </div>
       </div>
       <div id="rentals-guides-list"></div>
     </section>
+
+    <!-- ============ COMMUNITY ============ -->
+    <section class="view" id="view-community" data-view="community" aria-labelledby="community-title" hidden>
+      <h1 id="community-title" class="view-title">Community</h1>
+      <p class="muted">Angler posts are labeled <span class="badge badge-community">Anglers</span> and are not verified. Official information is labeled <span class="badge badge-report">ODWC</span>.</p>
+      <h2 class="row-title"><span class="badge badge-report">ODWC</span> Best recent spots</h2>
+      <div id="best-odwc"></div>
+      <h2 class="row-title"><span class="badge badge-community">Anglers</span> Catches, photos and Off the Hook</h2>
+      <div id="best-community">
+        <p class="muted">Coming soon: free sign-in so anglers can share catch photos and video links, plus a separate "Off the Hook" tab for memes, and a ranking of waters by recent catch reports.</p>
+      </div>
+    </section>
   </main>
 
+  <!-- Lake card bottom sheet (opens over any tab) -->
+  <div id="sheet-backdrop" class="sheet-backdrop" hidden></div>
+  <section id="lake-sheet" class="sheet" role="dialog" aria-modal="false" aria-labelledby="sheet-title" hidden>
+    <button class="sheet-handle" type="button" aria-label="Expand or shrink the lake card"><span></span></button>
+    <button class="sheet-close icon-btn" type="button" aria-label="Close lake card">×</button>
+    <div id="sheet-body" class="sheet-body"></div>
+  </section>
+
+  <!-- Bottom tab bar -->
+  <nav class="tabbar" aria-label="Main">
+    <a href="#today" data-tab="today"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Today</a>
+    <a href="#map" data-tab="map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3 3 5.5v15.5l6-2.5 6 2.5 6-2.5V3l-6 2.5z M9 3v15.5 M15 5.5V21" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Map</a>
+    <a href="#species" data-tab="species"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12c3-5 9-7 14-3l4-3v12l-4-3c-5 4-11 2-14-3z" fill="currentColor"/></svg>Species</a>
+    <a href="#trip" data-tab="trip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15h18l-3 5H6z M12 3v10 M12 3l6 8h-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Trip</a>
+    <a href="#community" data-tab="community"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="3.2" fill="currentColor"/><circle cx="16.5" cy="9" r="2.6" fill="currentColor"/><path d="M2 20c0-4 3-6 6-6s6 2 6 6z M13 20c.2-2.4-.6-4.2-2-5.3 1.5-1.2 7.5-1.5 11 2.8V20z" fill="currentColor"/></svg>Community</a>
+  </nav>
+
   <footer id="about" class="site-footer">
-    <div class="footer-inner">
-      <div>
-        <h2>How to read this site</h2>
-        <p><span class="badge badge-verified">Verified</span> copied from the cited source.</p>
-        <p><span class="badge badge-report">ODWC</span> fishing advice published by ODWC, with date and link.</p>
-        <p><span class="badge badge-guide">Guide note</span> general advice, not an official record.</p>
-      </div>
-      <div>
-        <h2>Data and photo credits</h2>
-        <p>Map data and imported waters © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>, available under the Open Database License.</p>
-        <p>Photos from Wikimedia Commons; each card credits its photographer and license.</p>
-        <p>Stocking, reports, seasons and access come from the <a href="https://wildlifedepartment.com" target="_blank" rel="noopener">Oklahoma Department of Wildlife Conservation</a>.</p>
-      </div>
-    </div>
+    <p><span class="badge badge-verified">Verified</span> copied from the cited source · <span class="badge badge-report">ODWC</span> published by ODWC, with date and link · <span class="badge badge-guide">Guide note</span> general advice · <span class="badge badge-community">Anglers</span> user posts, not verified.</p>
+    <p>Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> (ODbL). Weather from the <a href="https://www.weather.gov/documentation/services-web-API" target="_blank" rel="noopener">National Weather Service</a>. Photos from Wikimedia Commons, credited on each card. Stocking, reports, seasons and access from the <a href="https://wildlifedepartment.com" target="_blank" rel="noopener">Oklahoma Department of Wildlife Conservation</a>. Rentals from <a href="https://www.travelok.com" target="_blank" rel="noopener">TravelOK</a> listings.</p>
   </footer>
 
   <script src="vendor/leaflet/leaflet.js"></script>
@@ -161,5 +185,10 @@
   <script src="map.js"></script>
   <script src="js/config.js"></script>
   <script type="module" src="js/community.js"></script>
+  <script>
+    if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+      navigator.serviceWorker.register("sw.js").catch(function () {});
+    }
+  </script>
 </body>
 </html>

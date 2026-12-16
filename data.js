@@ -432,3 +432,10 @@ const BOAT_RENTALS = [
     rentals: ["Pontoon"], waterIds: ["lake-texoma"],
     url: "https://www.travelok.com/listings/view.profile/id.34213" }
 ];
+
+// Header photo for Lake Texoma (license checked with the Commons API; see PHOTOS above)
+WATERS.find(w => w.id === "lake-texoma").photo = PHOTOS.texoma;
+
+// Regulation pages we link to (never copy limits onto this site)
+SOURCES.odwcLimits = { name: "ODWC Statewide Daily & Size Limits", url: "https://wildlifedepartment.com/fishing/regs/statewide-daily-size-limits" };
+SOURCES.odwcLicensing = { name: "ODWC Licensing", url: "https://www.wildlifedepartment.com/licensing" };

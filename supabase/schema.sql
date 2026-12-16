@@ -173,7 +173,8 @@ create trigger cert_apply after update on public.certification_requests for each
 -- ---------- Public views ----------
 -- Comments with the author's display name (no emails, no user ids).
 create or replace view public.comments_public with (security_invoker = true) as
-  select c.id, c.water_id, c.body, c.created_at, p.display_name
+  select c.id, c.water_id, c.body, c.created_at, p.display_name,
+         (p.role in ('certified','admin')) as certified
   from public.comments c join public.profiles p on p.id = c.user_id
   where c.status = 'visible' and not p.banned;
 
@@ -315,7 +316,8 @@ drop trigger if exists rl_media on public.media_posts;
 create trigger rl_media before insert on public.media_posts for each row execute function public.rate_limit(5);
 
 create or replace view public.media_public with (security_invoker = true) as
-  select m.id, m.water_id, m.kind, m.storage_path, m.video_url, m.caption, m.created_at, p.display_name
+  select m.id, m.water_id, m.kind, m.storage_path, m.video_url, m.caption, m.created_at, p.display_name,
+         (p.role in ('certified','admin')) as certified
   from public.media_posts m join public.profiles p on p.id = m.user_id
   where m.status = 'visible' and not p.banned;
 
