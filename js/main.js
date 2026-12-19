@@ -67,7 +67,7 @@ export function applyTheme() {
   const dark = pref === "dark" || (pref === "auto" && darkQuery.matches);
   root.dataset.theme = dark ? "dark" : "light";
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.content = dark ? "#131d20" : "#ffffff";
+  if (meta) meta.content = dark ? "#111a1d" : "#ffffff";
   $("theme-toggle").querySelector(".theme-ico").innerHTML = icon(pref === "auto" ? "auto" : dark ? "moon" : "sun");
   $("theme-toggle").setAttribute("aria-label", `Theme: ${THEME_NAMES[pref]}. Change light or dark mode`);
   document.querySelectorAll("[data-theme-choice]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeChoice === pref)));

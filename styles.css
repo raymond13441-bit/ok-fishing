@@ -809,3 +809,152 @@ body.map-list-open .map-list { display: block; position: absolute; z-index: 750;
 @media (min-width: 700px) {
   body:has(#lake-sheet:not([hidden])) .view-map .leaflet-right { right: 416px; }
 }
+
+/* ================= 2026 look: floating glass, softer shapes, motion =================
+   Based on where phone apps are heading in 2026 (Apple's "Liquid Glass",
+   Google's Material 3 Expressive, and 2026 web trend reports):
+   - Navigation floats as a rounded glass "dock" above the content.
+   - Glass is used only on bars and overlays, never behind long text.
+   - Rounder, friendlier corners; depth from tonal surfaces and light edges.
+   - Short, springy motion that confirms taps, and turns off for
+     anyone who has "Reduce motion" on.
+   No new libraries; plain CSS. Tap targets stay 48px or larger. */
+:root {
+  --r-sm: 12px;
+  --r-md: 18px;
+  --r-lg: 28px;
+  --surface-3: #ffffff;                       /* Overlays: menus, sheet, dialogs */
+  --glass: rgba(255, 255, 255, 0.72);
+  --glass-blur: blur(20px) saturate(180%);
+  --glass-edge: inset 0 1px 0 rgba(255, 255, 255, 0.75), inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+  --card-edge: inset 0 0 0 0 transparent;
+  --ambient: color-mix(in oklab, var(--brand) 9%, transparent);
+  --ambient-2: color-mix(in oklab, var(--accent) 6%, transparent);
+  /* A gentle spring (slight overshoot) and a calm ease-out */
+  --ease-spring: linear(0, 0.009, 0.035 2.1%, 0.141 4.4%, 0.723 15.5%, 0.938 20.7%, 1.017 25.4%, 1.051 30.1%, 1.056 34.6%, 1.035 42.7%, 1.009 53.4%, 0.998 66.6%, 1);
+  --ease-out: cubic-bezier(.2, .8, .2, 1);
+  --dock-h: 64px;                             /* The floating tab bar itself */
+  --dock-gap: 10px;                           /* Space under and beside it */
+}
+[data-theme="dark"] {
+  /* Dark-first: four steps of surface, lit edges instead of heavy shadows */
+  --bg: #091012;
+  --surface: #111a1d;
+  --surface-2: #19252a;
+  --surface-3: #1f2e33;
+  --glass: rgba(17, 26, 29, 0.68);
+  --glass-edge: inset 0 1px 0 rgba(255, 255, 255, 0.08), inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+  --card-edge: inset 0 1px 0 rgba(255, 255, 255, 0.045);
+  --ambient: color-mix(in oklab, var(--brand) 12%, transparent);
+  --ambient-2: color-mix(in oklab, var(--accent) 7%, transparent);
+}
+
+/* A faint lake-and-red-dirt glow at the top of the page, instead of flat grey */
+body { background:
+  radial-gradient(900px 520px at 0% -8%, var(--ambient), transparent 70%),
+  radial-gradient(700px 420px at 100% -4%, var(--ambient-2), transparent 70%),
+  var(--bg); background-repeat: no-repeat; }
+
+/* Headlines wrap evenly; paragraphs avoid one-word last lines */
+h1, h2, h3, h4, .hero-title, .view-title { text-wrap: balance; }
+p, li { text-wrap: pretty; }
+.view-title { font-size: clamp(1.8rem, 6vw, 2.3rem); letter-spacing: -.03em; }
+.row-title { font-size: 1.2rem; letter-spacing: -.015em; }
+
+/* Numbers you glance at (water temp, level, clarity) read bigger and bolder */
+.stat { border-radius: var(--r-sm); padding: 8px 10px; }
+.stat b { font-family: var(--font-head); font-weight: 800; font-size: 1.12rem; letter-spacing: -.01em; }
+
+/* ---------- Glass top bar ---------- */
+.topbar { background: var(--glass); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+  border-bottom-color: var(--border); }
+.theme-menu { background: var(--surface-3); border-radius: var(--r-md); padding: 8px;
+  transform-origin: top right; animation: pop-in .28s var(--ease-spring); }
+
+/* ---------- Floating glass dock (phones and tablets) ---------- */
+@media (max-width: 999px) {
+  :root { --tabbar-h: calc(var(--dock-h) + var(--dock-gap) * 2); }
+  .tabbar { left: var(--dock-gap); right: var(--dock-gap); bottom: calc(var(--dock-gap) + var(--safe-b));
+    height: var(--dock-h); max-width: 520px; margin: 0 auto; padding: 0 6px; gap: 2px;
+    border: 1px solid var(--border); border-radius: var(--r-pill);
+    background: var(--glass); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+    box-shadow: var(--glass-edge), var(--shadow-lg); }
+  .tabbar a { border-radius: var(--r-pill); font-size: .72rem; }
+  .tab-ico { width: 52px; height: 30px; transition: background-color .2s ease, width .45s var(--ease-spring); }
+  .tabbar a[aria-current] { font-weight: 800; }
+  .tabbar a[aria-current] .tab-ico { width: 60px; }
+  /* The map runs edge to edge under the dock, like a maps app */
+  .view-map { bottom: 0; }
+  .view-map .leaflet-bottom { bottom: var(--tabbar-h); }
+  .radar-bar { bottom: calc(var(--tabbar-h) + 4px); }
+  body.map-list-open .map-list { padding-bottom: calc(var(--tabbar-h) + 16px); }
+  .sheet { bottom: calc(var(--tabbar-h) + var(--safe-b) - 2px); }
+}
+/* Older browsers without blur: solid bars so text stays readable */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .topbar, .tabbar, .species-bar, .map-btn, #f-name, .map-count, .radar-bar { background: var(--surface); }
+}
+
+/* ---------- Cards: rounder, lit top edge, soft lift ---------- */
+.panel, .rail-card, .bet-card, .species-card, .spot-card, .info-card, .block, .install-card,
+.best-list li, .steps li, .rows-detailed, .media-card, .saved-chip {
+  box-shadow: var(--card-edge), var(--shadow-sm); }
+.hero { overflow: visible; }
+@media (min-width: 640px) { .hero { border-radius: var(--r-lg); } .hero-img { border-radius: var(--r-lg); } }
+.hero-search { box-shadow: 0 0 0 1px rgba(255,255,255,.5), var(--shadow-lg); }
+.btn-glass { box-shadow: inset 0 1px 0 rgba(255,255,255,.28); -webkit-backdrop-filter: blur(14px) saturate(160%); backdrop-filter: blur(14px) saturate(160%); }
+
+/* Lake card and dialogs sit on the top surface step */
+.sheet { background: var(--surface-3); box-shadow: var(--glass-edge), var(--shadow-lg); }
+.sheet-inner h2 { font-size: 1.7rem; letter-spacing: -.03em; }
+.sheet-handle span { width: 40px; opacity: .45; }
+.trust { background: var(--surface-3); border-radius: var(--r-lg); }
+.trust::backdrop { background: rgba(4, 12, 14, .45); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.filters-panel, .layers-panel, .results { background: var(--surface-3); border-radius: var(--r-md); }
+
+/* Segmented control: the selected half slides like a physical switch */
+.seg { position: relative; }
+.seg button { transition: background-color .25s var(--ease-out), box-shadow .25s var(--ease-out), color .2s; }
+
+/* ---------- Motion that confirms a tap ---------- */
+.btn, .fchip, .saved-chip, .species-card, .bet-card, .rail-card, .pond-cta, .icon-btn, .map-btn,
+.tabbar a, .status-src, .regs-pill, .pill-link, .seg button, .c-btn {
+  transition: transform .35s var(--ease-spring), background-color .2s ease, box-shadow .25s ease, color .2s ease; }
+.btn:active, .fchip:active, .saved-chip:active, .icon-btn:active, .map-btn:active, .tabbar a:active,
+.status-src:active, .regs-pill:active, .pill-link:active, .seg button:active, .c-btn:active { transform: scale(.94); }
+.species-card:active, .bet-card:active, .rail-card:active, .pond-cta:active { transform: scale(.98); }
+@media (hover: hover) {
+  .species-card:hover, .pond-cta:hover { transform: translateY(-2px); box-shadow: var(--card-edge), var(--shadow-md); }
+}
+
+/* Each tab fades up gently when you switch to it */
+.view:not([hidden]) { animation: view-in .38s var(--ease-out); }
+.view-map:not([hidden]) { animation: fade-in .25s ease; }
+@keyframes view-in { from { opacity: 0; transform: translateY(10px); } }
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes pop-in { from { opacity: 0; transform: scale(.92); } }
+@keyframes sheet-up { from { opacity: .4; transform: translateY(40px); } }
+@keyframes sheet-in-side { from { opacity: 0; transform: translateX(28px); } }
+.sheet:not([hidden]) { animation: sheet-up .5s var(--ease-spring); }
+@media (min-width: 700px) { .sheet:not([hidden]) { animation-name: sheet-in-side; } }
+.trust[open] { animation: pop-in .32s var(--ease-spring); }
+
+/* Cards ease in as they scroll into view (only where the browser supports it) */
+@supports (animation-timeline: view()) {
+  .species-card, .info-card, .best-list li, .steps li, .spot-card, .media-card {
+    animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 45%; }
+  @keyframes rise { from { opacity: 0; transform: translateY(18px) scale(.98); } }
+}
+
+/* Desktop: the top nav pill also gets the glass look */
+@media (min-width: 1000px) {
+  .tabbar { background: transparent; box-shadow: none; }
+  .tabbar a[aria-current] { box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--accent) 22%, transparent); }
+}
+
+/* Anyone with "Reduce motion" on gets no movement at all (the earlier rule
+   covers animations; this also stops the press-shrink and hover lift) */
+@media (prefers-reduced-motion: reduce) {
+  .btn:active, .fchip:active, .saved-chip:active, .icon-btn:active, .map-btn:active, .tabbar a:active,
+  .species-card:active, .bet-card:active, .rail-card:active, .pond-cta:active, .species-card:hover, .pond-cta:hover { transform: none; }
+}
