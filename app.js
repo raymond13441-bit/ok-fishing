@@ -176,16 +176,6 @@ function parseConditions(text) {
     clarity: clarity ? clarity[0].toUpperCase() + clarity.slice(1).toLowerCase() : null
   };
 }
-function statsHtml(r, extra = "") {
-  const c = parseConditions(r.conditions);
-  const tiles = [
-    c.temp && `<div class="stat"><b>${c.temp}</b><span>Water</span></div>`,
-    c.level && `<div class="stat"><b>${c.level} ${c.trend}</b><span>Level${c.trendWord ? ", " + c.trendWord : ""}</span></div>`,
-    c.clarity && `<div class="stat"><b>${c.clarity}</b><span>Clarity</span></div>`,
-    extra
-  ].filter(Boolean);
-  return `<div class="stats">${tiles.join("")}</div>`;
-}
 
 // "Fish it like this": plain steps built only from the latest ODWC report (verbatim baits)
 function fishItHtml(water) {
@@ -193,7 +183,7 @@ function fishItHtml(water) {
   if (!r) return "";
   const steps = r.catches.slice().sort((a, b) => (RATING_SCORE[b.rating] ?? 0) - (RATING_SCORE[a.rating] ?? 0));
   return `<div class="block fish-it"><h4><span class="badge badge-report">ODWC</span> Fish it like this</h4>
-    ${statsHtml(r, `<div class="stat wind-stat" data-wind-for="${water.id}"><b>…</b><span>Wind now</span></div>`)}
+    ${metricRow(r)}
     <ol>${steps.map(c => `<li><strong>${c.species}</strong> <span class="rating r-${c.rating.toLowerCase()}">${c.rating}</span><br>${c.baits}</li>`).join("")}</ol>
     ${srcLine(`${sourceLink(r.source)}, ${niceDate(r.date)} (${agoText(daysAgo(r.date))})`)}</div>`;
 }
@@ -262,38 +252,82 @@ function distanceMi(a, b) {
   const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(dLng / 2) ** 2;
   return 2 * R * Math.asin(Math.sqrt(h));
 }
+// One-line status under the hero: how many lakes are biting, how fresh the newest ODWC report is,
+// and how many waters are mapped (count read from data/waters-meta.json, never typed by hand)
+let mappedTotal = null;
+const shortAgo = d => d <= 0 ? "today" : `${d}d ago`;
 function renderFreshness() {
   const reported = WATERS.filter(w => (w.reports || []).length);
   const dates = reported.flatMap(w => w.reports.map(r => r.date)).sort();
   const newest = dates[dates.length - 1];
   const hotCount = WATERS.filter(w => hotInfo(w).length).length;
-  $("freshness").innerHTML = newest
-    ? `<span class="fresh-dot ${daysAgo(newest) > 7 ? "stale" : ""}"></span>
-       <span><strong>${reported.length} lakes</strong> have ODWC reports in this guide${hotCount ? `, ${hotCount} biting now` : ""} · newest ${niceDate(newest)} (${agoText(daysAgo(newest))})</span>`
-    : "No ODWC reports entered yet.";
+  const parts = [];
+  parts.push(hotCount ? `<strong>${hotCount} lake${hotCount === 1 ? "" : "s"} biting now</strong>` : `<strong>No fresh "Biting now" reports</strong>`);
+  if (newest) parts.push(`Updated ${niceDate(newest)} (${shortAgo(daysAgo(newest))})`);
+  if (mappedTotal) parts.push(`<a href="#map">${mappedTotal.toLocaleString()} OK waters</a>`);
+  $("freshness").innerHTML = `<span class="fresh-dot ${!hotCount || (newest && daysAgo(newest) > 7) ? "stale" : ""}" aria-hidden="true"></span>
+    <span class="fresh-text">${parts.join(" · ")}</span>`;
 }
-// Hero: photo credit, and counts taken from this guide's own data (nothing typed in by hand)
 function renderHero() {
   const p = PHOTOS.robbersCave;
   $("hero-credit").innerHTML = `Robbers Cave State Park · ${p.author}, <a href="${p.licenseUrl}" target="_blank" rel="noopener">${p.license}</a>, <a href="${commonsPage(p.file)}" target="_blank" rel="noopener">Commons</a>`;
-  const reported = WATERS.filter(w => (w.reports || []).length).length;
-  const stat = (n, label, href) => `<li><a href="${href}"><strong>${n}</strong><span>${label}</span></a></li>`;
-  const draw = total => {
-    $("hero-stats").innerHTML =
-      stat(total ? total.toLocaleString() : "Thousands of", "waters mapped", "#map") +
-      stat(reported, "lakes with ODWC reports", "#today") +
-      stat(GUIDES.length, "ODWC-licensed guides", "#trip") +
-      stat(BOAT_RENTALS.length, "marinas with rentals", "#trip");
-  };
-  draw(null);
-  fetch("data/waters-meta.json").then(r => r.json()).then(m => draw(m.total)).catch(() => {});
+  fetch("data/waters-meta.json").then(r => r.json()).then(m => { mappedTotal = m.total; renderFreshness(); }).catch(() => {});
 }
+
+// ---------- Hero search: suggestions as you type ----------
+// Curated and ODWC-listed waters match right away; the full mapped list joins once it has loaded.
+const heroQ = $("hero-q"), heroResults = $("hero-results");
+let heroIdx = -1;
+function heroPool() {
+  if (typeof ALL !== "undefined" && ALL.length) return ALL;
+  return [...WATERS.map(w => ({ ...w, curated: true })), ...(typeof ODWC_LISTED !== "undefined" ? ODWC_LISTED : [])];
+}
+function renderHeroResults() {
+  const q = heroQ.value.trim().toLowerCase();
+  heroIdx = -1;
+  if (q.length < 2) { heroResults.innerHTML = ""; heroQ.setAttribute("aria-expanded", "false"); return; }
+  const score = w => {
+    const n = w.name.toLowerCase();
+    return (n.startsWith(q) ? 0 : n.includes(" " + q) ? 1 : 2) + (w.curated ? 0 : w.odwc ? 0.5 : 1);
+  };
+  const hits = heroPool().filter(w => w.name.toLowerCase().includes(q) || String(w.county || "").toLowerCase().includes(q))
+    .sort((a, b) => score(a) - score(b) || a.name.localeCompare(b.name)).slice(0, 6);
+  heroResults.innerHTML = hits.length
+    ? hits.map((w, i) => `<li role="option" id="hero-opt-${i}"><button type="button" tabindex="-1" data-id="${esc(w.id)}">${esc(w.name)}
+        <small>${esc(w.type || "water")}${w.county ? ` · ${esc(w.county)} County` : ""}${w.curated ? " · Researched" : w.odwc ? " · ODWC-listed" : ""}</small></button></li>`).join("")
+      + `<li class="results-more"><button type="submit" tabindex="-1">${icon("map", { size: 16 })} Show all matches on the map</button></li>`
+    : `<li class="results-empty">No waters match “${esc(heroQ.value.trim())}” yet.</li>`;
+  heroQ.setAttribute("aria-expanded", "true");
+}
+function closeHeroResults() { heroResults.innerHTML = ""; heroQ.setAttribute("aria-expanded", "false"); heroQ.removeAttribute("aria-activedescendant"); }
+heroQ.addEventListener("focus", () => { if (typeof ensureWaters === "function") ensureWaters(); }, { once: true });
+heroQ.addEventListener("input", renderHeroResults);
+document.addEventListener("waters-loaded", () => { if (document.activeElement === heroQ) renderHeroResults(); });
+heroQ.addEventListener("keydown", e => {
+  const opts = [...heroResults.querySelectorAll("button[data-id]")];
+  if (e.key === "Escape") return closeHeroResults();
+  if (!opts.length || !["ArrowDown", "ArrowUp", "Enter"].includes(e.key)) return;
+  if (e.key === "Enter") { if (heroIdx >= 0) { e.preventDefault(); opts[heroIdx].click(); } return; }
+  e.preventDefault();
+  heroIdx = (heroIdx + (e.key === "ArrowDown" ? 1 : -1) + opts.length) % opts.length;
+  opts.forEach((o, i) => o.parentElement.classList.toggle("active", i === heroIdx));
+  heroQ.setAttribute("aria-activedescendant", `hero-opt-${heroIdx}`);
+});
+heroResults.addEventListener("click", e => {
+  const b = e.target.closest("button[data-id]"); if (!b) return;
+  closeHeroResults(); heroQ.blur();
+  location.hash = "#lake/" + encodeURIComponent(b.dataset.id);
+});
+document.addEventListener("click", e => { if (!e.target.closest("#hero-search")) closeHeroResults(); });
 $("hero-search").addEventListener("submit", e => {
   e.preventDefault();
-  const q = $("hero-q").value.trim();
+  const q = heroQ.value.trim();
+  closeHeroResults();
   location.hash = "#map";
   if (q) setTimeout(() => { const f = $("f-name"); f.value = q; f.dispatchEvent(new Event("input", { bubbles: true })); f.focus(); }, 80);
 });
+
+// ---------- Best bets: photo on top, the facts below ----------
 function bestBetCandidates() {
   const out = [];
   for (const w of WATERS) {
@@ -305,37 +339,98 @@ function bestBetCandidates() {
   }
   return out;
 }
+function metricRow(r) {
+  const c = parseConditions(r.conditions);
+  const tiles = [
+    c.temp && `<div class="metric"><b>${c.temp}</b><span>Water</span></div>`,
+    c.level && `<div class="metric"><b>${c.level} ${c.trend}</b><span>${c.trendWord ? c.trendWord[0].toUpperCase() + c.trendWord.slice(1) : "Level"}</span></div>`,
+    c.clarity && `<div class="metric"><b>${c.clarity}</b><span>Clarity</span></div>`
+  ].filter(Boolean);
+  return tiles.length ? `<div class="metrics">${tiles.join("")}</div>` : "";
+}
 // Top bets, swiped sideways: nearest first once we know where you are, otherwise best rated
 function renderBets() {
   const list = bestBetCandidates();
-  if (!list.length) { $("bets").innerHTML = "<p>No ODWC reports entered yet.</p>"; return; }
+  if (!list.length) { $("bets").innerHTML = "<p>No ODWC reports entered yet.</p>"; renderInSeason(0); return; }
   if (userLoc) list.forEach(x => x.mi = distanceMi(userLoc, x.w));
   list.sort((a, b) => userLoc ? a.mi - b.mi : b.score - a.score);
-  $("bets").innerHTML = list.slice(0, 5).map((b, i) => `
+  $("bets-sub").textContent = userLoc ? "nearest first" : "from ODWC fishing reports";
+  $("bets").innerHTML = list.slice(0, 5).map((b, i) => {
+    const place = [b.w.county ? `${b.w.county} County` : "", userLoc ? `${Math.round(b.mi)} mi away` : ""].filter(Boolean).join(" · ");
+    const pill = `#${i + 1} · ${b.hot ? `${icon("flame", { size: 14 })} Biting now — ${b.c.rating}` : `ODWC report — ${b.c.rating}`}`;
+    return `
     <article class="bet-card ${b.hot ? "is-hot" : ""}">
-      ${b.w.photo ? imgTag(b.w.photo, 800, `class="bet-img" ${i ? 'loading="lazy"' : ""}`) : `<div class="bet-img art">${outlineSvg(b.w)}</div>`}
-      <div class="bet-shade"></div>
+      <a class="bet-photo" href="#lake/${b.w.id}" tabindex="-1" aria-hidden="true">
+        ${b.w.photo ? imgTag(b.w.photo, 800, `class="bet-img" ${i ? 'loading="lazy"' : ""}`) : `<div class="bet-img art">${outlineSvg(b.w)}</div>`}
+        <span class="bet-pill">${pill}</span>
+        ${b.w.photo ? `<small class="bet-credit">${b.w.photo.author}, ${b.w.photo.license}</small>` : ""}
+      </a>
       <div class="bet-body">
-        <p class="bet-eyebrow">${userLoc ? `${Math.round(b.mi)} mi away` : i === 0 ? "Best bet in Oklahoma" : `#${i + 1} in Oklahoma`}</p>
-        <h2 class="bet-title"><a href="#lake/${b.w.id}">${b.w.name}</a></h2>
-        <p class="bet-line">${b.hot ? `<span class="bet-hot">${icon("flame", { size: 15 })} Biting</span>` : ""}<span class="rating r-${b.c.rating.toLowerCase()}">${b.c.rating}</span> ${b.c.species}</p>
-        ${statsHtml(b.r, `<div class="stat wind-stat" data-wind-for="${b.w.id}"><b>…</b><span>Wind now</span></div>`)}
-        <p class="bet-bait">${b.c.baits}</p>
-        <p class="bet-foot"><a class="btn btn-small btn-primary" href="${mapsLink(b.w.lat, b.w.lng)}" target="_blank" rel="noopener">Directions</a>
-          <span class="bet-src">ODWC · ${niceDate(b.r.date)} · ${agoText(daysAgo(b.r.date))}</span></p>
+        <h3 class="bet-title"><a href="#lake/${b.w.id}">${b.w.name}</a></h3>
+        ${place ? `<p class="bet-place">${esc(place)}</p>` : ""}
+        <p class="bet-species"><strong>${b.c.species}</strong> <span class="rating r-${b.c.rating.toLowerCase()}">${b.c.rating}</span></p>
+        ${metricRow(b.r)}
+        <p class="bet-bait"><span class="bait-label">Baits (ODWC):</span> ${b.c.baits}</p>
+        <div class="bet-foot">
+          <a class="bet-src" href="${SOURCES[b.r.source].url}" target="_blank" rel="noopener"><span class="badge badge-report">ODWC</span> ${niceDate(b.r.date)} · ${shortAgo(daysAgo(b.r.date))}</a>
+          <a class="icon-btn bet-dir" href="${mapsLink(b.w.lat, b.w.lng)}" target="_blank" rel="noopener" aria-label="Directions to ${esc(b.w.name)}" title="Directions">${icon("directions")}</a>
+          <a class="bet-more" href="#lake/${b.w.id}">Details ${icon("arrowRight", { size: 16 })}</a>
+        </div>
       </div>
-      ${b.w.photo ? `<p class="bet-credit">${b.w.photo.author}, ${b.w.photo.license}</p>` : ""}
-    </article>`).join("");
-  list.slice(0, 5).forEach(b => loadWind(b.w));
+    </article>`;
+  }).join("");
+  renderInSeason(list.filter(b => b.hot).length);
 }
+
+// ---------- In season right now (fallback when few lakes are biting) ----------
+// Uses only the season text ODWC wrote for each water (data.js "highlights").
+// A highlight counts when that text names the current month (or a range that includes it),
+// or says "Year-round". Vague text ("Spring run", "Not specified") is never guessed at.
+const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+function seasonFit(text) {
+  const t = String(text || "").toLowerCase();
+  const now = new Date().getMonth();
+  if (/year-round/.test(t)) return { fit: true, specific: false };
+  const found = [...t.matchAll(/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?/g)].map(m => MONTHS.indexOf(m[1]));
+  if (!found.length) return { fit: false };
+  if (found.length >= 2 && /\b(to|through|until)\b|–|-/.test(t)) {
+    const [a, b] = [found[0], found[1]];
+    const inRange = a <= b ? now >= a && now <= b : now >= a || now <= b;
+    return { fit: inRange, specific: true };
+  }
+  return { fit: found.includes(now), specific: true };
+}
+function renderInSeason(hotCount) {
+  const box = $("in-season");
+  if (hotCount >= 3) { box.hidden = true; return; }
+  const picks = [];
+  for (const w of WATERS) for (const h of w.highlights || []) {
+    const s = seasonFit(h.season);
+    if (s.fit) picks.push({ w, h, specific: s.specific });
+  }
+  picks.sort((a, b) => (b.specific - a.specific) || a.w.name.localeCompare(b.w.name));
+  if (!picks.length) { box.hidden = true; return; }
+  $("in-season-rail").innerHTML = picks.slice(0, 8).map(({ w, h }) => `
+    <article class="season-card">
+      <p class="season-top"><span class="badge badge-report">ODWC</span> <span class="season-when">${esc(h.season)}</span></p>
+      <h3><a href="#lake/${w.id}">${esc(h.species)}</a></h3>
+      <p class="season-where"><a href="#lake/${w.id}">${esc(w.name)}</a> · ${esc(h.where)}</p>
+      ${srcLine(sourceLink(h.source))}
+    </article>`).join("");
+  box.hidden = false;
+}
+
+// ---------- By species: compact pills straight to each species page ----------
 const RAIL_KEYS = ["trout", "paddlefish", "crappie", "catfish", "white-bass", "striper", "largemouth", "sunfish"];
 function renderRail() {
-  $("species-rail").innerHTML = RAIL_KEYS.map(k => SPECIES_DEFS.find(d => d.key === k))
-    .map(def => ({ def, top: watersForSpecies(def).slice(0, 3) })).filter(x => x.top.length)
-    .map(({ def, top }) => `<article class="rail-card">
-      <h3><a href="#species/${def.key}">${def.name} ${icon("chevronRight", { size: 18 })}</a></h3>
-      <ul class="rows">${top.map(x => speciesWaterRow(x)).join("")}</ul>
-    </article>`).join("");
+  $("species-rail").innerHTML = RAIL_KEYS.map(k => SPECIES_DEFS.find(d => d.key === k)).map(def => {
+    const ws = watersForSpecies(def);
+    if (!ws.length) return "";
+    const hot = ws.filter(x => x.kind === "report" && daysAgo(x.date) <= HOT_DAYS && HOT_RATINGS.has(x.rating)).length;
+    return `<a class="species-pill" href="#species/${def.key}">
+      <span class="species-pill-ico">${icon("fish")}</span>
+      <span><strong>${def.name}</strong><small>${hot ? `<span class="pill-hot">${hot} biting</span> · ` : ""}${ws.length} water${ws.length === 1 ? "" : "s"}</small></span></a>`;
+  }).join("");
 }
 
 // ---------- Saved lakes (stored only on this phone) ----------
@@ -353,7 +448,7 @@ function renderSaved() {
   const list = getSaved();
   $("saved-list").innerHTML = list.length
     ? list.map(s => `<a class="saved-chip" href="#lake/${esc(s.id)}">${icon("star", { fill: true, size: 16 })}${esc(s.name)}</a>`).join("")
-    : `<p class="small muted">Tap Save on any lake card. Saved lakes open even without signal.</p>`;
+    : `<p class="saved-empty">Tap ${icon("star", { size: 16 })} Save on any lake to pin your home waters here for offline access.</p>`;
 }
 
 // ---------- Lake card bottom sheet ----------
@@ -386,26 +481,45 @@ function genericBodyHtml(w) {
     ${w.odwc || w.community ? "" : `<p class="muted">No stocking, reports or notes entered for this water yet.</p>`}
     <p><small>${sourceLine}</small></p>`;
 }
+// Lake card in "boat ramp" order: who/where -> actions -> live weather and wind ->
+// how to fish it (latest ODWC report) -> everything else folded into three sections.
+function sheetSection(title, hint, html) {
+  if (!html.trim()) return "";
+  return `<details class="sheet-sec"><summary><span><strong>${title}</strong><small>${hint}</small></span>${icon("chevronRight", { size: 18 })}</summary>
+    <div class="sheet-sec-body">${html}</div></details>`;
+}
 function sheetHtml(w) {
-  const place = [w.town, w.county ? `${esc(w.county)} County` : ""].filter(Boolean).join(" · ");
+  const place = [w.town, w.county ? `${esc(w.county)} County` : "", userLoc && w.lat ? `${Math.round(distanceMi(userLoc, w))} mi away` : ""].filter(Boolean).join(" · ");
   const saved = isSaved(w.id);
   const head = w.curated ? photoHtml(w, "sheet-photo") : `<figure class="sheet-photo art small-art" aria-hidden="true">${outlineSvg({})}</figure>`;
-  const body = w.curated
-    ? [w.description ? `<p class="card-desc">${w.description}</p>` : "", fishItHtml(w), `<div id="conditions" class="block conditions"></div>`,
-       highlightsHtml(w), guidesHtml(w), rentalsHtml(w), accessHtml(w), stockingHtml(w), olderReportsHtml(w), levelHtml(w), guideHtml(w), locationHtml(w)].join("")
-    : genericBodyHtml(w) + `<div id="conditions" class="block conditions"></div>`;
+  const srcPill = w.curated ? `<span class="badge badge-report">ODWC-researched</span>`
+    : w.odwc ? `<span class="badge badge-report">Listed by ODWC</span>`
+    : w.community ? `<span class="badge badge-community">Anglers</span>`
+    : `<span class="badge badge-guide">Mapped only</span>`;
+  const hasReport = w.curated && latestReport(w);
+  const zone4 = w.curated ? (hasReport ? fishItHtml(w) : highlightsHtml(w)) : "";
+  const rest = w.curated ? [
+    sheetSection("Overview and species", "About this water, seasons, stocking, tips",
+      [w.description ? `<p class="card-desc">${w.description}</p>` : "", hasReport ? highlightsHtml(w) : "", stockingHtml(w), guideHtml(w)].join("")),
+    sheetSection("Access and ramps", "Public access, ramps and bank sites, water level",
+      [accessHtml(w), levelHtml(w), locationHtml(w)].join("")),
+    sheetSection("Guides, rentals and history", "Licensed guides, boat rentals, older ODWC reports",
+      [guidesHtml(w), rentalsHtml(w), olderReportsHtml(w)].join(""))
+  ].join("") : genericBodyHtml(w);
   return `${head}
     <div class="sheet-inner">
-      <p class="card-type">${esc(w.type)}${w.curated ? " · Researched spot" : w.odwc ? " · Listed by ODWC" : ""}</p>
+      <p class="card-type"><span>${esc(w.type)}</span> ${srcPill}</p>
       <h2 id="sheet-title">${esc(w.name)}</h2>
-      <p class="card-place">${place}</p>
+      ${place ? `<p class="card-place">${place}</p>` : ""}
       ${w.curated ? hotBadgeHtml(w) + reportAgeHtml(w) : ""}
-      <p class="btn-row">
-        <a class="btn btn-primary" href="${mapsLink(w.lat, w.lng)}" target="_blank" rel="noopener">Directions</a>
+      <div class="sheet-actions">
+        <a class="btn btn-primary" href="${mapsLink(w.lat, w.lng)}" target="_blank" rel="noopener">${icon("directions", { size: 18 })}Directions</a>
         <button class="btn btn-ghost-dark save-btn" type="button" aria-pressed="${saved}">${saveLabel(saved)}</button>
-        <a class="btn btn-ghost-dark" href="#map" data-focus="${esc(w.id)}">On map</a>
-      </p>
-      ${body}
+        <a class="btn btn-ghost-dark" href="#map" data-focus="${esc(w.id)}">${icon("map", { size: 18 })}On map</a>
+      </div>
+      <div id="conditions" class="conditions-strip" aria-live="polite"></div>
+      ${zone4}
+      <div class="sheet-secs">${rest}</div>
       <div id="community-slot"></div>
     </div>`;
 }
@@ -456,6 +570,16 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("lake-s
 })();
 
 // ---------- Live weather: National Weather Service (free, open data) ----------
+// Restored: this helper went missing in an earlier update, so live weather never loaded.
+async function fetchJson(url) {
+  const ctl = new AbortController();
+  const t = setTimeout(() => ctl.abort(), 9000);
+  try {
+    const r = await fetch(url, { signal: ctl.signal, headers: { Accept: "application/geo+json" } });
+    if (!r.ok) throw new Error(r.status);
+    return await r.json();
+  } finally { clearTimeout(t); }
+}
 const wxInflight = {};
 function getForecast(w) {
   const key = `okf-wx-${w.lat.toFixed(2)},${w.lng.toFixed(2)}`;
@@ -470,32 +594,24 @@ function getForecast(w) {
     return periods;
   })().finally(() => { delete wxInflight[key]; }));
 }
-async function loadWind(w) {
-  try {
-    const p = (await getForecast(w))[0];
-    document.querySelectorAll(`[data-wind-for="${w.id}"] b`).forEach(b => { b.textContent = `${p.dir} ${p.wind.replace(" mph", "")} mph`.replace("to", "–"); });
-  } catch {
-    document.querySelectorAll(`[data-wind-for="${w.id}"]`).forEach(el => el.remove());
-  }
-}
 async function loadConditions(w) {
   const box = $("conditions");
   if (!box || !w.lat) return;
-  box.innerHTML = `<h4><span class="badge badge-verified">Live</span> Weather and wind</h4><p class="small muted">Loading…</p>`;
   const nwsPage = `https://forecast.weather.gov/MapClick.php?lat=${w.lat}&lon=${w.lng}`;
+  const nwsLink = `<a href="${nwsPage}" target="_blank" rel="noopener">Full NWS forecast ${icon("external", { size: 14 })}</a>`;
+  const tile = (v, label) => `<div class="metric"><b>${v}</b><span>${label}</span></div>`;
+  box.innerHTML = `<p class="strip-head"><span class="badge badge-verified">Live</span> Weather and wind</p>
+    <div class="metrics is-loading">${tile("…", "Temp")}${tile("…", "Wind")}${tile("…", "Sky")}</div>`;
   try {
     const periods = await getForecast(w);
     if (!currentWater || currentWater.id !== w.id) return;
     const now = periods[0];
-    box.innerHTML = `<h4><span class="badge badge-verified">Live</span> Weather and wind</h4>
-      <div class="stats"><div class="stat"><b>${now.temp}°${now.unit}</b><span>Air</span></div>
-        <div class="stat"><b>${esc(now.dir)} ${esc(now.wind)}</b><span>Wind</span></div>
-        <div class="stat"><b>${esc(now.sky)}</b><span>Sky</span></div></div>
-      <div class="wx-hours">${periods.slice(1).map(p => `<span><b>${new Date(p.start).toLocaleTimeString("en-US", { hour: "numeric" })}</b>${p.temp}° · ${esc(p.dir)} ${esc(p.wind)}</span>`).join("")}</div>
+    box.innerHTML = `<p class="strip-head"><span class="badge badge-verified">Live</span> Weather and wind <span class="strip-link">${nwsLink}</span></p>
+      <div class="metrics">${tile(`${now.temp}°${esc(now.unit)}`, "Temp")}${tile(`${esc(now.dir)} ${esc(now.wind)}`, "Wind")}${tile(esc(now.sky), "Sky")}</div>
+      <div class="wx-hours" aria-label="Next hours">${periods.slice(1).map(p => `<span><b>${new Date(p.start).toLocaleTimeString("en-US", { hour: "numeric" })}</b>${p.temp}° · ${esc(p.dir)} ${esc(p.wind)}</span>`).join("")}</div>
       ${srcLine(`<a class="srclink" href="${nwsPage}" target="_blank" rel="noopener">National Weather Service</a> hourly forecast for this pin`)}`;
-    loadWind(w);
   } catch (e) {
-    box.innerHTML = `<h4>Weather and wind</h4><p class="small">Live weather didn't load${navigator.onLine ? "" : " (you're offline)"}. <a href="${nwsPage}" target="_blank" rel="noopener">Open the NWS forecast</a>.</p>`;
+    box.innerHTML = `<p class="strip-head">Weather and wind</p><p class="small strip-fail">Live weather didn't load${navigator.onLine ? "" : " (you're offline)"}. ${nwsLink}</p>`;
   }
 }
 // ---------- Species pages ----------

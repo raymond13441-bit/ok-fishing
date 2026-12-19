@@ -56,7 +56,7 @@
   <main id="main">
     <!-- ============ TODAY ============ -->
     <section class="view" id="view-today" data-view="today" aria-labelledby="today-title">
-      <!-- Hero: photo, headline, search and real counts from this guide's own data -->
+      <!-- Hero: short and action-first. Search suggests waters as you type. -->
       <div class="hero">
         <img class="hero-img" src="images/robbersCave-1000.jpg" srcset="images/robbersCave-480.jpg 480w, images/robbersCave-1000.jpg 1000w" sizes="100vw" alt="Fourche Maline Creek at Robbers Cave State Park" fetchpriority="high">
         <div class="hero-body">
@@ -65,35 +65,41 @@
           <p class="hero-sub">ODWC fishing reports, live weather and radar, and a map of thousands of Oklahoma waters, in one free guide.</p>
           <form id="hero-search" class="hero-search" role="search">
             <label for="hero-q" class="visually-hidden">Find a lake, river or pond</label>
-            <input id="hero-q" type="search" placeholder="Find a lake, river or pond" autocomplete="off">
+            <input id="hero-q" type="search" placeholder="Find a lake, river or pond" autocomplete="off"
+              role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="hero-results">
             <button class="btn" type="submit">Search</button>
+            <ul id="hero-results" class="results hero-results" role="listbox" aria-label="Matching waters"></ul>
           </form>
           <div class="hero-actions">
             <button id="use-location" class="btn btn-glass" type="button"><span data-icon="pin"></span><span class="lbl">Near me</span></button>
-            <a class="btn btn-glass" href="#map"><span data-icon="map"></span>Open the map</a>
-            <a class="btn btn-glass" href="#map/radar"><span data-icon="radar"></span>Radar</a>
+            <a class="btn btn-glass" href="#map"><span data-icon="map"></span><span class="lbl">Open map</span></a>
+            <a class="btn btn-glass" href="#map/radar"><span data-icon="radar"></span><span class="lbl">Radar</span></a>
           </div>
         </div>
         <small class="hero-credit" id="hero-credit"></small>
       </div>
-      <ul class="hero-stats" id="hero-stats" aria-label="What's in this guide"></ul>
-      <p id="freshness" class="freshness"></p>
+
+      <!-- One-line live status: how fresh the ODWC reports are -->
+      <div class="status-strip">
+        <p id="freshness" class="freshness" aria-live="polite"></p>
+        <button type="button" class="status-src" data-open-trust>Sources</button>
+      </div>
+
+      <h2 class="row-title today-row">Best bets <span class="row-sub" id="bets-sub"></span></h2>
       <div id="bets" class="rail bets-rail" tabindex="0" aria-label="Best bets, swipe sideways"><div class="bet-card skeleton"></div></div>
+
+      <!-- Only shown when fewer than 3 lakes have a fresh "Biting now" report -->
+      <section id="in-season" class="in-season" aria-labelledby="in-season-title" hidden>
+        <h2 class="row-title today-row" id="in-season-title">In season right now <span class="row-sub">from ODWC angler guides</span></h2>
+        <div id="in-season-rail" class="rail season-rail" tabindex="0" aria-label="In season right now, swipe sideways"></div>
+      </section>
       <div id="install-card" class="install-card" hidden></div>
 
-      <h2 class="row-title">By species</h2>
-      <div id="species-rail" class="rail species-rail" tabindex="0" aria-label="Species, swipe sideways"></div>
+      <h2 class="row-title today-row">By species <a class="row-more" href="#species">All <span data-icon="chevronRight"></span></a></h2>
+      <div id="species-rail" class="pill-rail" tabindex="0" aria-label="Species, swipe sideways"></div>
 
-      <h2 class="row-title">Saved lakes</h2>
+      <h2 class="row-title today-row">Saved lakes</h2>
       <div id="saved-list" class="saved-list"></div>
-
-      <h2 class="row-title">Everything in one place</h2>
-      <div class="features">
-        <a class="feature" href="#map"><span class="feature-ico" data-icon="map"></span><strong>Statewide map</strong><span>Lakes, rivers and ponds from OpenStreetMap, with street, satellite and topo views.</span></a>
-        <a class="feature" href="#map/radar"><span class="feature-ico" data-icon="radar"></span><strong>Oklahoma radar</strong><span>The last hour of National Weather Service radar, looped, plus active NWS alerts.</span></a>
-        <a class="feature" href="#species"><span class="feature-ico" data-icon="fish"></span><strong>Baits by species</strong><span>What ODWC reports say is working, with the date and source on every tip.</span></a>
-        <a class="feature" href="#trip"><span class="feature-ico" data-icon="compass"></span><strong>Trip tools</strong><span>Rentals, licensed guides, a float plan to text home, and a catch log on your phone.</span></a>
-      </div>
 
       <a class="pond-cta" href="#ponds">
         <span class="feature-ico" data-icon="home"></span>
