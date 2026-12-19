@@ -1,7 +1,11 @@
+import { icon } from "./icons.js";
+import { ALL, applyFilters } from "./map.js";
+
 // Community features (Phase 3): sign-in, comments, catch reports, flags,
 // certification requests and spot submissions. Runs ONLY when js/config.js has
 // a Supabase URL and anon key; otherwise it does nothing and the site is unchanged.
 // Access rules are enforced in the database (supabase/schema.sql), not here.
+
 const cfg = window.OKF_CONFIG || {};
 const SPECIES = ["largemouth bass", "catfish", "trout", "crappie", "sunfish", "gar",
   "paddlefish", "white bass", "hybrid bass", "striped bass", "other"];
@@ -55,7 +59,7 @@ async function start() {
     if (current.id !== wid) return; // user tapped another water meanwhile
 
     const hotHtml = hot && hot.length
-      ? `<p class="c-hot">🎣 Community reports, last 21 days (not verified): ${hot.map(h => `${esc(h.species)} ×${h.reports} (latest ${esc(h.latest)})`).join("; ")}</p>`
+      ? `<p class="c-hot">${icon("users", { size: 16 })} Community reports, last 21 days (not verified): ${hot.map(h => `${esc(h.species)} ×${h.reports} (latest ${esc(h.latest)})`).join("; ")}</p>`
       : `<p class="c-small">No community catch reports in the last 21 days.</p>`;
     const list = (comments || []).map(c => `
       <li><p>${esc(c.body)}</p><span class="c-small">${esc(c.display_name)}${c.certified ? certBadge : ""} · ${esc(c.created_at.slice(0, 10))}
@@ -97,7 +101,7 @@ async function start() {
   const videoHost = url => { try { return new URL(url).hostname.replace(/^(www|m)\./, ""); } catch { return "video"; } };
 
   let feedTab = "catches";
-  const certBadge = `<span class="cert-badge" title="Certified angler">✔ Certified</span>`;
+  const certBadge = `<span class="cert-badge" title="Certified angler">${icon("check", { size: 13 })} Certified</span>`;
   async function renderBest() {
     const box = document.getElementById("best-community");
     if (!box) return;
@@ -114,7 +118,7 @@ async function start() {
     const mediaHtml = shown.map(m => `
       <figure class="media-card">
         ${m.kind === "video_link"
-          ? `<a class="media-video" href="${esc(m.video_url)}" target="_blank" rel="noopener nofollow">▶ Watch on ${esc(videoHost(m.video_url))}</a>`
+          ? `<a class="media-video" href="${esc(m.video_url)}" target="_blank" rel="noopener nofollow">${icon("play")} Watch on ${esc(videoHost(m.video_url))}</a>`
           : `<img src="${esc(publicUrl(m.storage_path))}" alt="${esc(m.caption || (m.kind === "meme" ? "Fishing meme" : "Catch photo"))}" loading="lazy">`}
         <figcaption class="media-body">
           <p><strong>${esc(waterName(m.water_id))}</strong>${m.kind === "meme" ? " · meme" : ""}</p>
@@ -144,7 +148,7 @@ async function start() {
       <p class="c-msg" role="status"></p>
       <div class="feed-tabs" role="tablist" aria-label="Angler posts">
         <button type="button" role="tab" class="c-tab" data-tab="catches" aria-selected="${feedTab === "catches"}">Catches &amp; videos</button>
-        <button type="button" role="tab" class="c-tab" data-tab="memes" aria-selected="${feedTab === "memes"}">😂 Off the Hook</button>
+        <button type="button" role="tab" class="c-tab" data-tab="memes" aria-selected="${feedTab === "memes"}">${icon("smile", { size: 18 })} Off the Hook</button>
       </div>
       ${mediaHtml ? `<div class="media-grid">${mediaHtml}</div>` : `<p class="c-small">${feedTab === "memes" ? "No memes yet. Memes live here so the catch feed stays useful." : "No photos or videos yet."}</p>`}
     </div>`;
@@ -288,7 +292,7 @@ async function start() {
     }
   });
 
-  // Approved community spots join the map with a purple ring (map.js globals ALL / applyFilters).
+  // Approved community spots join the map with a purple ring (ALL / applyFilters imported from map.js).
   async function loadApprovedSpots() {
     const { data, error } = await sb.from("spot_submissions")
       .select("id, name, county, lat, lng, access_type, source_url, description").eq("status", "approved");
