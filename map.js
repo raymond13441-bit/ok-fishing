@@ -7,14 +7,15 @@
 
 const OK_BOUNDS = [[33.6, -103.0], [37.0, -94.4]];
 const HEAT_STYLE = {
-  hot:     { fill: "#e0a526", ring: "#5a3a00", r: 10, w: 3 },
-  recent:  { fill: "#0f6e73", ring: "#ffffff", r: 9,  w: 2.5 },
-  sourced: { fill: "#b5532f", ring: "#ffffff", r: 8,  w: 2 },
-  none:    { fill: "#7d8a90", ring: "#ffffff", r: 5,  w: 1 }
+  hot:     { fill: "#d98a12", ring: "#6e4100", r: 10, w: 3 },
+  recent:  { fill: "#0d5c63", ring: "#ffffff", r: 9,  w: 2.5 },
+  sourced: { fill: "#c8552d", ring: "#ffffff", r: 8,  w: 2 },
+  none:    { fill: "#64757a", ring: "#ffffff", r: 5,  w: 1 }
 };
 const NEAR_MILES = 25; // "Near me" = within 25 miles in a straight line (not drive time)
 
-const map = L.map("map", { preferCanvas: true, zoomControl: false, center: [35.5, -98.5], zoom: 6 });
+// zoomSnap 0.25 lets the statewide view fit Oklahoma snugly instead of jumping a whole zoom level
+const map = L.map("map", { preferCanvas: true, zoomControl: false, zoomSnap: 0.25, center: [35.5, -98.5], zoom: 6 });
 L.control.zoom({ position: "bottomright" }).addTo(map);
 // The Map tab starts hidden (zero size), so the Oklahoma view is set the first time it opens.
 let mapFitted = false;
@@ -26,14 +27,15 @@ const streetsLayer = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png
 
 const clusters = L.markerClusterGroup({
   chunkedLoading: true, showCoverageOnHover: false,
-  // Smaller clusters when zoomed out, so the statewide view shows where the water is
-  maxClusterRadius: z => (z <= 7 ? 28 : 45), disableClusteringAtZoom: 12,
+  // Wider clusters when zoomed out, so the statewide view isn't a wall of overlapping bubbles
+  maxClusterRadius: z => (z <= 7 ? 52 : z <= 9 ? 40 : 32), disableClusteringAtZoom: 12,
   // A cluster turns gold when it holds a "Biting now" water, so hot spots stand out statewide
   iconCreateFunction: c => {
     const kids = c.getAllChildMarkers();
     const heat = kids.some(m => m.options.heat === "hot") ? "hot" : kids.some(m => m.options.heat === "recent") ? "recent" : "";
     const n = c.getChildCount();
-    return L.divIcon({ html: `<span>${n}</span>`, className: `heat-cluster ${heat}`, iconSize: L.point(n > 99 ? 44 : 38, n > 99 ? 44 : 38) });
+    const size = n < 10 ? 32 : n < 100 ? 38 : 44;
+    return L.divIcon({ html: `<span>${n}</span>`, className: `heat-cluster ${heat}`, iconSize: L.point(size, size) });
   }
 });
 map.addLayer(clusters);
@@ -177,6 +179,7 @@ function applyFilters() {
   fCount.textContent = `${shown.length.toLocaleString()} waters${extra}`;
   if (fSpecies.value) fCount.textContent += " with sourced species info";
   renderMapList(shown);
+  updateFilterCount();
   if (fName.value.trim().length >= 2) {
     fResults.innerHTML = shown.slice(0, 8).map(w =>
       `<li><button type="button" data-id="${escapeHtml(w.id)}">${escapeHtml(w.name)} <small>${escapeHtml(w.type)} · ${escapeHtml(w.county)}</small></button></li>`).join("");
@@ -186,11 +189,16 @@ function applyFilters() {
   if (active.has("near") && mapLoc && shown.length) map.fitBounds(L.latLngBounds(shown.map(w => [w.lat, w.lng])).pad(0.1), { maxZoom: 11 });
 }
 
-// Center the pin in the part of the map the bottom sheet doesn't cover
+// Center the pin in the part of the map the lake card doesn't cover:
+// phones = above the bottom sheet; wider screens = left of the docked card (and right of an open list)
 function centerAbove(w, zoom) {
   map.setView([w.lat, w.lng], zoom ?? map.getZoom(), { animate: false });
   const sheet = document.getElementById("lake-sheet");
-  if (window.innerWidth < 700 && !sheet.hidden) map.panBy([0, sheet.offsetHeight / 2], { animate: false });
+  if (sheet.hidden) return;
+  if (window.innerWidth < 700) { map.panBy([0, sheet.offsetHeight / 2], { animate: false }); return; }
+  const listOpen = document.body.classList.contains("map-list-open");
+  const left = listOpen ? mapList.offsetWidth + 20 : 0;
+  map.panBy([(sheet.offsetWidth + 16 - left) / 2, 0], { animate: false });
 }
 function focusWater(w) {
   openLake(w);
@@ -216,6 +224,33 @@ chips.forEach(chip => chip.addEventListener("click", () => {
   chip.setAttribute("aria-pressed", String(on));
   applyFilters();
 }));
+
+// ---------- Filters panel: species, type, county, rentals, guides, unverified ponds ----------
+const filtersBtn = document.getElementById("filters-btn");
+const filtersPanel = document.getElementById("filters-panel");
+const PANEL_FLAGS = ["rentals", "guide", "unverified"];
+function updateFilterCount() {
+  const n = [fSpecies, fType, fCounty].filter(el => el.value).length + PANEL_FLAGS.filter(f => active.has(f)).length;
+  const badge = document.getElementById("filters-count");
+  badge.hidden = !n; badge.textContent = n;
+  filtersBtn.classList.toggle("has-count", n > 0);
+  filtersBtn.setAttribute("aria-label", n ? `Filters, ${n} on` : "Filters");
+}
+function setFiltersOpen(open) {
+  filtersPanel.hidden = !open;
+  filtersBtn.setAttribute("aria-expanded", String(open));
+  if (open) { document.getElementById("layers-panel").hidden = true; document.getElementById("layers-btn")?.setAttribute("aria-expanded", "false"); }
+}
+filtersBtn.addEventListener("click", () => setFiltersOpen(filtersPanel.hidden));
+document.getElementById("layers-btn").addEventListener("click", () => { if (!filtersPanel.hidden) setFiltersOpen(false); });
+document.getElementById("filters-done").addEventListener("click", () => { setFiltersOpen(false); filtersBtn.focus(); });
+document.getElementById("filters-clear").addEventListener("click", () => {
+  [fSpecies, fType, fCounty].forEach(el => { el.value = ""; });
+  PANEL_FLAGS.forEach(f => active.delete(f));
+  filtersPanel.querySelectorAll(".fchip[data-f]").forEach(c => c.setAttribute("aria-pressed", "false"));
+  applyFilters();
+});
+filtersPanel.addEventListener("keydown", e => { if (e.key === "Escape") { setFiltersOpen(false); filtersBtn.focus(); } });
 document.addEventListener("user-location", e => { mapLoc = e.detail; });
 fResults.addEventListener("click", e => {
   const btn = e.target.closest("button[data-id]");
@@ -227,7 +262,7 @@ fResults.addEventListener("click", e => {
 // ---------- List view (and the left column on wide screens) ----------
 const HEAT_LABEL = { hot: icon("flame", { size: 14 }) + " Biting", recent: "ODWC report", sourced: "Sourced", none: "Mapped only" };
 function renderMapList(shown) {
-  if (fListBtn.getAttribute("aria-pressed") !== "true" && window.innerWidth < 1000) return;
+  if (fListBtn.getAttribute("aria-pressed") !== "true") return;
   const rank = { hot: 0, recent: 1, sourced: 2, none: 3 };
   const rows = shown.slice().sort((a, b) => rank[a.heat] - rank[b.heat] ||
     (mapLoc ? distanceMi(mapLoc, a) - distanceMi(mapLoc, b) : a.name.localeCompare(b.name))).slice(0, 150);
@@ -247,7 +282,7 @@ fListBtn.addEventListener("click", () => {
 mapList.addEventListener("click", e => {
   const b = e.target.closest("button[data-id]"); if (!b) return;
   const w = ALL.find(x => x.id === b.dataset.id); if (!w) return;
-  if (window.innerWidth < 1000 && fListBtn.getAttribute("aria-pressed") === "true") fListBtn.click();
+  if (window.innerWidth < 700 && fListBtn.getAttribute("aria-pressed") === "true") fListBtn.click();
   focusWater(w); history.replaceState(null, "", "#map");
 });
 fLegendBtn.addEventListener("click", () => {
@@ -262,8 +297,10 @@ document.addEventListener("view-shown", async e => {
   await new Promise(r => requestAnimationFrame(() => setTimeout(r, 30)));
   map.invalidateSize();
   if (!mapFitted) {
-    // Phones: zoom 6 on the main body of the state (the panhandle is one swipe away)
-    if (map.getSize().x < 600) map.setView([35.45, -97.4], 6); else map.fitBounds(OK_BOUNDS);
+    // Fit the whole state, leaving room for the search bar and chips floating on top
+    const ov = document.querySelector(".map-overlay");
+    const top = (ov && window.innerWidth < 700 ? ov.offsetHeight : 0) + 16;
+    map.fitBounds(OK_BOUNDS, { paddingTopLeft: [16, top], paddingBottomRight: [16, 16] });
     mapFitted = true;
   }
   if (window.pendingMapFocus) {

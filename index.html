@@ -131,24 +131,34 @@
           <button id="legend-btn" class="icon-btn map-btn" type="button" aria-expanded="false" aria-controls="map-legend" aria-label="What the pin colors mean" title="Pin colors"><span data-icon="help"></span></button>
         </div>
         <ul id="f-results" class="results"></ul>
-        <div class="chip-row" role="group" aria-label="Filters">
-          <button type="button" class="fchip" data-f="hot" aria-pressed="false"><span data-icon="flame"></span>Biting now</button>
+        <div class="chip-row" role="group" aria-label="Quick filters">
+          <button type="button" class="fchip" data-f="hot" aria-pressed="false" aria-label="Biting now"><span data-icon="flame"></span><span class="lbl-long">Biting now</span><span class="lbl-short" aria-hidden="true">Biting</span></button>
           <button type="button" class="fchip" data-f="near" aria-pressed="false"><span data-icon="pin"></span><span class="lbl">Near me</span></button>
-          <button type="button" class="fchip" data-f="sourced" aria-pressed="false">ODWC-sourced</button>
-          <button type="button" class="fchip" data-f="rentals" aria-pressed="false">Rentals</button>
-          <button type="button" class="fchip" data-f="guide" aria-pressed="false">Guides</button>
-          <label class="fchip fchip-select"><span class="visually-hidden">Species</span>
-            <select id="f-species"><option value="">Species</option></select></label>
-          <label class="fchip fchip-select"><span class="visually-hidden">Type</span>
-            <select id="f-type">
-              <option value="">Type</option>
-              <option value="lake">Lakes</option>
-              <option value="stream">Rivers</option>
-              <option value="pond">Ponds</option>
-            </select></label>
-          <label class="fchip fchip-select"><span class="visually-hidden">County</span>
-            <select id="f-county"><option value="">County</option></select></label>
-          <button type="button" class="fchip" data-f="unverified" aria-pressed="false">+ Unverified ponds</button>
+          <button type="button" class="fchip" data-f="sourced" aria-pressed="false" aria-label="ODWC-sourced waters only"><span class="lbl-long">ODWC-sourced</span><span class="lbl-short" aria-hidden="true">ODWC</span></button>
+          <button type="button" class="fchip fchip-more" id="filters-btn" aria-expanded="false" aria-controls="filters-panel"><span data-icon="sliders"></span><span class="lbl">Filters</span><span class="fcount" id="filters-count" hidden></span></button>
+        </div>
+        <div id="filters-panel" class="filters-panel" role="group" aria-label="More filters" hidden>
+          <div class="fp-selects">
+            <label>Species <select id="f-species"><option value="">Any species</option></select></label>
+            <label>Type
+              <select id="f-type">
+                <option value="">Any type</option>
+                <option value="lake">Lakes</option>
+                <option value="stream">Rivers</option>
+                <option value="pond">Ponds</option>
+              </select></label>
+            <label>County <select id="f-county"><option value="">Any county</option></select></label>
+          </div>
+          <div class="fp-toggles">
+            <button type="button" class="fchip" data-f="rentals" aria-pressed="false">Boat rentals</button>
+            <button type="button" class="fchip" data-f="guide" aria-pressed="false">Licensed guides</button>
+            <button type="button" class="fchip" data-f="unverified" aria-pressed="false">+ Unverified ponds</button>
+          </div>
+          <p class="tiny muted fp-note">Unverified ponds are mapped only: public access is not verified, and many are private.</p>
+          <div class="fp-foot">
+            <button type="button" class="btn btn-ghost-dark" id="filters-clear">Clear all</button>
+            <button type="button" class="btn btn-primary" id="filters-done">Show waters</button>
+          </div>
         </div>
         <div id="layers-panel" class="layers-panel" hidden>
           <fieldset>
@@ -194,54 +204,78 @@
     <!-- ============ TRIP ============ -->
     <section class="view" id="view-trip" data-view="trip" aria-labelledby="trip-title" hidden>
       <h1 id="trip-title" class="view-title">Plan a trip</h1>
-      <div class="trip-pick">
-        <label for="trip-lake">Lake</label>
-        <select id="trip-lake"><option value="">All lakes</option></select>
-      </div>
-      <div id="rentals-guides-list"></div>
-      <p class="small"><a class="inline-ico" href="#ponds"><span data-icon="home"></span>Own a pond? List it for anglers <span data-icon="arrowRight"></span></a></p>
-
-      <div class="trip-grid">
-        <div class="panel">
-          <h2>License</h2>
-          <p class="btn-row">
-            <a class="btn btn-primary" href="https://gooutdoorsoklahoma.com/" target="_blank" rel="noopener">Buy a license</a>
-            <a class="btn btn-ghost-dark" href="https://apps.apple.com/us/app/go-outdoors-oklahoma/id1448541318" target="_blank" rel="noopener">iPhone app</a>
-            <a class="btn btn-ghost-dark" href="https://play.google.com/store/apps/details?id=com.brandtinfo.outdoorsok" target="_blank" rel="noopener">Android app</a>
-          </p>
-          <p class="small muted">Go Outdoors Oklahoma, ODWC's official licensing system.</p>
-        </div>
-        <div class="panel">
-          <h2>Share my trip</h2>
-          <form id="float-plan">
-            <label>Where <input name="where" required maxlength="80" placeholder="Keystone Lake, Washington Irving ramp"></label>
-            <label>Back by <input name="back" type="time" required></label>
-            <label>Boat or vehicle <input name="boat" maxlength="80" placeholder="White jon boat, gray truck"></label>
-            <p class="btn-row"><button class="btn btn-primary" type="submit">Text my plan</button>
-            <button class="btn btn-ghost-dark" type="button" id="fp-reminder">Check-in reminder</button></p>
-          </form>
-          <p id="fp-late" class="btn-row" hidden>
-            <button class="btn btn-ghost-dark" type="button" data-late="30">Running late +30 min</button>
-            <button class="btn btn-ghost-dark" type="button" data-late="60">+1 hour</button>
-            <button class="btn btn-ghost-dark" type="button" data-late="0">I'm back safe</button>
-          </p>
-        </div>
+      <div class="seg" role="tablist" aria-label="Trip sections">
+        <button type="button" role="tab" id="tab-tools" aria-controls="trip-tools" aria-selected="true">Trip tools</button>
+        <button type="button" role="tab" id="tab-dir" aria-controls="trip-dir" aria-selected="false" tabindex="-1">Rentals &amp; guides</button>
       </div>
 
-      <h2 class="row-title">My catch log</h2>
-      <div class="panel">
-        <form id="catch-log" class="log-form">
-          <label>Date <input name="date" type="date" required></label>
-          <label>Water <input name="water" list="water-names" required maxlength="80"></label>
-          <label>Species <input name="species" list="species-names" required maxlength="40"></label>
-          <label>Bait <input name="bait" maxlength="60"></label>
-          <label>Length (in) <input name="length" type="number" min="0" max="80" step="0.25"></label>
-          <label>Notes <input name="notes" maxlength="200"></label>
-          <button class="btn btn-primary" type="submit">Log catch</button>
-        </form>
-        <datalist id="water-names"></datalist><datalist id="species-names"></datalist>
-        <div id="log-list"></div>
+      <!-- Trip tools: float plan, catch log, license -->
+      <div id="trip-tools" role="tabpanel" aria-labelledby="tab-tools">
+        <div class="trip-grid">
+          <div class="panel">
+            <h2>Share my trip</h2>
+            <p class="small muted panel-sub">Text someone where you're going and when you'll be back.</p>
+            <form id="float-plan">
+              <label>Where <input name="where" required maxlength="80" placeholder="Keystone Lake, Washington Irving ramp"></label>
+              <label>Back by <input name="back" type="time" required></label>
+              <label>Boat or vehicle <input name="boat" maxlength="80" placeholder="White jon boat, gray truck"></label>
+              <p class="btn-row"><button class="btn btn-primary" type="submit"><span data-icon="message"></span>Text my plan</button>
+              <button class="btn btn-ghost-dark" type="button" id="fp-reminder">Check-in reminder (.ics)</button></p>
+            </form>
+            <p id="fp-late" class="btn-row" hidden>
+              <button class="btn btn-ghost-dark" type="button" data-late="30">Running late +30 min</button>
+              <button class="btn btn-ghost-dark" type="button" data-late="60">+1 hour</button>
+              <button class="btn btn-primary" type="button" data-late="0"><span data-icon="check"></span>I'm back safe</button>
+            </p>
+          </div>
+
+          <div class="panel">
+            <h2>My catch log</h2>
+            <p class="small muted panel-sub">Saved on this phone only. Nothing is uploaded.</p>
+            <form id="catch-log" class="log-form">
+              <label>Date <input name="date" type="date" required></label>
+              <label>Water <input name="water" list="water-names" required maxlength="80"></label>
+              <label>Species <input name="species" list="species-names" required maxlength="40"></label>
+              <label>Length (in) <input name="length" type="number" min="0" max="80" step="0.25"></label>
+              <label>Bait <input name="bait" maxlength="60"></label>
+              <label>Notes <input name="notes" maxlength="200"></label>
+              <button class="btn btn-primary" type="submit">Log catch</button>
+            </form>
+            <datalist id="water-names"></datalist><datalist id="species-names"></datalist>
+            <div id="log-list"></div>
+          </div>
+
+          <div class="panel">
+            <h2>Fishing license</h2>
+            <p class="small muted panel-sub">Go Outdoors Oklahoma, ODWC's official licensing system.</p>
+            <p class="btn-row">
+              <a class="btn btn-primary" href="https://gooutdoorsoklahoma.com/" target="_blank" rel="noopener">Buy a license <span data-icon="external"></span></a>
+              <a class="btn btn-ghost-dark" href="https://apps.apple.com/us/app/go-outdoors-oklahoma/id1448541318" target="_blank" rel="noopener">iPhone app</a>
+              <a class="btn btn-ghost-dark" href="https://play.google.com/store/apps/details?id=com.brandtinfo.outdoorsok" target="_blank" rel="noopener">Android app</a>
+            </p>
+          </div>
+        </div>
       </div>
+
+      <!-- Rentals & guides: lake picker + filter pills -->
+      <div id="trip-dir" role="tabpanel" aria-labelledby="tab-dir" hidden>
+        <div class="trip-pick">
+          <label for="trip-lake">Lake</label>
+          <select id="trip-lake"><option value="">All lakes</option></select>
+        </div>
+        <div class="kind-pills" role="group" aria-label="Show">
+          <button type="button" class="fchip" data-kind="all" aria-pressed="true">All</button>
+          <button type="button" class="fchip" data-kind="rentals" aria-pressed="false">Boat rentals <span class="kcount" id="kc-rentals"></span></button>
+          <button type="button" class="fchip" data-kind="guides" aria-pressed="false">Licensed guides <span class="kcount" id="kc-guides"></span></button>
+        </div>
+        <div id="rentals-guides-list"></div>
+      </div>
+
+      <a class="pond-cta trip-pond" href="#ponds">
+        <span class="feature-ico" data-icon="home"></span>
+        <span><strong>Own a pond?</strong><span>List it for anglers. Call or text (580) 402-3117.</span></span>
+        <span class="pond-cta-go" data-icon="arrowRight" aria-hidden="true"></span>
+      </a>
     </section>
 
     <!-- ============ COMMUNITY ============ -->

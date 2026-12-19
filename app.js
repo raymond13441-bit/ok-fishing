@@ -426,9 +426,9 @@ function renderRail() {
   $("species-rail").innerHTML = RAIL_KEYS.map(k => SPECIES_DEFS.find(d => d.key === k)).map(def => {
     const ws = watersForSpecies(def);
     if (!ws.length) return "";
-    const hot = ws.filter(x => x.kind === "report" && daysAgo(x.date) <= HOT_DAYS && HOT_RATINGS.has(x.rating)).length;
+    const hot = ws.filter(isHotRow).length;
     return `<a class="species-pill" href="#species/${def.key}">
-      <span class="species-pill-ico">${icon("fish")}</span>
+      <span class="species-pill-ico">${fishArt(def.key)}</span>
       <span><strong>${def.name}</strong><small>${hot ? `<span class="pill-hot">${hot} biting</span> · ` : ""}${ws.length} water${ws.length === 1 ? "" : "s"}</small></span></a>`;
   }).join("");
 }
@@ -615,10 +615,27 @@ async function loadConditions(w) {
   }
 }
 // ---------- Species pages ----------
+const isHotRow = x => x.kind === "report" && daysAgo(x.date) <= HOT_DAYS && HOT_RATINGS.has(x.rating);
+// One-line hint, word for word from data.js: latest ODWC report baits, else the ODWC angler guide's
+// first bait, else the season ODWC gives for the top water.
+function speciesHint(def, ws) {
+  const r = ws.find(x => x.kind === "report");
+  if (r) return `<b>ODWC report</b> ${esc(r.baits)} (${esc(r.w.name)})`;
+  const g = SPECIES_BAIT.find(b => def.bait.includes(b.species));
+  if (g && g.baits.length) return `<b>ODWC guide</b> ${esc(g.baits[0])}`;
+  const h = ws.find(x => x.kind === "highlight");
+  if (h) return `<b>ODWC</b> ${esc(h.season)} · ${esc(h.w.name)}`;
+  return "";
+}
 function renderSpeciesIndex() {
-  const withCount = SPECIES_DEFS.map(def => ({ def, n: watersForSpecies(def).length })).sort((a, b) => b.n - a.n);
-  $("species-grid").innerHTML = withCount.filter(x => x.n).map(({ def, n }) =>
-    `<a class="species-tile" href="#species/${def.key}"><strong>${def.name}</strong><span>${n} water${n === 1 ? "" : "s"}</span></a>`).join("");
+  const withCount = SPECIES_DEFS.map(def => { const ws = watersForSpecies(def); return { def, ws, n: ws.length, hot: ws.filter(isHotRow).length }; })
+    .sort((a, b) => b.hot - a.hot || b.n - a.n);
+  $("species-grid").innerHTML = withCount.filter(x => x.n).map(({ def, ws, n, hot }) => `
+    <a class="species-card" href="#species/${def.key}">
+      <span class="species-band">${fishArt(def.key)}${hot ? `<span class="pill-hot">${icon("flame", { size: 12 })}${hot} biting now</span>` : ""}</span>
+      <span class="species-body"><strong>${def.name}</strong><span class="species-count">${n} water${n === 1 ? "" : "s"}</span>
+        <span class="species-hint">${speciesHint(def, ws)}</span></span>
+    </a>`).join("");
   const soon = withCount.filter(x => !x.n).map(x => x.def.name);
   $("species-more").textContent = soon.length ? `Coming later: ${soon.join(", ")}.` : "";
 }
@@ -631,8 +648,11 @@ function renderSpeciesPage(key) {
   const ponds = def.key === "sunfish" || def.key === "catfish"
     ? (typeof ODWC_LISTED !== "undefined" ? ODWC_LISTED : []).filter(o => def.match.test(o.stocked + " " + o.species.join(" "))) : [];
   $("species-page").innerHTML = `
-    <p><a class="back-link" href="#species">${icon("chevronLeft")} All species</a></p>
-    <h1 class="view-title">${def.name}</h1>
+    <div class="species-bar">
+      <a class="back-link" href="#species">${icon("chevronLeft")} All species</a>
+      <a class="regs-pill" href="https://wildlifedepartment.com/fishing/regs" target="_blank" rel="noopener">ODWC regulations ${icon("external")}</a>
+    </div>
+    <div class="species-head"><span class="species-band">${fishArt(def.key)}</span><h1 class="view-title">${def.name}</h1></div>
     <div class="panel regs-box">
       <h2>Regs at a glance</h2>
       <p>We don't copy limits or seasons here because they change. Check the current rules before you go:</p>
@@ -661,7 +681,7 @@ function tripLakes() {
   GUIDES.forEach(g => g.waters.forEach(x => { if (!names.has(x.name) || x.id) names.set(x.name, x.id || names.get(x.name) || null); }));
   return [...names.entries()].sort((a, b) => a[0].localeCompare(b[0]));
 }
-function rentalsGuidesHtml(lake) {
+function rentalsGuidesHtml(lake, kind = "all") {
   const pick = lake ? lake.toLowerCase() : "";
   const rentals = BOAT_RENTALS.filter(r => !pick || r.lake.toLowerCase().startsWith(pick));
   const guides = GUIDES.filter(g => !pick || g.waters.some(x => x.name.toLowerCase() === pick));
@@ -679,17 +699,45 @@ function rentalsGuidesHtml(lake) {
       <h3>${g.business}</h3>
       <p class="small">Guides: ${lakeLinks(g.waters)}</p>
       <p class="btn-row">${callBtn(g.phone)}</p>
+      ${srcLine(`${sourceLink("odwcGuides")}, checked ${GUIDES_CHECKED}`)}
     </article>`).join("");
+  const showR = kind !== "guides", showG = kind !== "rentals";
   return `
-    <h2 class="row-title"><span class="badge badge-verified">Verified</span> Rent a boat <span class="count">${rentals.length}</span></h2>
-    ${rentals.length ? `<div class="info-grid">${rentalCards}</div>` : `<p class="muted small">No checked rentals for this lake yet.</p>`}
-    <h2 class="row-title"><span class="badge badge-report">ODWC list</span> Licensed guides <span class="count">${guides.length}</span></h2>
+    ${showR ? `<h2 class="row-title"><span class="badge badge-verified">Verified</span> Rent a boat <span class="count">${rentals.length}</span></h2>
+    ${rentals.length ? `<div class="info-grid">${rentalCards}</div>` : `<p class="muted small">No checked rentals for this lake yet.</p>`}` : ""}
+    ${showG ? `<h2 class="row-title"><span class="badge badge-report">ODWC list</span> Licensed guides <span class="count">${guides.length}</span></h2>
     ${guides.length ? `<div class="info-grid">${guideCards}</div>` : `<p class="muted small">None of the guides we copied list this lake.</p>`}
-    ${srcLine(`Guides from ${sourceLink("odwcGuides")}, checked ${GUIDES_CHECKED}. Lake names tidied; ODWC's list has more guides.`)}`;
+    ${srcLine(`Guides from ${sourceLink("odwcGuides")}, checked ${GUIDES_CHECKED}. Lake names tidied; ODWC's list has more guides.`)}` : ""}`;
 }
-function renderTrip() { $("rentals-guides-list").innerHTML = rentalsGuidesHtml($("trip-lake").value); }
+let tripKind = "all";
+function renderTrip() {
+  const lake = $("trip-lake").value, pick = lake.toLowerCase();
+  $("kc-rentals").textContent = `(${BOAT_RENTALS.filter(r => !pick || r.lake.toLowerCase().startsWith(pick)).length})`;
+  $("kc-guides").textContent = `(${GUIDES.filter(g => !pick || g.waters.some(x => x.name.toLowerCase() === pick)).length})`;
+  $("rentals-guides-list").innerHTML = rentalsGuidesHtml(lake, tripKind);
+}
 tripLakes().forEach(([name]) => $("trip-lake").add(new Option(name, name)));
 $("trip-lake").addEventListener("change", renderTrip);
+document.querySelector(".kind-pills").addEventListener("click", e => {
+  const b = e.target.closest("[data-kind]"); if (!b) return;
+  tripKind = b.dataset.kind;
+  document.querySelectorAll(".kind-pills [data-kind]").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+  renderTrip();
+});
+// Segmented tabs: Trip tools (default) | Rentals & guides. #trip/rentals opens the second.
+function showTripTab(name) {
+  const dir = name === "rentals";
+  $("trip-tools").hidden = dir; $("trip-dir").hidden = !dir;
+  $("tab-tools").setAttribute("aria-selected", String(!dir)); $("tab-dir").setAttribute("aria-selected", String(dir));
+  $("tab-tools").tabIndex = dir ? -1 : 0; $("tab-dir").tabIndex = dir ? 0 : -1;
+}
+$("tab-tools").addEventListener("click", () => { showTripTab("tools"); history.replaceState(null, "", "#trip"); });
+$("tab-dir").addEventListener("click", () => { showTripTab("rentals"); history.replaceState(null, "", "#trip/rentals"); });
+document.querySelector(".seg").addEventListener("keydown", e => {
+  if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+  const next = $("tab-tools").getAttribute("aria-selected") === "true" ? $("tab-dir") : $("tab-tools");
+  next.click(); next.focus();
+});
 document.addEventListener("click", e => {
   const a = e.target.closest("[data-focus-map]");
   if (a) window.pendingMapFocus = a.dataset.focusMap;
@@ -749,7 +797,7 @@ function renderLog() {
       <button class="c-link" type="button" data-del="${i}">Delete</button></div></li>`).join("")}</ul>
     <p class="btn-row"><button class="btn btn-small btn-ghost-dark" type="button" id="log-export">Export CSV</button>
     <span class="tiny muted">${log.length} catch${log.length === 1 ? "" : "es"}, saved on this phone only.</span></p>`
-    : `<p class="small muted">Your catches stay on this phone. Nothing is uploaded.</p>`;
+    : `<p class="small muted">No catches logged yet.</p>`;
 }
 $("catch-log").addEventListener("submit", e => {
   e.preventDefault();
@@ -801,6 +849,10 @@ function route() {
     const ok = renderSpeciesPage(h.slice(8));
     $("species-index").hidden = ok; $("species-page").hidden = !ok;
     window.scrollTo(0, 0);
+    return;
+  }
+  if (h === "trip" || h === "trip/rentals") {
+    showView("trip"); showTripTab(h === "trip/rentals" ? "rentals" : "tools"); window.scrollTo(0, 0);
     return;
   }
   if (h === "map/radar") {
