@@ -23,7 +23,7 @@ function sourceLink(key) {
   if (!s) return "<em>(source missing, do not trust)</em>";
   return `<a class="srclink" href="${s.url}" target="_blank" rel="noopener">${s.name}</a>`;
 }
-const srcLine = (html) => `<small class="src"><span aria-hidden="true">ⓘ</span> ${html}</small>`;
+const srcLine = (html) => `<small class="src">${icon("info", { size: 14 })} ${html}</small>`;
 
 // ---------- Report heat ----------
 const HOT_DAYS = 21;      // "Biting now" = Good/Excellent ODWC report within 3 weeks
@@ -50,7 +50,7 @@ function heatOf(w) {
 function hotBadgeHtml(water) {
   const hot = hotInfo(water);
   if (!hot.length) return "";
-  return `<p class="hot-badge" title="From ODWC fishing reports in the last ${HOT_DAYS} days">🔥 Biting now: ${hot.map(h => `${h.species} (${h.rating})`).join("; ")}</p>`;
+  return `<p class="hot-badge" title="From ODWC fishing reports in the last ${HOT_DAYS} days">${icon("flame", { size: 18 })} Biting now: ${hot.map(h => `${h.species} (${h.rating})`).join("; ")}</p>`;
 }
 function reportAgeHtml(water) {
   const r = latestReport(water);
@@ -100,7 +100,7 @@ function accessHtml(water) {
 const guidesFor = id => (typeof GUIDES !== "undefined" ? GUIDES : []).filter(g => g.waterIds.includes(id));
 const rentalsFor = id => (typeof BOAT_RENTALS !== "undefined" ? BOAT_RENTALS : []).filter(r => r.waterIds.includes(id));
 const telLink = phone => `<a href="tel:${phone.replace(/[^0-9]/g, "")}">${phone}</a>`;
-const callBtn = phone => `<a class="btn btn-small btn-call" href="tel:${phone.replace(/[^0-9]/g, "")}">📞 ${phone}</a>`;
+const callBtn = phone => `<a class="btn btn-small btn-call" href="tel:${phone.replace(/[^0-9]/g, "")}">${icon("phone", { size: 18 })}${phone}</a>`;
 const lakeLinks = list => list.map(x => x.id ? `<a href="#lake/${x.id}">${x.name}</a>` : x.name).join(", ");
 function guidesHtml(water, exceptId) {
   const list = guidesFor(water.id);
@@ -246,7 +246,7 @@ function speciesWaterRow(x, detailed) {
   const dist = userLoc ? `<span class="dist">${Math.round(distanceMi(userLoc, x.w))} mi</span>` : "";
   if (x.kind === "report") {
     const hot = daysAgo(x.date) <= HOT_DAYS && HOT_RATINGS.has(x.rating);
-    return `<li class="row"><a href="#lake/${x.w.id}">${x.w.name}</a>${hot ? " <span class='mini-hot' title='Biting now'>🔥</span>" : ""}
+    return `<li class="row"><a href="#lake/${x.w.id}">${x.w.name}</a>${hot ? ` <span class="mini-hot" title="Biting now" role="img" aria-label="Biting now">${icon("flame", { size: 16 })}</span>` : ""}
       <span class="rating r-${x.rating.toLowerCase()}">${x.rating}</span>${dist}
       ${detailed ? `<div class="row-detail">${x.baits} ${srcLine(`${sourceLink(x.source)}, ${niceDate(x.date)}`)}</div>` : ""}</li>`;
   }
@@ -318,7 +318,7 @@ function renderBets() {
       <div class="bet-body">
         <p class="bet-eyebrow">${userLoc ? `${Math.round(b.mi)} mi away` : i === 0 ? "Best bet in Oklahoma" : `#${i + 1} in Oklahoma`}</p>
         <h2 class="bet-title"><a href="#lake/${b.w.id}">${b.w.name}</a></h2>
-        <p class="bet-line">${b.hot ? `<span class="bet-hot">🔥 Biting</span>` : ""}<span class="rating r-${b.c.rating.toLowerCase()}">${b.c.rating}</span> ${b.c.species}</p>
+        <p class="bet-line">${b.hot ? `<span class="bet-hot">${icon("flame", { size: 15 })} Biting</span>` : ""}<span class="rating r-${b.c.rating.toLowerCase()}">${b.c.rating}</span> ${b.c.species}</p>
         ${statsHtml(b.r, `<div class="stat wind-stat" data-wind-for="${b.w.id}"><b>…</b><span>Wind now</span></div>`)}
         <p class="bet-bait">${b.c.baits}</p>
         <p class="bet-foot"><a class="btn btn-small btn-primary" href="${mapsLink(b.w.lat, b.w.lng)}" target="_blank" rel="noopener">Directions</a>
@@ -333,7 +333,7 @@ function renderRail() {
   $("species-rail").innerHTML = RAIL_KEYS.map(k => SPECIES_DEFS.find(d => d.key === k))
     .map(def => ({ def, top: watersForSpecies(def).slice(0, 3) })).filter(x => x.top.length)
     .map(({ def, top }) => `<article class="rail-card">
-      <h3><a href="#species/${def.key}">${def.name} <span aria-hidden="true">›</span></a></h3>
+      <h3><a href="#species/${def.key}">${def.name} ${icon("chevronRight", { size: 18 })}</a></h3>
       <ul class="rows">${top.map(x => speciesWaterRow(x)).join("")}</ul>
     </article>`).join("");
 }
@@ -342,6 +342,7 @@ function renderRail() {
 const SAVED_KEY = "okf-saved";
 const getSaved = () => { try { return JSON.parse(localStorage.getItem(SAVED_KEY)) || []; } catch { return []; } };
 const isSaved = id => getSaved().some(s => s.id === id);
+const saveLabel = on => `${icon("star", { fill: on, size: 18 })}${on ? "Saved" : "Save"}`;
 function toggleSaved(w) {
   const list = getSaved();
   const next = isSaved(w.id) ? list.filter(s => s.id !== w.id) : [...list, { id: w.id, name: w.name }];
@@ -351,8 +352,8 @@ function toggleSaved(w) {
 function renderSaved() {
   const list = getSaved();
   $("saved-list").innerHTML = list.length
-    ? list.map(s => `<a class="saved-chip" href="#lake/${esc(s.id)}">★ ${esc(s.name)}</a>`).join("")
-    : `<p class="small muted">Tap ☆ Save on any lake card. Saved lakes open even without signal.</p>`;
+    ? list.map(s => `<a class="saved-chip" href="#lake/${esc(s.id)}">${icon("star", { fill: true, size: 16 })}${esc(s.name)}</a>`).join("")
+    : `<p class="small muted">Tap Save on any lake card. Saved lakes open even without signal.</p>`;
 }
 
 // ---------- Lake card bottom sheet ----------
@@ -401,7 +402,7 @@ function sheetHtml(w) {
       ${w.curated ? hotBadgeHtml(w) + reportAgeHtml(w) : ""}
       <p class="btn-row">
         <a class="btn btn-primary" href="${mapsLink(w.lat, w.lng)}" target="_blank" rel="noopener">Directions</a>
-        <button class="btn btn-ghost-dark save-btn" type="button" aria-pressed="${saved}">${saved ? "★ Saved" : "☆ Save"}</button>
+        <button class="btn btn-ghost-dark save-btn" type="button" aria-pressed="${saved}">${saveLabel(saved)}</button>
         <a class="btn btn-ghost-dark" href="#map" data-focus="${esc(w.id)}">On map</a>
       </p>
       ${body}
@@ -433,7 +434,7 @@ $("lake-sheet").addEventListener("click", e => {
   if (save && currentWater) {
     toggleSaved(currentWater);
     const on = isSaved(currentWater.id);
-    save.textContent = on ? "★ Saved" : "☆ Save"; save.setAttribute("aria-pressed", on);
+    save.innerHTML = saveLabel(on); save.setAttribute("aria-pressed", on);
   }
   const focus = e.target.closest("[data-focus]");
   if (focus) { window.pendingMapFocus = focus.dataset.focus; }
@@ -514,7 +515,7 @@ function renderSpeciesPage(key) {
   const ponds = def.key === "sunfish" || def.key === "catfish"
     ? (typeof ODWC_LISTED !== "undefined" ? ODWC_LISTED : []).filter(o => def.match.test(o.stocked + " " + o.species.join(" "))) : [];
   $("species-page").innerHTML = `
-    <p><a class="back-link" href="#species">← All species</a></p>
+    <p><a class="back-link" href="#species">${icon("chevronLeft")} All species</a></p>
     <h1 class="view-title">${def.name}</h1>
     <div class="panel regs-box">
       <h2>Regs at a glance</h2>
@@ -526,7 +527,7 @@ function renderSpeciesPage(key) {
     </div>
     <h2 class="row-title">Best waters right now</h2>
     ${waters.length ? `<ul class="rows rows-detailed">${waters.map(x => speciesWaterRow(x, true)).join("")}</ul>
-      <p class="tiny muted">🔥 Good or Excellent in an ODWC report from the last ${HOT_DAYS} days. A season chip means an ODWC angler guide names the water, with no recent report.</p>`
+      <p class="tiny muted">${icon("flame", { size: 14 })} Good or Excellent in an ODWC report from the last ${HOT_DAYS} days. A season chip means an ODWC angler guide names the water, with no recent report.</p>`
       : `<p class="muted">${def.missing || "No sourced waters yet."}</p>`}
     ${ponds.length ? `<h2 class="row-title">ODWC Close to Home ponds</h2><ul class="rows rows-detailed">${ponds.map(o => `<li class="row"><a href="#lake/${o.id}">${o.name}</a>, ${o.town}<div class="row-detail">Stocked: ${o.stocked} ${srcLine(`<a class="srclink" href="${o.url}" target="_blank" rel="noopener">ODWC Where to Fish</a>`)}</div></li>`).join("")}</ul>` : ""}
     <h2 class="row-title">Bait</h2>
@@ -698,24 +699,50 @@ function route() {
   if (h !== "map") window.scrollTo(0, 0);
 }
 
-// ---------- Theme (pre-dawn mode) ----------
-$("theme-toggle").addEventListener("click", () => {
-  const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
-  document.documentElement.dataset.theme = next;
-  localStorage.setItem("okf-theme", next);
-  $("theme-toggle").setAttribute("aria-label", next === "dark" ? "Switch to daylight mode" : "Switch to pre-dawn dark mode");
+// ---------- Theme: match the phone (default), daylight, or pre-dawn dark ----------
+// The choice is stored on this phone only ("okf-theme"). No choice = follow the phone.
+const darkQuery = matchMedia("(prefers-color-scheme: dark)");
+const THEME_NAMES = { auto: "match phone", light: "daylight", dark: "pre-dawn (dark)" };
+function applyTheme() {
+  const root = document.documentElement;
+  const pref = root.dataset.themePref || "auto";
+  const dark = pref === "dark" || (pref === "auto" && darkQuery.matches);
+  root.dataset.theme = dark ? "dark" : "light";
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.content = dark ? "#131d20" : "#ffffff";
+  $("theme-toggle").querySelector(".theme-ico").innerHTML = icon(pref === "auto" ? "auto" : dark ? "moon" : "sun");
+  $("theme-toggle").setAttribute("aria-label", `Theme: ${THEME_NAMES[pref]}. Change light or dark mode`);
+  document.querySelectorAll("[data-theme-choice]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeChoice === pref)));
+}
+function setThemeMenu(open) {
+  $("theme-menu").hidden = !open;
+  $("theme-toggle").setAttribute("aria-expanded", String(open));
+}
+$("theme-toggle").addEventListener("click", e => { e.stopPropagation(); setThemeMenu($("theme-menu").hidden); });
+$("theme-menu").addEventListener("click", e => {
+  const b = e.target.closest("[data-theme-choice]"); if (!b) return;
+  const pref = b.dataset.themeChoice;
+  try { pref === "auto" ? localStorage.removeItem("okf-theme") : localStorage.setItem("okf-theme", pref); } catch {}
+  document.documentElement.dataset.themePref = pref;
+  applyTheme(); setThemeMenu(false); $("theme-toggle").focus();
 });
+document.addEventListener("click", e => { if (!e.target.closest(".theme-wrap")) setThemeMenu(false); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("theme-menu").hidden) { setThemeMenu(false); $("theme-toggle").focus(); } });
+// When the phone switches light/dark (e.g. at sunset), follow it unless you picked one
+darkQuery.addEventListener("change", applyTheme);
+applyTheme();
 
 // ---------- Location (kept on the device) ----------
+const setLocLabel = text => { $("use-location").querySelector(".lbl").textContent = text; };
 $("use-location").addEventListener("click", () => {
   if (!navigator.geolocation) return;
-  $("use-location").textContent = "📍 Finding you…";
+  setLocLabel("Finding you…");
   navigator.geolocation.getCurrentPosition(p => {
     userLoc = { lat: p.coords.latitude, lng: p.coords.longitude };
     document.dispatchEvent(new CustomEvent("user-location", { detail: userLoc }));
-    $("use-location").textContent = "📍 Nearest first";
+    setLocLabel("Nearest first");
     renderBets(); renderRail();
-  }, () => { $("use-location").textContent = "📍 Location off"; }, { maximumAge: 600000, timeout: 10000 });
+  }, () => { setLocLabel("Location off"); }, { maximumAge: 600000, timeout: 10000 });
 });
 
 // ---------- About & trust sheet ----------
@@ -729,7 +756,7 @@ const INSTALL_KEY = "okf-install-dismissed";
 const standalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone;
 function showInstall(html) {
   if (standalone() || localStorage.getItem(INSTALL_KEY)) return;
-  $("install-card").innerHTML = `${html}<button class="icon-btn install-x" type="button" aria-label="Dismiss">×</button>`;
+  $("install-card").innerHTML = `${html}<button class="icon-btn install-x" type="button" aria-label="Dismiss">${icon("x")}</button>`;
   $("install-card").hidden = false;
 }
 window.addEventListener("beforeinstallprompt", e => {
@@ -737,7 +764,7 @@ window.addEventListener("beforeinstallprompt", e => {
   showInstall(`<p><strong>Install the app.</strong> Opens full screen and works with weak signal at the lake.</p><button class="btn btn-small btn-primary" type="button" id="install-go">Install</button>`);
 });
 if (/iphone|ipad/i.test(navigator.userAgent) && !standalone())
-  showInstall(`<p><strong>Add to your Home Screen:</strong> tap Share <span aria-hidden="true">⬆︎</span>, then "Add to Home Screen". It opens like an app and works with weak signal.</p>`);
+  showInstall(`<p><strong>Add to your Home Screen:</strong> tap Share ${icon("share", { size: 16 })}, then "Add to Home Screen". It opens like an app and works with weak signal.</p>`);
 $("install-card").addEventListener("click", async e => {
   if (e.target.closest(".install-x")) { localStorage.setItem(INSTALL_KEY, "1"); $("install-card").hidden = true; }
   if (e.target.id === "install-go" && installEvent) { installEvent.prompt(); await installEvent.userChoice; $("install-card").hidden = true; }

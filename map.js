@@ -116,7 +116,8 @@ async function loadWaters() {
     sameWater(c, o) || (c.odwc && distanceKm(c, o) < 0.3)));
   const odwcNew = odwc.filter(o => !curated.some(c => sameWater(c, o)));
   ALL = [...curated, ...odwcNew, ...deduped, ...ALL.filter(w => w.community)];
-  fName.placeholder = `Search ${ALL.length.toLocaleString()} lakes, rivers and ponds`;
+  fName.placeholder = "Search OK waters…";
+  fName.title = `Search ${ALL.length.toLocaleString()} Oklahoma lakes, rivers and ponds`;
   fillSelects();
   applyFilters();
   document.querySelector(".map-loading")?.remove();
@@ -196,18 +197,19 @@ function focusWater(w) {
   centerAbove(w, Math.max(map.getZoom(), 12));
 }
 
+const chipLabel = (chip, text) => { chip.querySelector(".lbl").textContent = text; };
 [fName, fType, fCounty, fSpecies].forEach(el => el.addEventListener("input", applyFilters));
 chips.forEach(chip => chip.addEventListener("click", () => {
   const f = chip.dataset.f;
   const on = !active.has(f);
   if (f === "near" && on && !mapLoc) {
     if (!navigator.geolocation) return;
-    chip.textContent = "📍 Finding you…";
+    chipLabel(chip, "Finding you…");
     navigator.geolocation.getCurrentPosition(p => {
       mapLoc = { lat: p.coords.latitude, lng: p.coords.longitude };
-      chip.textContent = `📍 Within ${NEAR_MILES} mi`;
+      chipLabel(chip, `Within ${NEAR_MILES} mi`);
       active.add("near"); chip.setAttribute("aria-pressed", "true"); applyFilters();
-    }, () => { chip.textContent = "📍 Location off"; }, { maximumAge: 600000, timeout: 10000 });
+    }, () => { chipLabel(chip, "Location off"); }, { maximumAge: 600000, timeout: 10000 });
     return;
   }
   on ? active.add(f) : active.delete(f);
@@ -223,7 +225,7 @@ fResults.addEventListener("click", e => {
 });
 
 // ---------- List view (and the left column on wide screens) ----------
-const HEAT_LABEL = { hot: "🔥 Biting", recent: "ODWC report", sourced: "Sourced", none: "Mapped only" };
+const HEAT_LABEL = { hot: icon("flame", { size: 14 }) + " Biting", recent: "ODWC report", sourced: "Sourced", none: "Mapped only" };
 function renderMapList(shown) {
   if (fListBtn.getAttribute("aria-pressed") !== "true" && window.innerWidth < 1000) return;
   const rank = { hot: 0, recent: 1, sourced: 2, none: 3 };
@@ -238,7 +240,7 @@ fListBtn.addEventListener("click", () => {
   const on = fListBtn.getAttribute("aria-pressed") !== "true";
   fListBtn.setAttribute("aria-pressed", String(on));
   document.body.classList.toggle("map-list-open", on);
-  fListBtn.textContent = on ? "🗺" : "☰";
+  fListBtn.innerHTML = icon(on ? "map" : "list");
   fListBtn.setAttribute("aria-label", on ? "Show the map" : "Show as a list");
   if (on) renderMapList(ALL.filter(matches)); else setTimeout(() => map.invalidateSize(), 50);
 });

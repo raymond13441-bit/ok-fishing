@@ -140,7 +140,7 @@
   function play(yes) {
     playing = yes;
     clearTimeout(timer);
-    playBtn.textContent = yes ? "❚❚" : "▶";
+    playBtn.innerHTML = icon(yes ? "pause" : "play");
     playBtn.setAttribute("aria-label", yes ? "Pause radar loop" : "Play radar loop");
     if (yes && frames.length > 1) timer = setTimeout(tick, FRAME_MS);
   }
@@ -166,10 +166,10 @@
       alertsLayer.clearLayers();
       alertsLayer.addData({ type: "FeatureCollection", features: feats.filter(f => f.geometry) });
       alertsBtn.hidden = false;
-      alertsBtn.textContent = feats.length ? `⚠ ${feats.length} NWS alert${feats.length > 1 ? "s" : ""}` : "No NWS alerts";
+      alertsBtn.innerHTML = feats.length ? `${icon("alert", { size: 16 })} ${feats.length} NWS alert${feats.length > 1 ? "s" : ""}` : "No NWS alerts";
       alertsBtn.classList.toggle("has-alerts", feats.length > 0);
       alertsBox.innerHTML = feats.length
-        ? feats.map(f => alertHtml(f.properties)).join("") + `<small class="src">ⓘ Source: National Weather Service, active alerts for Oklahoma</small>`
+        ? feats.map(f => alertHtml(f.properties)).join("") + `<small class="src">${icon("info", { size: 14 })} Source: National Weather Service, active alerts for Oklahoma</small>`
         : `<p>No active National Weather Service alerts for Oklahoma right now.</p>`;
     } catch (e) {
       alertsBtn.hidden = false;

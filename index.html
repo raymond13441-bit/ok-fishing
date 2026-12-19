@@ -5,23 +5,27 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>OK Fishing: the Oklahoma angler's daily pocket guide</title>
   <meta name="description" content="Where to fish in Oklahoma today, and how: ODWC-sourced reports, bait by species, a statewide map of thousands of waters, boat rentals and licensed guides.">
-  <meta name="theme-color" content="#0f6e73">
+  <meta name="theme-color" content="#ffffff">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
-  <!-- Fonts: Fraunces for headings, Inter for body text -->
+  <!-- Fonts: Plus Jakarta Sans for headings, Inter for body text -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
   <link rel="stylesheet" href="vendor/markercluster/MarkerCluster.css">
   <link rel="stylesheet" href="vendor/markercluster/MarkerCluster.Default.css">
   <link rel="stylesheet" href="styles.css">
   <script>
-    // Apply the saved theme before the page paints (no white flash at 5 a.m.)
+    // Apply the theme before the page paints (no white flash at 5 a.m.).
+    // "okf-theme" is "light" or "dark" if you picked one; otherwise follow the phone's setting.
     (function () {
-      var t = localStorage.getItem("okf-theme");
-      if (!t) t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-      document.documentElement.dataset.theme = t;
+      var pref = null;
+      try { pref = localStorage.getItem("okf-theme"); } catch (e) {}
+      if (pref !== "light" && pref !== "dark") pref = "auto";
+      var dark = pref === "dark" || (pref === "auto" && matchMedia("(prefers-color-scheme: dark)").matches);
+      document.documentElement.dataset.theme = dark ? "dark" : "light";
+      document.documentElement.dataset.themePref = pref;
     })();
   </script>
 </head>
@@ -31,15 +35,20 @@
   <!-- Top bar -->
   <header class="topbar">
     <a class="brand" href="#today" aria-label="OK Fishing, Today">
-      <svg class="brand-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12c3-5 9-7 14-3l4-3v12l-4-3c-5 4-11 2-14-3z" fill="currentColor"/><circle cx="7" cy="11" r="1.2" fill="var(--bg)"/></svg>
+      <svg class="brand-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12c3-5 9-7 14-3l4-3v12l-4-3c-5 4-11 2-14-3z" fill="currentColor"/><circle cx="7" cy="11" r="1.2" fill="var(--surface)"/></svg>
       <span>OK Fishing</span>
     </a>
     <div class="topbar-actions">
       <a class="pill-link" href="https://wildlifedepartment.com/fishing/regs" target="_blank" rel="noopener">ODWC regs</a>
-      <button id="trust-btn" class="icon-btn" type="button" aria-label="About this guide and its sources" title="About and sources">ⓘ</button>
-      <button id="theme-toggle" class="icon-btn" type="button" aria-label="Switch to pre-dawn dark mode" title="Pre-dawn mode">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 15.5A8.5 8.5 0 0 1 8.5 4a8.5 8.5 0 1 0 11.5 11.5z" fill="currentColor"/></svg>
-      </button>
+      <button id="trust-btn" class="icon-btn" type="button" aria-label="About this guide and its sources" title="About and sources"><span data-icon="info"></span></button>
+      <div class="theme-wrap">
+        <button id="theme-toggle" class="icon-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="theme-menu" aria-label="Theme: match phone" title="Light or dark mode"><span class="theme-ico"></span></button>
+        <div id="theme-menu" class="theme-menu" role="group" aria-label="Light or dark mode" hidden>
+          <button type="button" data-theme-choice="auto" aria-pressed="false"><span data-icon="auto"></span>Match phone</button>
+          <button type="button" data-theme-choice="light" aria-pressed="false"><span data-icon="sun"></span>Daylight</button>
+          <button type="button" data-theme-choice="dark" aria-pressed="false"><span data-icon="moon"></span>Pre-dawn (dark)</button>
+        </div>
+      </div>
     </div>
   </header>
   <div id="offline-note" class="offline-note" hidden>You're offline. Saved lakes and tips still work; the map tiles and live weather need signal.</div>
@@ -60,9 +69,9 @@
             <button class="btn" type="submit">Search</button>
           </form>
           <div class="hero-actions">
-            <button id="use-location" class="btn btn-glass" type="button">📍 Near me</button>
-            <a class="btn btn-glass" href="#map">🗺 Open the map</a>
-            <a class="btn btn-glass" href="#map/radar">🌧 Radar</a>
+            <button id="use-location" class="btn btn-glass" type="button"><span data-icon="pin"></span><span class="lbl">Near me</span></button>
+            <a class="btn btn-glass" href="#map"><span data-icon="map"></span>Open the map</a>
+            <a class="btn btn-glass" href="#map/radar"><span data-icon="radar"></span>Radar</a>
           </div>
         </div>
         <small class="hero-credit" id="hero-credit"></small>
@@ -80,16 +89,16 @@
 
       <h2 class="row-title">Everything in one place</h2>
       <div class="features">
-        <a class="feature" href="#map"><span class="feature-ico">🗺</span><strong>Statewide map</strong><span>Lakes, rivers and ponds from OpenStreetMap, with street, satellite and topo views.</span></a>
-        <a class="feature" href="#map/radar"><span class="feature-ico">🌧</span><strong>Oklahoma radar</strong><span>The last hour of National Weather Service radar, looped, plus active NWS alerts.</span></a>
-        <a class="feature" href="#species"><span class="feature-ico">🎣</span><strong>Baits by species</strong><span>What ODWC reports say is working, with the date and source on every tip.</span></a>
-        <a class="feature" href="#trip"><span class="feature-ico">🧭</span><strong>Trip tools</strong><span>Rentals, licensed guides, a float plan to text home, and a catch log on your phone.</span></a>
+        <a class="feature" href="#map"><span class="feature-ico" data-icon="map"></span><strong>Statewide map</strong><span>Lakes, rivers and ponds from OpenStreetMap, with street, satellite and topo views.</span></a>
+        <a class="feature" href="#map/radar"><span class="feature-ico" data-icon="radar"></span><strong>Oklahoma radar</strong><span>The last hour of National Weather Service radar, looped, plus active NWS alerts.</span></a>
+        <a class="feature" href="#species"><span class="feature-ico" data-icon="fish"></span><strong>Baits by species</strong><span>What ODWC reports say is working, with the date and source on every tip.</span></a>
+        <a class="feature" href="#trip"><span class="feature-ico" data-icon="compass"></span><strong>Trip tools</strong><span>Rentals, licensed guides, a float plan to text home, and a catch log on your phone.</span></a>
       </div>
 
       <a class="pond-cta" href="#ponds">
-        <span class="feature-ico">🏡</span>
+        <span class="feature-ico" data-icon="home"></span>
         <span><strong>Own a pond?</strong><span>List it for anglers. Call or text (580) 402-3117 to get started.</span></span>
-        <span class="pond-cta-go" aria-hidden="true">→</span>
+        <span class="pond-cta-go" data-icon="arrowRight" aria-hidden="true"></span>
       </a>
 
       <footer class="site-foot">
@@ -110,15 +119,15 @@
       <div class="map-overlay">
         <div class="search-row">
           <label for="f-name" class="visually-hidden">Find a water by name</label>
-          <input id="f-name" type="search" placeholder="Search lakes, rivers and ponds" autocomplete="off">
-          <button id="list-toggle" class="icon-btn map-btn" type="button" aria-pressed="false" aria-label="Show as a list" title="List">☰</button>
-          <button id="layers-btn" class="icon-btn map-btn" type="button" aria-expanded="false" aria-controls="layers-panel" aria-label="Map style and weather" title="Map style and weather">◧</button>
-          <button id="legend-btn" class="icon-btn map-btn" type="button" aria-expanded="false" aria-controls="map-legend" aria-label="What the pin colors mean" title="Pin colors">?</button>
+          <input id="f-name" type="search" placeholder="Search OK waters…" autocomplete="off">
+          <button id="list-toggle" class="icon-btn map-btn" type="button" aria-pressed="false" aria-label="Show as a list" title="List"><span data-icon="list"></span></button>
+          <button id="layers-btn" class="icon-btn map-btn" type="button" aria-expanded="false" aria-controls="layers-panel" aria-label="Map style and weather" title="Map style and weather"><span data-icon="layers"></span></button>
+          <button id="legend-btn" class="icon-btn map-btn" type="button" aria-expanded="false" aria-controls="map-legend" aria-label="What the pin colors mean" title="Pin colors"><span data-icon="help"></span></button>
         </div>
         <ul id="f-results" class="results"></ul>
         <div class="chip-row" role="group" aria-label="Filters">
-          <button type="button" class="fchip" data-f="hot" aria-pressed="false">🔥 Biting now</button>
-          <button type="button" class="fchip" data-f="near" aria-pressed="false">📍 Near me</button>
+          <button type="button" class="fchip" data-f="hot" aria-pressed="false"><span data-icon="flame"></span>Biting now</button>
+          <button type="button" class="fchip" data-f="near" aria-pressed="false"><span data-icon="pin"></span><span class="lbl">Near me</span></button>
           <button type="button" class="fchip" data-f="sourced" aria-pressed="false">ODWC-sourced</button>
           <button type="button" class="fchip" data-f="rentals" aria-pressed="false">Rentals</button>
           <button type="button" class="fchip" data-f="guide" aria-pressed="false">Guides</button>
@@ -142,7 +151,7 @@
             <label><input type="radio" name="basemap" value="satellite"> Satellite</label>
             <label><input type="radio" name="basemap" value="topo"> Topo</label>
           </fieldset>
-          <label class="radar-toggle"><input type="checkbox" id="radar-on"> 🌧 Oklahoma radar and NWS alerts</label>
+          <label class="radar-toggle"><input type="checkbox" id="radar-on"> <span data-icon="radar"></span>Oklahoma radar and NWS alerts</label>
         </div>
         <p id="f-count" class="map-count" hidden></p>
         <div id="map-legend" class="map-legend" hidden>
@@ -155,11 +164,11 @@
       </div>
       <aside id="map-list" class="map-list" aria-label="Waters in view as a list"></aside>
       <div id="radar-bar" class="radar-bar" hidden>
-        <button id="radar-play" class="icon-btn" type="button" aria-label="Pause radar loop">❚❚</button>
+        <button id="radar-play" class="icon-btn" type="button" aria-label="Pause radar loop"><span data-icon="pause"></span></button>
         <input id="radar-slider" type="range" min="0" max="0" value="0" aria-label="Radar time">
         <span id="radar-time" class="radar-time" aria-live="off"></span>
         <button id="radar-alerts-btn" class="radar-alerts-btn" type="button" aria-expanded="false" aria-controls="radar-alerts" hidden></button>
-        <button id="radar-close" class="icon-btn" type="button" aria-label="Turn off radar">✕</button>
+        <button id="radar-close" class="icon-btn" type="button" aria-label="Turn off radar"><span data-icon="x"></span></button>
         <div id="radar-alerts" class="radar-alerts" hidden></div>
         <small class="radar-src">Radar: NWS MRMS · Alerts: NWS · past hour only, not a forecast</small>
       </div>
@@ -184,7 +193,7 @@
         <select id="trip-lake"><option value="">All lakes</option></select>
       </div>
       <div id="rentals-guides-list"></div>
-      <p class="small"><a href="#ponds">🏡 Own a pond? List it for anglers →</a></p>
+      <p class="small"><a class="inline-ico" href="#ponds"><span data-icon="home"></span>Own a pond? List it for anglers <span data-icon="arrowRight"></span></a></p>
 
       <div class="trip-grid">
         <div class="panel">
@@ -237,8 +246,8 @@
         <h1 id="ponds-title" class="view-title">List your pond</h1>
         <p>Have a private pond with good fishing? We're starting a short list of Oklahoma ponds that anglers can ask to fish by the day. For now, listings are set up by phone or text, one pond at a time.</p>
         <div class="btn-row">
-          <a class="btn btn-primary" href="tel:+15804023117">📞 Call (580) 402-3117</a>
-          <a class="btn btn-ghost-dark" href="sms:+15804023117?&body=Hi%2C%20I%27d%20like%20to%20list%20my%20pond.%20County%3A%20%20Size%3A%20%20Fish%3A%20">💬 Text to list your pond</a>
+          <a class="btn btn-primary" href="tel:+15804023117"><span data-icon="phone"></span>Call (580) 402-3117</a>
+          <a class="btn btn-ghost-dark" href="sms:+15804023117?&body=Hi%2C%20I%27d%20like%20to%20list%20my%20pond.%20County%3A%20%20Size%3A%20%20Fish%3A%20"><span data-icon="message"></span>Text to list your pond</a>
         </div>
       </div>
 
@@ -259,7 +268,7 @@
 
       <h2 class="row-title">What we keep</h2>
       <p class="small">Only what's needed to list your pond: your name, your number, the county or nearest town, and your pond details and rules. Ask anytime and your listing comes down.</p>
-      <p><a class="btn btn-small btn-ghost-dark" href="#today">← Back to Today</a></p>
+      <p><a class="btn btn-small btn-ghost-dark" href="#today"><span data-icon="chevronLeft"></span>Back to Today</a></p>
     </section>
 
     <section class="view" id="view-community" data-view="community" aria-labelledby="community-title" hidden>
@@ -276,26 +285,26 @@
   <div id="sheet-backdrop" class="sheet-backdrop" hidden></div>
   <section id="lake-sheet" class="sheet" role="dialog" aria-modal="false" aria-labelledby="sheet-title" hidden>
     <button class="sheet-handle" type="button" aria-label="Expand or shrink the lake card"><span></span></button>
-    <button class="sheet-close icon-btn" type="button" aria-label="Close lake card">×</button>
+    <button class="sheet-close icon-btn" type="button" aria-label="Close lake card"><span data-icon="x"></span></button>
     <div id="sheet-body" class="sheet-body"></div>
   </section>
 
   <!-- Bottom tab bar -->
   <nav class="tabbar" aria-label="Main">
-    <a href="#today" data-tab="today"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Today</a>
-    <a href="#map" data-tab="map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3 3 5.5v15.5l6-2.5 6 2.5 6-2.5V3l-6 2.5z M9 3v15.5 M15 5.5V21" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Map</a>
-    <a href="#species" data-tab="species"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12c3-5 9-7 14-3l4-3v12l-4-3c-5 4-11 2-14-3z" fill="currentColor"/></svg>Species</a>
-    <a href="#trip" data-tab="trip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15h18l-3 5H6z M12 3v10 M12 3l6 8h-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Trip</a>
-    <a href="#community" data-tab="community" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="3.2" fill="currentColor"/><circle cx="16.5" cy="9" r="2.6" fill="currentColor"/><path d="M2 20c0-4 3-6 6-6s6 2 6 6z M13 20c.2-2.4-.6-4.2-2-5.3 1.5-1.2 7.5-1.5 11 2.8V20z" fill="currentColor"/></svg>Community</a>
+    <a href="#today" data-tab="today"><span class="tab-ico" data-icon="sun"></span><span class="tab-lbl">Today</span></a>
+    <a href="#map" data-tab="map"><span class="tab-ico" data-icon="map"></span><span class="tab-lbl">Map</span></a>
+    <a href="#species" data-tab="species"><span class="tab-ico" data-icon="fish"></span><span class="tab-lbl">Species</span></a>
+    <a href="#trip" data-tab="trip"><span class="tab-ico" data-icon="boat"></span><span class="tab-lbl">Trip</span></a>
+    <a href="#community" data-tab="community" hidden><span class="tab-ico" data-icon="users"></span><span class="tab-lbl">Community</span></a>
   </nav>
 
   <!-- About & trust: every disclaimer lives here once -->
   <dialog id="trust" class="trust" aria-labelledby="trust-title">
-    <form method="dialog"><button class="icon-btn trust-close" aria-label="Close">×</button></form>
+    <form method="dialog"><button class="icon-btn trust-close" aria-label="Close"><span data-icon="x"></span></button></form>
     <h2 id="trust-title">How this guide works</h2>
     <h3>Labels</h3>
     <p><span class="badge badge-verified">Verified</span> copied from the cited source. <span class="badge badge-report">ODWC</span> published by the Oklahoma Department of Wildlife Conservation, with its date. <span class="badge badge-guide">Guide note</span> general advice, not an official record. <span class="badge badge-community">Anglers</span> user posts, not verified.</p>
-    <p>Tap the small ⓘ source line under any fact to see where it came from.</p>
+    <p>Tap the small <span class="inline-ico" data-icon="info"></span> source line under any fact to see where it came from.</p>
     <h3>Before every trip</h3>
     <p>Check current <a href="https://wildlifedepartment.com/fishing/regs" target="_blank" rel="noopener">ODWC fishing regulations</a> and license rules. This guide never lists limits or seasons.</p>
     <h3>What "Biting now" means</h3>
@@ -316,6 +325,7 @@
   <script src="vendor/markercluster/leaflet.markercluster.js"></script>
   <script src="js/config.js"></script>
   <script src="data.js"></script>
+  <script src="js/icons.js"></script>
   <script src="app.js"></script>
   <script src="map.js"></script>
   <script src="js/radar.js"></script>
