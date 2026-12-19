@@ -72,6 +72,32 @@ Files: `index.html`, `styles.css`, `data.js`, `app.js`.
 
 **Try one edit:** open `data.js`, copy the Konawa block, and add a lake you fish, using a row from the stocking PDF. Save and refresh.
 
+## Code layout (December 2026 upgrade)
+
+No build step and no frameworks: plain HTML, CSS and native JavaScript modules. GitHub Pages serves the files as they are.
+
+```text
+index.html          the page (all tabs live here)
+styles.css          one stylesheet, in sections: tokens, shell, Today, map, lake card, species, trip
+data.js             hand-edited data: waters, ODWC reports, sources, guides, rentals (classic script)
+sw.js               offline cache; list every new js/ file in SHELL and bump CACHE when you add one
+js/main.js          starts the app: router, theme menu, About & sources, install prompt, offline banner
+js/icons.js         every icon and the species fish drawings
+js/state.js         shared state + everything saved on the phone (saved lakes, catch log, trip plan, theme)
+js/data-utils.js    helpers that read data.js (dates, Biting now, source links, species)
+js/weather.js       live NWS weather and wind
+js/map.js           statewide map, pins, filters, list
+js/radar.js         map styles + NWS radar and alerts
+js/community.js     optional community features (off until js/config.js is filled in)
+js/ui/today.js      Today tab
+js/ui/sheet.js      lake card
+js/ui/species.js    species field guide
+js/ui/trip.js       Trip tab
+js/ui/blocks.js     cited blocks shared by several screens
+```
+
+**Previewing on your computer:** browsers won't load JavaScript modules from a double-clicked file. In the `ok-fishing` folder, run `python3 -m http.server 8000`, then open http://localhost:8000.
+
 ## Next steps
 - Step 2: put it on GitHub Pages so it opens on your phone.
 - Step 3: live USGS water level on each card.
