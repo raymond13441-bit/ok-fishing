@@ -8,6 +8,7 @@
 // All icons are simple 24x24 line drawings drawn for this site:
 // stroke="currentColor", so they take the color of the text around them.
 // ---------------------------------------------------------------
+
 (function () {
   const P = {
     pin: '<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>',
@@ -91,3 +92,8 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => hydrateIcons());
   else hydrateIcons();
 })();
+
+// ES module exports (window.icon etc. stay for any classic script)
+export const icon = window.icon;
+export const fishArt = window.fishArt;
+export const hydrateIcons = window.hydrateIcons;

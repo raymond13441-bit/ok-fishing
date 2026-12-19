@@ -363,13 +363,11 @@
 
   <script src="vendor/leaflet/leaflet.js"></script>
   <script src="vendor/markercluster/leaflet.markercluster.js"></script>
+  <!-- Classic scripts: Leaflet (window.L), optional community config, and the hand-edited data file -->
   <script src="js/config.js"></script>
   <script src="data.js"></script>
-  <script src="js/icons.js"></script>
-  <script src="app.js"></script>
-  <script src="map.js"></script>
-  <script src="js/radar.js"></script>
-  <script type="module" src="js/community.js"></script>
+  <!-- The app itself: native ES modules, no build step. js/main.js loads the rest. -->
+  <script type="module" src="js/main.js"></script>
   <script>
     if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
       navigator.serviceWorker.register("sw.js").catch(function () {});

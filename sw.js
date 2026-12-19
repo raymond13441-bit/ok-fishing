@@ -6,7 +6,10 @@
 // and OpenStreetMap's tile policy discourages bulk offline downloads).
 const CACHE = "okf-v4";
 const SHELL = [
-  "./", "index.html", "styles.css", "data.js", "js/icons.js", "app.js", "map.js", "js/radar.js", "images/robbersCave-480.jpg", "js/config.js", "js/community.js",
+  "./", "index.html", "styles.css", "data.js", "js/config.js", "images/robbersCave-480.jpg",
+  // App modules (keep this list in step with the files in js/)
+  "js/main.js", "js/icons.js", "js/state.js", "js/data-utils.js", "js/weather.js", "js/map.js", "js/radar.js", "js/community.js",
+  "js/ui/blocks.js", "js/ui/today.js", "js/ui/sheet.js", "js/ui/species.js", "js/ui/trip.js",
   "manifest.webmanifest", "icon.svg", "data/outlines.json",
   "vendor/leaflet/leaflet.js", "vendor/leaflet/leaflet.css",
   "vendor/markercluster/leaflet.markercluster.js", "vendor/markercluster/MarkerCluster.css", "vendor/markercluster/MarkerCluster.Default.css"

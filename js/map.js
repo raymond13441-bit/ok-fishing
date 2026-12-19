@@ -1,31 +1,34 @@
 // ---------------------------------------------------------------
 // map.js : full-screen statewide map. Pins are colored by REPORT HEAT
 // (Biting now / recent ODWC report / sourced, no report / mapped only).
-// Tapping a pin opens the lake card bottom sheet (openLake in app.js).
+// Tapping a pin opens the lake card bottom sheet (openLake in js/ui/sheet.js).
 // Data: WATERS + ODWC_LISTED (data.js) and data/waters.geojson (monthly OSM import).
 // ---------------------------------------------------------------
+import { icon } from "./icons.js";
+import { $, SPECIES_DEFS, distanceMi, esc, guidesFor, heatOf, hotInfo, rentalsFor, speciesList } from "./data-utils.js";
+import { openLake } from "./ui/sheet.js";
 
-const OK_BOUNDS = [[33.6, -103.0], [37.0, -94.4]];
-const HEAT_STYLE = {
+export const OK_BOUNDS = [[33.6, -103.0], [37.0, -94.4]];
+export const HEAT_STYLE = {
   hot:     { fill: "#d98a12", ring: "#6e4100", r: 10, w: 3 },
   recent:  { fill: "#0d5c63", ring: "#ffffff", r: 9,  w: 2.5 },
   sourced: { fill: "#c8552d", ring: "#ffffff", r: 8,  w: 2 },
   none:    { fill: "#64757a", ring: "#ffffff", r: 5,  w: 1 }
 };
-const NEAR_MILES = 25; // "Near me" = within 25 miles in a straight line (not drive time)
+export const NEAR_MILES = 25; // "Near me" = within 25 miles in a straight line (not drive time)
 
 // zoomSnap 0.25 lets the statewide view fit Oklahoma snugly instead of jumping a whole zoom level
-const map = L.map("map", { preferCanvas: true, zoomControl: false, zoomSnap: 0.25, center: [35.5, -98.5], zoom: 6 });
+export const map = L.map("map", { preferCanvas: true, zoomControl: false, zoomSnap: 0.25, center: [35.5, -98.5], zoom: 6 });
 L.control.zoom({ position: "bottomright" }).addTo(map);
 // The Map tab starts hidden (zero size), so the Oklahoma view is set the first time it opens.
-let mapFitted = false;
+export let mapFitted = false;
 // Named so js/radar.js can swap it for satellite or topo
-const streetsLayer = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+export const streetsLayer = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
   maxZoom: 18,
   attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors (ODbL)'
 }).addTo(map);
 
-const clusters = L.markerClusterGroup({
+export const clusters = L.markerClusterGroup({
   chunkedLoading: true, showCoverageOnHover: false,
   // Wider clusters when zoomed out, so the statewide view isn't a wall of overlapping bubbles
   maxClusterRadius: z => (z <= 7 ? 52 : z <= 9 ? 40 : 32), disableClusteringAtZoom: 12,
@@ -40,30 +43,30 @@ const clusters = L.markerClusterGroup({
 });
 map.addLayer(clusters);
 
-const fName = document.getElementById("f-name");
-const fType = document.getElementById("f-type");
-const fCounty = document.getElementById("f-county");
-const fSpecies = document.getElementById("f-species");
-const fCount = document.getElementById("f-count");
-const fResults = document.getElementById("f-results");
-const chips = [...document.querySelectorAll(".fchip[data-f]")];
-const active = new Set();
-const fLegendBtn = document.getElementById("legend-btn");
-const fListBtn = document.getElementById("list-toggle");
-const mapList = document.getElementById("map-list");
+export const fName = document.getElementById("f-name");
+export const fType = document.getElementById("f-type");
+export const fCounty = document.getElementById("f-county");
+export const fSpecies = document.getElementById("f-species");
+export const fCount = document.getElementById("f-count");
+export const fResults = document.getElementById("f-results");
+export const chips = [...document.querySelectorAll(".fchip[data-f]")];
+export const active = new Set();
+export const fLegendBtn = document.getElementById("legend-btn");
+export const fListBtn = document.getElementById("list-toggle");
+export const mapList = document.getElementById("map-list");
 
-let ALL = [];        // every water as a plain object
-let markersById = {};
-let mapLoc = null;   // user location for "Near me" (never leaves the device)
+export let ALL = [];        // every water as a plain object
+export let markersById = {};
+export let mapLoc = null;   // user location for "Near me" (never leaves the device)
 
-const norm = s => (s || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+export const norm = s => (s || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 // "Lake Konawa" and "Konawa Lake" should match the same water
-const coreName = s => norm(String(s).replace(/\(.*?\)/g, "")).replace(/\b(lake|reservoir|city|of|the|o)\b/g, " ").replace(/\s+/g, " ").trim();
-const escapeHtml = esc;
+export const coreName = s => norm(String(s).replace(/\(.*?\)/g, "")).replace(/\b(lake|reservoir|city|of|the|o)\b/g, " ").replace(/\s+/g, " ").trim();
+export const escapeHtml = esc;
 
-function distanceKm(a, b) { return distanceMi(a, b) * 1.609344; }
+export function distanceKm(a, b) { return distanceMi(a, b) * 1.609344; }
 
-function fromCurated(w) {
+export function fromCurated(w) {
   const x = {
     id: w.id, name: w.name, type: w.type, county: w.county, lat: w.lat, lng: w.lng,
     access: w.access, curated: true, osmIds: w.osmIds || [], reports: w.reports,
@@ -73,12 +76,12 @@ function fromCurated(w) {
   x.heat = heatOf(x);
   return x;
 }
-function fromOdwc(o) {
+export function fromOdwc(o) {
   const x = { ...o, access: `listed by ODWC${o.program ? " (" + o.program + ")" : ""}`, odwc: true, curated: false };
   x.heat = heatOf(x);
   return x;
 }
-function fromOsm(f) {
+export function fromOsm(f) {
   const p = f.properties;
   return {
     id: p.id, name: p.name, type: p.type, county: p.county,
@@ -91,9 +94,9 @@ function fromOsm(f) {
 
 // The 3,900-water file is only fetched when the map (or a lake from it) is needed,
 // so Today opens fast on weak lake-side signal.
-let watersPromise = null;
-function ensureWaters() { return watersPromise || (watersPromise = loadWaters()); }
-async function loadWaters() {
+export let watersPromise = null;
+export function ensureWaters() { return watersPromise || (watersPromise = loadWaters()); }
+export async function loadWaters() {
   const curated = WATERS.filter(w => w.lat).map(fromCurated);
   const odwc = (typeof ODWC_LISTED !== "undefined" ? ODWC_LISTED : []).map(fromOdwc);
   let osm = [];
@@ -126,7 +129,7 @@ async function loadWaters() {
   document.dispatchEvent(new CustomEvent("waters-loaded"));
 }
 
-function fillSelects() {
+export function fillSelects() {
   const counties = new Set();
   ALL.forEach(w => String(w.county || "").split(",").forEach(c => {
     const name = c.replace(/\(.*\)/, "").trim();
@@ -136,7 +139,7 @@ function fillSelects() {
   SPECIES_DEFS.forEach(d => fSpecies.add(new Option(d.name, d.key)));
 }
 
-function matches(w) {
+export function matches(w) {
   const q = norm(fName.value);
   if (q && !norm(w.name).includes(q)) return false;
   const t = fType.value;
@@ -158,7 +161,7 @@ function matches(w) {
   return true;
 }
 
-function makeMarker(w) {
+export function makeMarker(w) {
   const s = HEAT_STYLE[w.heat || "none"];
   const m = L.circleMarker([w.lat, w.lng], {
     radius: s.r, color: w.community ? "#6b3fa0" : s.ring, weight: s.w,
@@ -168,7 +171,7 @@ function makeMarker(w) {
   return m;
 }
 
-function applyFilters() {
+export function applyFilters() {
   const shown = ALL.filter(matches);
   clusters.clearLayers();
   markersById = {};
@@ -176,7 +179,7 @@ function applyFilters() {
   const extra = active.has("near") && mapLoc ? ` within ${NEAR_MILES} mi (straight line)` : "";
   const filtering = [...active].some(f => f !== "unverified") || fType.value || fCounty.value || fSpecies.value;
   fCount.hidden = !filtering;
-  fCount.textContent = `${shown.length.toLocaleString()} waters${extra}`;
+  fCount.textContent = `${shown.length.toLocaleString()} water${shown.length === 1 ? "" : "s"}${extra}`;
   if (fSpecies.value) fCount.textContent += " with sourced species info";
   renderMapList(shown);
   updateFilterCount();
@@ -191,7 +194,7 @@ function applyFilters() {
 
 // Center the pin in the part of the map the lake card doesn't cover:
 // phones = above the bottom sheet; wider screens = left of the docked card (and right of an open list)
-function centerAbove(w, zoom) {
+export function centerAbove(w, zoom) {
   map.setView([w.lat, w.lng], zoom ?? map.getZoom(), { animate: false });
   const sheet = document.getElementById("lake-sheet");
   if (sheet.hidden) return;
@@ -200,12 +203,12 @@ function centerAbove(w, zoom) {
   const left = listOpen ? mapList.offsetWidth + 20 : 0;
   map.panBy([(sheet.offsetWidth + 16 - left) / 2, 0], { animate: false });
 }
-function focusWater(w) {
+export function focusWater(w) {
   openLake(w);
   centerAbove(w, Math.max(map.getZoom(), 12));
 }
 
-const chipLabel = (chip, text) => { chip.querySelector(".lbl").textContent = text; };
+export const chipLabel = (chip, text) => { chip.querySelector(".lbl").textContent = text; };
 [fName, fType, fCounty, fSpecies].forEach(el => el.addEventListener("input", applyFilters));
 chips.forEach(chip => chip.addEventListener("click", () => {
   const f = chip.dataset.f;
@@ -226,17 +229,17 @@ chips.forEach(chip => chip.addEventListener("click", () => {
 }));
 
 // ---------- Filters panel: species, type, county, rentals, guides, unverified ponds ----------
-const filtersBtn = document.getElementById("filters-btn");
-const filtersPanel = document.getElementById("filters-panel");
-const PANEL_FLAGS = ["rentals", "guide", "unverified"];
-function updateFilterCount() {
+export const filtersBtn = document.getElementById("filters-btn");
+export const filtersPanel = document.getElementById("filters-panel");
+export const PANEL_FLAGS = ["rentals", "guide", "unverified"];
+export function updateFilterCount() {
   const n = [fSpecies, fType, fCounty].filter(el => el.value).length + PANEL_FLAGS.filter(f => active.has(f)).length;
   const badge = document.getElementById("filters-count");
   badge.hidden = !n; badge.textContent = n;
   filtersBtn.classList.toggle("has-count", n > 0);
   filtersBtn.setAttribute("aria-label", n ? `Filters, ${n} on` : "Filters");
 }
-function setFiltersOpen(open) {
+export function setFiltersOpen(open) {
   filtersPanel.hidden = !open;
   filtersBtn.setAttribute("aria-expanded", String(open));
   if (open) { document.getElementById("layers-panel").hidden = true; document.getElementById("layers-btn")?.setAttribute("aria-expanded", "false"); }
@@ -260,8 +263,8 @@ fResults.addEventListener("click", e => {
 });
 
 // ---------- List view (and the left column on wide screens) ----------
-const HEAT_LABEL = { hot: icon("flame", { size: 14 }) + " Biting", recent: "ODWC report", sourced: "Sourced", none: "Mapped only" };
-function renderMapList(shown) {
+export const HEAT_LABEL = { hot: icon("flame", { size: 14 }) + " Biting", recent: "ODWC report", sourced: "Sourced", none: "Mapped only" };
+export function renderMapList(shown) {
   if (fListBtn.getAttribute("aria-pressed") !== "true") return;
   const rank = { hot: 0, recent: 1, sourced: 2, none: 3 };
   const rows = shown.slice().sort((a, b) => rank[a.heat] - rank[b.heat] ||
@@ -314,7 +317,7 @@ document.addEventListener("view-shown", async e => {
 ALL = [...WATERS.filter(w => w.lat).map(fromCurated), ...(typeof ODWC_LISTED !== "undefined" ? ODWC_LISTED : []).map(fromOdwc)];
 
 // Keep the list below the search box and chips, however tall the wrapped chips get
-const overlayEl = document.querySelector(".map-overlay");
+export const overlayEl = document.querySelector(".map-overlay");
 if (overlayEl && "ResizeObserver" in window) {
   new ResizeObserver(() => document.documentElement.style.setProperty("--overlay-h", overlayEl.offsetHeight + "px")).observe(overlayEl);
 }

@@ -1,7 +1,11 @@
+import { icon } from "./icons.js";
+import { ALL, applyFilters } from "./map.js";
+
 // Community features (Phase 3): sign-in, comments, catch reports, flags,
 // certification requests and spot submissions. Runs ONLY when js/config.js has
 // a Supabase URL and anon key; otherwise it does nothing and the site is unchanged.
 // Access rules are enforced in the database (supabase/schema.sql), not here.
+
 const cfg = window.OKF_CONFIG || {};
 const SPECIES = ["largemouth bass", "catfish", "trout", "crappie", "sunfish", "gar",
   "paddlefish", "white bass", "hybrid bass", "striped bass", "other"];
@@ -288,7 +292,7 @@ async function start() {
     }
   });
 
-  // Approved community spots join the map with a purple ring (map.js globals ALL / applyFilters).
+  // Approved community spots join the map with a purple ring (ALL / applyFilters imported from map.js).
   async function loadApprovedSpots() {
     const { data, error } = await sb.from("spot_submissions")
       .select("id, name, county, lat, lng, access_type, source_url, description").eq("status", "approved");
