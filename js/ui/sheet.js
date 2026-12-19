@@ -4,6 +4,7 @@ import { $, distanceMi, esc, hotBadgeHtml, hotInfo, latestReport, mapsLink, repo
 import { accessHtml, fishItHtml, guideHtml, guidesHtml, highlightsHtml, levelHtml, locationHtml, olderReportsHtml, outlineSvg, photoHtml, rentalsHtml, saveLabel, stockingHtml } from "./blocks.js";
 import { loadConditions } from "../weather.js";
 import { ALL, ensureWaters } from "../map.js";
+import { toast } from "./toast.js";
 
 // ---------- Lake card bottom sheet ----------
 
@@ -77,33 +78,58 @@ export function sheetHtml(w) {
       <div id="community-slot"></div>
     </div>`;
 }
+// The control that opened the lake card gets focus back when it closes
+let opener = null;
 export function openLake(id) {
   const w = typeof id === "object" ? (id.curated ? findWater(id.id) : id) : findWater(id);
   if (!w) return false;
+  if ($("lake-sheet").hidden) {
+    const a = document.activeElement;
+    opener = a && a !== document.body && !a.closest("#lake-sheet") ? a : null;
+  }
   state.currentWater = w;
   $("sheet-body").innerHTML = sheetHtml(w);
   const sheet = $("lake-sheet");
   sheet.hidden = false; $("sheet-backdrop").hidden = false;
   sheet.classList.remove("full"); sheet.classList.add("half");
   $("sheet-body").scrollTop = 0;
-  sheet.querySelector(".sheet-close").focus({ preventScroll: true });
+  // Focus the card itself (not the close button), so screen readers announce
+  // the lake name and no focus ring is drawn around the X.
+  sheet.focus({ preventScroll: true });
   document.dispatchEvent(new CustomEvent("water-selected", { detail: { id: w.id, name: w.name } }));
   loadConditions(w);
   return true;
 }
 export function closeSheet() {
+  const hadFocus = $("lake-sheet").contains(document.activeElement);
   $("lake-sheet").hidden = true; $("sheet-backdrop").hidden = true; state.currentWater = null;
   if (location.hash.startsWith("#lake/")) history.replaceState(null, "", "#" + (state.lastView || "today"));
+  if (hadFocus && opener && document.contains(opener)) opener.focus({ preventScroll: true });
+  opener = null;
+}
+// Save or unsave a lake, with a toast and Undo
+function syncSaveButtons(w) {
+  const on = isSaved(w.id);
+  document.querySelectorAll("#lake-sheet .save-btn").forEach(b => {
+    b.innerHTML = saveLabel(on); b.setAttribute("aria-pressed", String(on));
+    b.classList.toggle("just-saved", on);
+  });
+}
+export function toggleSaveWithToast(w) {
+  toggleSaved(w);
+  const on = isSaved(w.id);
+  if (state.currentWater && state.currentWater.id === w.id) syncSaveButtons(w);
+  toast(on ? `Saved ${w.name}` : `Removed ${w.name} from saved`, {
+    icon: "star",
+    actionLabel: "Undo",
+    onAction: () => { toggleSaved(w); if (state.currentWater && state.currentWater.id === w.id) syncSaveButtons(w); }
+  });
 }
 $("lake-sheet").addEventListener("click", e => {
   if (e.target.closest(".sheet-close")) return closeSheet();
   if (e.target.closest(".sheet-handle")) { const s = $("lake-sheet"); s.classList.toggle("full"); s.classList.toggle("half"); return; }
   const save = e.target.closest(".save-btn");
-  if (save && state.currentWater) {
-    toggleSaved(state.currentWater);
-    const on = isSaved(state.currentWater.id);
-    save.innerHTML = saveLabel(on); save.setAttribute("aria-pressed", on);
-  }
+  if (save && state.currentWater) toggleSaveWithToast(state.currentWater);
   const focus = e.target.closest("[data-focus]");
   if (focus) { window.pendingMapFocus = focus.dataset.focus; }
 });
