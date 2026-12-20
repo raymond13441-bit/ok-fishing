@@ -31,7 +31,11 @@ import { map, streetsLayer } from "./map.js";
   };
   let base = "streets";
   function setBase(name) {
-    if (!bases[name] || name === base) return;
+    if (!bases[name]) return;
+    // Always record the style on <body> (even for the starting "streets"),
+    // so the dark-mode map rule in styles.css can match.
+    document.body.dataset.basemap = name;
+    if (name === base) return;
     map.removeLayer(bases[base]);
     bases[name].addTo(map).bringToBack();
     base = name;

@@ -28,7 +28,8 @@
   --bg: #f4f6f5;
   --surface: #ffffff;
   --surface-2: #edf1f0;
-  --glass: rgba(255, 255, 255, 0.86);
+  --surface-3: #ffffff;      /* Overlays: menus, sheet, dialogs */
+  --glass: var(--glass-strong); /* Older name for frosted bars */
   --text: #111c1e;
   --text-2: #47585c;
   --muted: #64757a;
@@ -38,9 +39,11 @@
   --focus: #c8552d;
 
   /* Geometry & elevation */
+  --r-xs: 8px;
   --r-sm: 10px;
-  --r-md: 14px;
-  --r-lg: 20px;
+  --r-md: 14px;              /* Chips, inputs, small tiles */
+  --r-lg: 20px;              /* Primary cards */
+  --r-xl: 28px;              /* Sheets, hero on desktop */
   --r-pill: 999px;
   --shadow-sm: 0 1px 2px rgba(10, 24, 28, 0.05);
   --shadow-md: 0 4px 16px rgba(10, 24, 28, 0.08), 0 1px 2px rgba(10, 24, 28, 0.04);
@@ -50,9 +53,50 @@
   --font-head: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --topbar-h: 54px;
+  --top-h: calc(var(--topbar-h) + var(--safe-t));   /* Top bar plus the notch when installed */
   --tabbar-h: 62px;
   --tap: 48px;               /* Minimum height for main buttons (one hand, on the water) */
+
+  /* Type scale (rem, 16px base) */
+  --fs-xs: 0.72rem;          /* credits, captions, tile labels */
+  --fs-sm: 0.82rem;          /* secondary lines, badges */
+  --fs-md: 0.95rem;          /* body */
+  --fs-lg: 1.1rem;           /* card titles */
+  --fs-xl: 1.4rem;           /* section titles */
+  --fs-2xl: 1.85rem;         /* screen titles */
+  --fs-metric: 1.6rem;       /* big numbers in condition tiles */
+
+  /* Spacing scale (4px grid) */
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 20px; --sp-6: 24px; --sp-8: 32px;
+
+  /* Frosted glass for floating controls over maps and photos */
+  --glass-strong: rgba(255, 255, 255, 0.78);
+  --glass-border: rgba(255, 255, 255, 0.55);
+  --glass-blur: blur(20px) saturate(1.6);
+  --glass-dark: rgba(10, 22, 24, 0.55);     /* pills over photos */
+  --glass-edge: inset 0 1px 0 rgba(255, 255, 255, 0.75);
+  --card-edge: inset 0 0 0 0 transparent;
+
+  /* Scrims */
+  --scrim-photo: linear-gradient(180deg, rgba(6, 18, 20, 0.05) 35%, rgba(6, 18, 20, 0.78) 100%);
+  --scrim-modal: rgba(6, 16, 18, 0.42);
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-spring: cubic-bezier(0.34, 1.3, 0.64, 1);   /* slight overshoot for sheets */
+  --dur-1: 120ms;            /* press feedback */
+  --dur-2: 220ms;            /* fades, tab switches */
+  --dur-3: 340ms;            /* sheets, drawers */
+
+  /* Safe areas (needs viewport-fit=cover, already set) */
+  --safe-t: env(safe-area-inset-top, 0px);
   --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-l: env(safe-area-inset-left, 0px);
+  --safe-r: env(safe-area-inset-right, 0px);
+
+  /* Faint lake and red-dirt glow at the top of the page */
+  --ambient: color-mix(in oklab, var(--brand) 9%, transparent);
+  --ambient-2: color-mix(in oklab, var(--accent) 6%, transparent);
   color-scheme: light;
 
   /* Older names still used below, mapped onto the new tokens */
@@ -88,7 +132,7 @@
   --bg: #0b1113;
   --surface: #131d20;
   --surface-2: #1b282c;
-  --glass: rgba(19, 29, 32, 0.86);
+  --surface-3: #1f2e33;
   --text: #eef2f1;
   --text-2: #b5c3c6;
   --muted: #8a9b9f;
@@ -99,26 +143,38 @@
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
   --shadow-md: 0 6px 20px rgba(0, 0, 0, 0.42);
   --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.55);
+  --glass-strong: rgba(19, 29, 32, 0.72);
+  --glass-border: rgba(238, 242, 241, 0.10);
+  --glass-dark: rgba(6, 14, 16, 0.62);
+  --glass-edge: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --card-edge: inset 0 1px 0 rgba(255, 255, 255, 0.045);
+  --scrim-modal: rgba(0, 0, 0, 0.55);
+  --ambient: color-mix(in oklab, var(--brand) 12%, transparent);
+  --ambient-2: color-mix(in oklab, var(--accent) 7%, transparent);
   color-scheme: dark;
 }
 
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
-body { margin: 0; font-family: var(--font-body); font-size: 17px; line-height: 1.55; background: var(--bg); color: var(--text);
-  padding-bottom: calc(var(--tabbar-h) + var(--safe-b)); }
+body { margin: 0; font-family: var(--font-body); font-size: var(--fs-md); line-height: 1.55; background: var(--bg); color: var(--text);
+  padding-bottom: calc(var(--tabbar-h) + var(--safe-b)); -webkit-tap-highlight-color: transparent; }
 img { max-width: 100%; display: block; }
 a { color: var(--link); text-decoration: none; font-weight: 600; }
 a:hover { text-decoration: underline; }
-:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+:focus { outline: none; }                 /* No ring on tap or when the app moves focus */
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }  /* Keyboard users still see it */
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .skip-link { position: absolute; left: -9999px; top: 8px; background: var(--brand); color: var(--on-brand); padding: 8px 12px; border-radius: 8px; z-index: 3000; }
 .skip-link:focus { left: 8px; }
 .muted { color: var(--muted); }
 .small { font-size: .88rem; }
 .tiny { font-size: .78rem; }
-h1, h2, h3, h4 { line-height: 1.2; font-family: var(--font-head); letter-spacing: -.01em; }
+h1, h2, h3, h4 { line-height: 1.2; font-family: var(--font-head); font-weight: 700; letter-spacing: -.02em; }
 /* Numbers line up in columns (temps, levels, wind, miles, counts, dates) */
-.stat b, .stats, .dist, .count, .rating, .age-chip, .wx-hours, .map-count, .radar-time, .metric b, .fresh-text, .log-rows .dist { font-variant-numeric: tabular-nums; }
+.stat b, .stats, .dist, .count, .rating, .age-chip, .wx-hours, .map-count, .radar-time, .metric b, .fresh-text, .log-rows .dist,
+.species-count, .fcount, .kcount, .bet-src, .season-when, .tile-value, time { font-variant-numeric: tabular-nums; }
+/* Small uppercase label at the top of a tile (Apple Weather style) */
+.tile-label, .metric span, .stat span { font-size: var(--fs-xs); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
 .ico { flex: none; display: inline-block; vertical-align: -.2em; }
 [data-icon] { display: inline-flex; align-items: center; justify-content: center; }
 .inline-ico { display: inline-flex; align-items: center; gap: 6px; }
@@ -248,9 +304,12 @@ main { max-width: 1100px; margin: 0 auto; }
 /* ---------- Map tab (full screen) ---------- */
 body[data-view="map"] { padding-bottom: 0; overflow: hidden; }
 body[data-view="map"] .site-footer { display: none; }
-.view-map { position: fixed; top: var(--topbar-h); bottom: calc(var(--tabbar-h) + var(--safe-b)); left: 0; right: 0; padding: 0; }
+.view-map { position: fixed; top: var(--top-h); bottom: calc(var(--tabbar-h) + var(--safe-b)); left: 0; right: 0; padding: 0; }
 #map { position: absolute; inset: 0; background: var(--sunk); }
-[data-theme="dark"] body[data-basemap="streets"] #map .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(.85) contrast(.9); }
+/* Pre-dawn: darken the street map (tiles only; pins, clusters and radar live in
+   other panes and stay true-color). Topo is dimmed gently; satellite is never touched. */
+[data-theme="dark"] body[data-basemap="streets"] #map.leaflet-container .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(.85) contrast(.9); }
+[data-theme="dark"] body[data-basemap="topo"] #map.leaflet-container .leaflet-tile-pane { filter: brightness(.8) contrast(1.05); }
 .map-loading { position: absolute; inset: 0; display: grid; place-items: center; font-weight: 600; color: var(--muted); z-index: 500; }
 .map-overlay { position: absolute; z-index: 800; top: 10px; left: 10px; right: 10px; pointer-events: none; }
 .map-overlay > * { pointer-events: auto; }
@@ -292,7 +351,7 @@ body[data-view="map"] .sheet-backdrop { background: transparent; pointer-events:
 .sheet { position: fixed; left: 0; right: 0; bottom: calc(var(--tabbar-h) + var(--safe-b)); z-index: 1400; background: var(--bg); border-radius: var(--r-lg) var(--r-lg) 0 0;
   box-shadow: var(--shadow-lg); border: 1px solid var(--border); display: flex; flex-direction: column; transition: height .25s ease; max-width: 760px; margin: 0 auto; }
 .sheet.half { height: 52vh; }
-.sheet.full { height: calc(100vh - var(--topbar-h) - var(--tabbar-h) - var(--safe-b) - 8px); }
+.sheet.full { height: calc(100vh - var(--top-h) - var(--tabbar-h) - var(--safe-b) - 8px); }
 .sheet-handle { flex: none; height: 28px; border: 0; background: transparent; cursor: grab; display: grid; place-items: center; touch-action: none; }
 .sheet-handle span { width: 44px; height: 5px; border-radius: 3px; background: var(--muted); opacity: .6; }
 .sheet-close { position: absolute; right: 10px; top: 8px; z-index: 2; background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow-md); color: var(--text); }
@@ -388,7 +447,7 @@ body[data-view="map"] [data-focus] { display: none; }
   .trip-grid { grid-template-columns: 1fr 1fr; }
   .media-grid { grid-template-columns: repeat(3, 1fr); }
   .sheet { left: auto; right: 16px; bottom: calc(var(--tabbar-h) + 12px); border-radius: var(--r-lg); width: 440px; z-index: 1700; }
-  .sheet.half, .sheet.full { height: calc(100vh - var(--topbar-h) - var(--tabbar-h) - 36px); }
+  .sheet.half, .sheet.full { height: calc(100vh - var(--top-h) - var(--tabbar-h) - 36px); }
   .sheet-body { padding-bottom: 16px; }
   .sheet-handle { display: none; }
   .map-overlay { right: auto; width: 420px; }
@@ -397,9 +456,6 @@ body[data-view="map"] [data-focus] { display: none; }
   .rail { grid-auto-columns: 31%; }
   .card-grid, .info-grid { grid-template-columns: repeat(3, 1fr); }
   .media-grid { grid-template-columns: repeat(4, 1fr); }
-}
-@media (prefers-reduced-motion: reduce) {
-  * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
 
 /* ================= Review fixes (Dec 16) ================= */
@@ -469,7 +525,7 @@ body.map-list-open .map-list { display: block; position: absolute; z-index: 750;
 [data-theme="dark"] .h-sourced { color: var(--accent); }
 
 /* Trip */
-.trip-pick { display: flex; align-items: center; gap: 10px; background: var(--surface); border: 1px solid var(--border); padding: 8px 12px; border-radius: var(--r-md); box-shadow: var(--shadow-md); position: sticky; top: calc(var(--topbar-h) + 6px); z-index: 50; }
+.trip-pick { display: flex; align-items: center; gap: 10px; background: var(--surface); border: 1px solid var(--border); padding: 8px 12px; border-radius: var(--r-md); box-shadow: var(--shadow-md); position: sticky; top: calc(var(--top-h) + 6px); z-index: 50; }
 .trip-pick label { font-weight: 700; }
 .trip-pick select { flex: 1; min-height: var(--tap); font: inherit; border: 1px solid var(--border-strong); border-radius: var(--r-sm); background: var(--surface); color: var(--text); padding: 6px 10px; }
 .trip-grid { margin-top: 20px; }
@@ -494,7 +550,7 @@ body.map-list-open .map-list { display: block; position: absolute; z-index: 750;
   [data-theme="dark"] .tabbar a[aria-current] { color: var(--accent-strong); }
   .view-map { left: 0; bottom: 0; }
   .sheet { bottom: 12px; }
-  .sheet.half, .sheet.full { height: calc(100vh - var(--topbar-h) - 24px); }
+  .sheet.half, .sheet.full { height: calc(100vh - var(--top-h) - 24px); }
   .rail { margin: 0; padding-left: 0; padding-right: 0; }
 }
 
@@ -728,7 +784,7 @@ body.map-list-open .map-list { display: block; position: absolute; z-index: 750;
 .fchip-more.has-count { border-color: var(--brand); color: var(--brand); }
 .fcount { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px; border-radius: var(--r-pill); background: var(--brand); color: var(--on-brand); font-size: .72rem; font-weight: 800; font-variant-numeric: tabular-nums; }
 .filters-panel { margin-top: 6px; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: var(--r-md); box-shadow: var(--shadow-lg);
-  padding: 12px; display: grid; gap: 10px; max-height: calc(100vh - var(--topbar-h) - var(--tabbar-h) - 140px); overflow-y: auto; }
+  padding: 12px; display: grid; gap: 10px; max-height: calc(100vh - var(--top-h) - var(--tabbar-h) - 140px); overflow-y: auto; }
 .fp-selects { display: grid; gap: 8px; }
 .fp-selects label { display: grid; grid-template-columns: 72px 1fr; align-items: center; gap: 8px; font-weight: 600; font-size: .9rem; }
 .fp-selects select { min-height: var(--tap); font: inherit; font-size: .95rem; padding: 0 10px; border: 1px solid var(--border-strong); border-radius: var(--r-sm); background: var(--surface); color: var(--text); }
@@ -748,7 +804,7 @@ body.map-list-open .map-list { display: block; position: absolute; z-index: 750;
   .sheet { width: 400px; }
 }
 @media (min-width: 1000px) {
-  .sheet { top: calc(var(--topbar-h) + 16px); bottom: 16px; right: 16px; height: auto !important; }
+  .sheet { top: calc(var(--top-h) + 16px); bottom: 16px; right: 16px; height: auto !important; }
   body.map-list-open .map-list { bottom: 16px; }
   .radar-bar { left: 492px; }
 }
@@ -771,7 +827,7 @@ body.map-list-open .map-list { display: block; position: absolute; z-index: 750;
 .species-pill-ico .fish-art { width: 30px; height: 16px; }
 @media (min-width: 1000px) { .species-grid { grid-template-columns: repeat(4, 1fr); } }
 
-.species-bar { position: sticky; top: var(--topbar-h); z-index: 60; display: flex; align-items: center; gap: 8px; margin: -16px -16px 8px; padding: 6px 12px;
+.species-bar { position: sticky; top: var(--top-h); z-index: 60; display: flex; align-items: center; gap: 8px; margin: -16px -16px 8px; padding: 6px 12px;
   background: var(--glass); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border-bottom: 1px solid var(--border); }
 .species-bar .back-link { margin-right: auto; padding: 0 6px; }
 .regs-pill { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border-radius: var(--r-pill); background: var(--brand-soft); color: var(--brand); font-size: .88rem; font-weight: 700; }
@@ -810,134 +866,145 @@ body.map-list-open .map-list { display: block; position: absolute; z-index: 750;
   body:has(#lake-sheet:not([hidden])) .view-map .leaflet-right { right: 416px; }
 }
 
-/* ================= 2026 look: floating glass, softer shapes, motion =================
-   Based on where phone apps are heading in 2026 (Apple's "Liquid Glass",
-   Google's Material 3 Expressive, and 2026 web trend reports):
-   - Navigation floats as a rounded glass "dock" above the content.
-   - Glass is used only on bars and overlays, never behind long text.
-   - Rounder, friendlier corners; depth from tonal surfaces and light edges.
-   - Short, springy motion that confirms taps, and turns off for
-     anyone who has "Reduce motion" on.
-   No new libraries; plain CSS. Tap targets stay 48px or larger. */
-:root {
-  --r-sm: 12px;
-  --r-md: 18px;
-  --r-lg: 28px;
-  --surface-3: #ffffff;                       /* Overlays: menus, sheet, dialogs */
-  --glass: rgba(255, 255, 255, 0.72);
-  --glass-blur: blur(20px) saturate(180%);
-  --glass-edge: inset 0 1px 0 rgba(255, 255, 255, 0.75), inset 0 0 0 1px rgba(255, 255, 255, 0.35);
-  --card-edge: inset 0 0 0 0 transparent;
-  --ambient: color-mix(in oklab, var(--brand) 9%, transparent);
-  --ambient-2: color-mix(in oklab, var(--accent) 6%, transparent);
-  /* A gentle spring (slight overshoot) and a calm ease-out */
-  --ease-spring: linear(0, 0.009, 0.035 2.1%, 0.141 4.4%, 0.723 15.5%, 0.938 20.7%, 1.017 25.4%, 1.051 30.1%, 1.056 34.6%, 1.035 42.7%, 1.009 53.4%, 0.998 66.6%, 1);
-  --ease-out: cubic-bezier(.2, .8, .2, 1);
-  --dock-h: 64px;                             /* The floating tab bar itself */
-  --dock-gap: 10px;                           /* Space under and beside it */
-}
-[data-theme="dark"] {
-  /* Dark-first: four steps of surface, lit edges instead of heavy shadows */
-  --bg: #091012;
-  --surface: #111a1d;
-  --surface-2: #19252a;
-  --surface-3: #1f2e33;
-  --glass: rgba(17, 26, 29, 0.68);
-  --glass-edge: inset 0 1px 0 rgba(255, 255, 255, 0.08), inset 0 0 0 1px rgba(255, 255, 255, 0.06);
-  --card-edge: inset 0 1px 0 rgba(255, 255, 255, 0.045);
-  --ambient: color-mix(in oklab, var(--brand) 12%, transparent);
-  --ambient-2: color-mix(in oklab, var(--accent) 7%, transparent);
-}
 
-/* A faint lake-and-red-dirt glow at the top of the page, instead of flat grey */
+/* ================= Shell polish: glass, safe areas, motion, toasts =================
+   Built on the Dec 19 "2026 look" pass (glass bars, lit card edges, spring motion),
+   aligned to the flagship spec: tokens in Section 1, an edge-to-edge frosted tab
+   bar, 28px sheets, and short motion that switches off with "Reduce motion". */
+
+/* Faint lake-and-red-dirt glow at the top of the page, instead of flat grey */
 body { background:
   radial-gradient(900px 520px at 0% -8%, var(--ambient), transparent 70%),
   radial-gradient(700px 420px at 100% -4%, var(--ambient-2), transparent 70%),
   var(--bg); background-repeat: no-repeat; }
 
-/* Headlines wrap evenly; paragraphs avoid one-word last lines */
+/* Type: balanced headlines, tokens for the main sizes */
 h1, h2, h3, h4, .hero-title, .view-title { text-wrap: balance; }
 p, li { text-wrap: pretty; }
-.view-title { font-size: clamp(1.8rem, 6vw, 2.3rem); letter-spacing: -.03em; }
-.row-title { font-size: 1.2rem; letter-spacing: -.015em; }
-
-/* Numbers you glance at (water temp, level, clarity) read bigger and bolder */
-.stat { border-radius: var(--r-sm); padding: 8px 10px; }
+.view-title { font-size: var(--fs-2xl); font-weight: 800; letter-spacing: -.02em; }
+.row-title { font-size: var(--fs-xl); font-weight: 700; letter-spacing: -.02em; }
+.panel h2, .rail-card h3, .info-card h3, .card-body h3, .bet-title { font-size: var(--fs-lg); }
+.badge { font-size: var(--fs-xs); }
+.src, .row-sub, .bet-place { font-size: var(--fs-sm); }
 .stat b { font-family: var(--font-head); font-weight: 800; font-size: 1.12rem; letter-spacing: -.01em; }
 
-/* ---------- Glass top bar ---------- */
-.topbar { background: var(--glass); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
-  border-bottom-color: var(--border); }
-.theme-menu { background: var(--surface-3); border-radius: var(--r-md); padding: 8px;
-  transform-origin: top right; animation: pop-in .28s var(--ease-spring); }
-
-/* ---------- Floating glass dock (phones and tablets) ---------- */
-@media (max-width: 999px) {
-  :root { --tabbar-h: calc(var(--dock-h) + var(--dock-gap) * 2); }
-  .tabbar { left: var(--dock-gap); right: var(--dock-gap); bottom: calc(var(--dock-gap) + var(--safe-b));
-    height: var(--dock-h); max-width: 520px; margin: 0 auto; padding: 0 6px; gap: 2px;
-    border: 1px solid var(--border); border-radius: var(--r-pill);
-    background: var(--glass); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
-    box-shadow: var(--glass-edge), var(--shadow-lg); }
-  .tabbar a { border-radius: var(--r-pill); font-size: .72rem; }
-  .tab-ico { width: 52px; height: 30px; transition: background-color .2s ease, width .45s var(--ease-spring); }
-  .tabbar a[aria-current] { font-weight: 800; }
-  .tabbar a[aria-current] .tab-ico { width: 60px; }
-  /* The map runs edge to edge under the dock, like a maps app */
-  .view-map { bottom: 0; }
-  .view-map .leaflet-bottom { bottom: var(--tabbar-h); }
-  .radar-bar { bottom: calc(var(--tabbar-h) + 4px); }
-  body.map-list-open .map-list { padding-bottom: calc(var(--tabbar-h) + 16px); }
-  .sheet { bottom: calc(var(--tabbar-h) + var(--safe-b) - 2px); }
+/* ---------- Frosted glass (floating controls over maps and photos) ---------- */
+.glass {
+  background: var(--glass-strong);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-md);
 }
+
+/* ---------- Top bar: frosted, clears the notch when installed ---------- */
+.topbar { height: calc(var(--topbar-h) + var(--safe-t)); padding-top: var(--safe-t);
+  padding-left: calc(14px + var(--safe-l)); padding-right: calc(6px + var(--safe-r));
+  background: var(--glass-strong); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+  border-bottom: 1px solid var(--border); }
+.topbar .icon-btn { width: var(--tap); height: var(--tap); }
+.topbar .icon-btn:hover, .topbar .icon-btn:active { background: var(--surface-2); color: var(--text); }
+.theme-menu { background: var(--surface-3); padding: 8px; transform-origin: top right; animation: pop-in var(--dur-2) var(--ease-out); }
+
+/* Offline: slim frosted bar under the top bar, same wording */
+.offline-note { position: sticky; top: var(--top-h); z-index: 990; display: flex; align-items: center; gap: 8px; padding: 6px 16px;
+  font-size: var(--fs-sm); background: color-mix(in oklab, var(--amber-soft) 82%, transparent);
+  -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); }
+.offline-note .ico { flex: none; color: var(--amber); }
+
+/* ---------- Bottom tab bar (phones and tablets): frosted, edge to edge ---------- */
+@media (max-width: 999px) {
+  .tabbar { height: calc(var(--tabbar-h) + var(--safe-b)); padding: 0 calc(4px + var(--safe-r)) var(--safe-b) calc(4px + var(--safe-l));
+    background: var(--glass-strong); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+    border-top: 1px solid var(--border); }
+  .tabbar a { font-size: var(--fs-xs); font-weight: 600; }
+  .tabbar a[aria-current] { color: var(--brand); font-weight: 700; }
+  .tabbar a[aria-current] .tab-ico { background: none; }
+  /* The soft pill behind the active icon fades and stretches in */
+  .tab-ico { position: relative; width: 56px; height: 30px; }
+  .tab-ico svg { position: relative; }
+  .tab-ico::before { content: ""; position: absolute; inset: 0; border-radius: var(--r-pill); background: var(--brand-soft);
+    opacity: 0; transform: scaleX(.55); transition: opacity var(--dur-2) var(--ease-out), transform var(--dur-2) var(--ease-out); }
+  .tabbar a[aria-current] .tab-ico::before { opacity: 1; transform: none; }
+}
+
+/* ---------- Desktop top nav: soft pill + a 2px underline that slides in ---------- */
+@media (min-width: 1000px) {
+  .tabbar { top: var(--safe-t); background: transparent; box-shadow: none; border: 0; }
+  .tabbar a { position: relative; }
+  .tabbar a::after { content: ""; position: absolute; left: 14px; right: 14px; bottom: 2px; height: 2px; border-radius: 2px;
+    background: var(--brand); transform: scaleX(0); transition: transform var(--dur-2) var(--ease-out); }
+  .tabbar a[aria-current] { background: var(--brand-soft); color: var(--brand); }
+  [data-theme="dark"] .tabbar a[aria-current] { color: var(--brand); }
+  .tabbar a[aria-current]::after { transform: scaleX(1); }
+  main { max-width: 1200px; }
+  .site-footer { max-width: 1200px; }
+}
+
 /* Older browsers without blur: solid bars so text stays readable */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .topbar, .tabbar, .species-bar, .map-btn, #f-name, .map-count, .radar-bar { background: var(--surface); }
+  .glass, .topbar, .tabbar, .species-bar, .map-btn, #f-name, .map-count, .radar-bar, .offline-note { background: var(--surface); }
+}
+/* "Reduce transparency" on: solid bars and controls */
+@media (prefers-reduced-transparency: reduce) {
+  .glass, .tabbar, .topbar, .species-bar, .map-btn, #f-name, .map-count, .radar-bar, .offline-note, .toast {
+    background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .toast { color: var(--text); border: 1px solid var(--border-strong); }
 }
 
-/* ---------- Cards: rounder, lit top edge, soft lift ---------- */
+/* ---------- Cards: one shape, lit top edge in dark mode ---------- */
+.panel, .rail-card, .bet-card, .species-card, .spot-card, .info-card, .install-card { border-radius: var(--r-lg); }
 .panel, .rail-card, .bet-card, .species-card, .spot-card, .info-card, .block, .install-card,
 .best-list li, .steps li, .rows-detailed, .media-card, .saved-chip {
   box-shadow: var(--card-edge), var(--shadow-sm); }
 .hero { overflow: visible; }
-@media (min-width: 640px) { .hero { border-radius: var(--r-lg); } .hero-img { border-radius: var(--r-lg); } }
+@media (min-width: 640px) { .hero, .hero-img { border-radius: var(--r-xl); } }
 .hero-search { box-shadow: 0 0 0 1px rgba(255,255,255,.5), var(--shadow-lg); }
+/* The search pill rings only for keyboard focus, not on tap */
+.hero-search:focus-within { outline: none; }
+.hero-search:has(:focus-visible) { outline: 3px solid #f0b23a; outline-offset: 2px; }
 .btn-glass { box-shadow: inset 0 1px 0 rgba(255,255,255,.28); -webkit-backdrop-filter: blur(14px) saturate(160%); backdrop-filter: blur(14px) saturate(160%); }
 
-/* Lake card and dialogs sit on the top surface step */
-.sheet { background: var(--surface-3); box-shadow: var(--glass-edge), var(--shadow-lg); }
-.sheet-inner h2 { font-size: 1.7rem; letter-spacing: -.03em; }
-.sheet-handle span { width: 40px; opacity: .45; }
-.trust { background: var(--surface-3); border-radius: var(--r-lg); }
-.trust::backdrop { background: rgba(4, 12, 14, .45); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
-.filters-panel, .layers-panel, .results { background: var(--surface-3); border-radius: var(--r-md); }
+/* Lake card, menus and dialogs sit on the top surface step */
+.sheet { background: var(--surface-3); border-radius: var(--r-xl) var(--r-xl) 0 0; box-shadow: var(--glass-edge), var(--shadow-lg);
+  padding-left: var(--safe-l); padding-right: var(--safe-r); }
+.sheet-photo { border-radius: var(--r-xl) var(--r-xl) 0 0; }
+@media (min-width: 700px) { .sheet { border-radius: var(--r-xl); } }
+.sheet-inner h2 { font-size: var(--fs-2xl); letter-spacing: -.02em; }
+.sheet-handle span { width: 36px; height: 5px; border-radius: 3px; }
+.sheet-close { background: var(--glass-dark); }
+.trust { background: var(--surface-3); border-radius: var(--r-xl); }
+.trust::backdrop { background: var(--scrim-modal); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.filters-panel, .layers-panel, .results { background: var(--surface-3); }
+.sheet.full { height: calc(100dvh - var(--top-h) - var(--tabbar-h) - var(--safe-b) - 8px); }
 
-/* Segmented control: the selected half slides like a physical switch */
-.seg { position: relative; }
-.seg button { transition: background-color .25s var(--ease-out), box-shadow .25s var(--ease-out), color .2s; }
-
-/* ---------- Motion that confirms a tap ---------- */
-.btn, .fchip, .saved-chip, .species-card, .bet-card, .rail-card, .pond-cta, .icon-btn, .map-btn,
+/* ---------- Press feedback ---------- */
+.btn, .fchip, .icon-btn, .map-btn, .bet-card, .species-card, .species-pill, .saved-chip, .rail-card, .pond-cta,
 .tabbar a, .status-src, .regs-pill, .pill-link, .seg button, .c-btn {
-  transition: transform .35s var(--ease-spring), background-color .2s ease, box-shadow .25s ease, color .2s ease; }
-.btn:active, .fchip:active, .saved-chip:active, .icon-btn:active, .map-btn:active, .tabbar a:active,
-.status-src:active, .regs-pill:active, .pill-link:active, .seg button:active, .c-btn:active { transform: scale(.94); }
-.species-card:active, .bet-card:active, .rail-card:active, .pond-cta:active { transform: scale(.98); }
+  transition: transform var(--dur-1) var(--ease-out), background-color var(--dur-2), box-shadow var(--dur-2), color var(--dur-2);
+  -webkit-tap-highlight-color: transparent; }
+.btn:active, .fchip:active, .icon-btn:active, .map-btn:active, .species-pill:active, .saved-chip:active,
+.status-src:active, .regs-pill:active, .pill-link:active, .seg button:active, .c-btn:active, .tabbar a:active { transform: scale(0.97); }
+.bet-card:active, .species-card:active, .rail-card:active, .pond-cta:active { transform: scale(0.985); }
 @media (hover: hover) {
   .species-card:hover, .pond-cta:hover { transform: translateY(-2px); box-shadow: var(--card-edge), var(--shadow-md); }
 }
+/* Save star: a quick pop when it turns on */
+.save-btn.just-saved .ico-star { animation: star-pop 240ms var(--ease-spring); }
+@keyframes star-pop { 50% { transform: scale(1.25); } }
 
-/* Each tab fades up gently when you switch to it */
-.view:not([hidden]) { animation: view-in .38s var(--ease-out); }
-.view-map:not([hidden]) { animation: fade-in .25s ease; }
-@keyframes view-in { from { opacity: 0; transform: translateY(10px); } }
+/* ---------- Transitions ---------- */
+.view:not([hidden]) { animation: view-in var(--dur-2) var(--ease-out); }
+.view-map:not([hidden]) { animation: fade-in var(--dur-2) ease; }
+@keyframes view-in { from { opacity: 0; transform: translateY(6px); } }
 @keyframes fade-in { from { opacity: 0; } }
-@keyframes pop-in { from { opacity: 0; transform: scale(.92); } }
-@keyframes sheet-up { from { opacity: .4; transform: translateY(40px); } }
+@keyframes pop-in { from { opacity: 0; transform: scale(.94); } }
+@keyframes sheet-up { from { transform: translateY(48px); opacity: .5; } }
 @keyframes sheet-in-side { from { opacity: 0; transform: translateX(28px); } }
-.sheet:not([hidden]) { animation: sheet-up .5s var(--ease-spring); }
+.sheet:not([hidden]) { animation: sheet-up var(--dur-3) var(--ease-spring); }
 @media (min-width: 700px) { .sheet:not([hidden]) { animation-name: sheet-in-side; } }
-.trust[open] { animation: pop-in .32s var(--ease-spring); }
+.trust[open] { animation: pop-in var(--dur-2) var(--ease-out); }
+.sheet-sec summary .ico { transition: transform var(--dur-2) var(--ease-out); }
 
 /* Cards ease in as they scroll into view (only where the browser supports it) */
 @supports (animation-timeline: view()) {
@@ -946,15 +1013,34 @@ p, li { text-wrap: pretty; }
   @keyframes rise { from { opacity: 0; transform: translateY(18px) scale(.98); } }
 }
 
-/* Desktop: the top nav pill also gets the glass look */
-@media (min-width: 1000px) {
-  .tabbar { background: transparent; box-shadow: none; }
-  .tabbar a[aria-current] { box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--accent) 22%, transparent); }
-}
+/* ---------- Toast (js/ui/toast.js) ---------- */
+.toast { position: fixed; z-index: 2500; left: 50%; bottom: calc(var(--tabbar-h) + var(--safe-b) + 12px);
+  transform: translate(-50%, 12px); opacity: 0; pointer-events: none;
+  display: flex; align-items: center; gap: 10px; width: max-content; max-width: min(92vw, 440px); min-height: var(--tap); padding: 6px 8px 6px 16px;
+  border-radius: 14px; background: var(--glass-dark); color: #fff; font-size: var(--fs-sm); font-weight: 600;
+  -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); box-shadow: var(--shadow-lg);
+  transition: opacity var(--dur-2) var(--ease-out), transform var(--dur-2) var(--ease-out); }
+[data-theme="light"] .toast { background: rgba(10, 22, 24, 0.86); }
+.toast.show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+.toast .ico { flex: none; color: #f0b23a; }
+.toast-msg { flex: 1; padding: 6px 0; }
+.toast-action { flex: none; min-height: 40px; padding: 0 14px; border: 0; border-radius: 10px; background: rgba(255,255,255,.14);
+  color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+.toast-action:hover { background: rgba(255,255,255,.24); }
+body[data-view="map"] .toast { bottom: calc(var(--tabbar-h) + var(--safe-b) + 72px); }
+@media (min-width: 1000px) { .toast { bottom: 24px; } body[data-view="map"] .toast { bottom: 24px; } }
 
-/* Anyone with "Reduce motion" on gets no movement at all (the earlier rule
-   covers animations; this also stops the press-shrink and hover lift) */
+/* ---------- Small icons get a bigger invisible hit area ---------- */
+.bet-dir, .install-x { position: relative; }
+.bet-dir::before, .install-x::before { content: ""; position: absolute; inset: -6px; }
+
+/* ---------- Reduce motion: no movement anywhere ---------- */
 @media (prefers-reduced-motion: reduce) {
-  .btn:active, .fchip:active, .saved-chip:active, .icon-btn:active, .map-btn:active, .tabbar a:active,
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+  .btn:active, .fchip:active, .saved-chip:active, .icon-btn:active, .map-btn:active, .tabbar a:active, .species-pill:active,
   .species-card:active, .bet-card:active, .rail-card:active, .pond-cta:active, .species-card:hover, .pond-cta:hover { transform: none; }
+  /* Scroll-linked card reveal ignores duration, so switch it off outright */
+  .species-card, .info-card, .best-list li, .steps li, .spot-card, .media-card { animation: none !important; }
 }
+.sheet:focus, .sheet:focus-visible { outline: none; }  /* The card is focused only so screen readers read its name */

@@ -43,7 +43,27 @@
     directions: '<path d="m3.5 11 17-7.5-7.5 17-2-7.5z"/>',
     external: '<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
     sliders: '<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>',
-    smile: '<circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0M9 9.5v.1M15 9.5v.1"/>'
+    smile: '<circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0M9 9.5v.1M15 9.5v.1"/>',
+    search: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/>',
+    // Location arrow for the map's "find me" button
+    locate: '<path d="M20.5 3.5 3.5 10.6l7.1 2.8 2.8 7.1z"/>',
+    calendar: '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+    offline: '<path d="M2.5 8.8a14 14 0 0 1 4.7-2.9M10.6 5.1A14 14 0 0 1 21.5 8.8M5.6 12.3a9 9 0 0 1 3.9-2.1M14.6 10.4a9 9 0 0 1 3.8 1.9M8.8 15.6a4.5 4.5 0 0 1 6.4 0M12 19.5v.1M3 3l18 18"/>',
+    trash: '<path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5"/>',
+    undo: '<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
+    // Weather (a picture of the NWS forecast words, never new data)
+    cloud: '<path d="M7 18.5a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 9.5a4.5 4.5 0 0 1-.5 9z"/>',
+    partlyCloudy: '<path d="M8.5 3v1.5M3.2 5.2l1 1M2 10.5h1.5M12.8 5.2l-1 1"/><path d="M5.6 13a3.5 3.5 0 1 1 6-3.4"/><path d="M9.5 20.5a3.7 3.7 0 0 1-.4-7.4 5 5 0 0 1 9.6 1.2 3.1 3.1 0 0 1-.2 6.2z"/>',
+    partlyCloudyNight: '<path d="M11.5 8.6A4 4 0 0 1 7 3.5a4.3 4.3 0 1 0 4.5 5.1z"/><path d="M9.5 20.5a3.7 3.7 0 0 1-.4-7.4 5 5 0 0 1 9.6 1.2 3.1 3.1 0 0 1-.2 6.2z"/>',
+    rain: '<path d="M7 15.5a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 6.5a4.5 4.5 0 0 1-.5 9"/><path d="m8.5 18-1 2.5M12.5 18l-1 2.5M16.5 18l-1 2.5"/>',
+    storm: '<path d="M7 15.5a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 6.5a4.5 4.5 0 0 1-.5 9"/><path d="m12.5 13-2.5 4h4l-2.5 4"/>',
+    snow: '<path d="M7 15.5a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 6.5a4.5 4.5 0 0 1-.5 9"/><path d="M8.5 18.5v.1M12 20v.1M15.5 18.5v.1M10 21.5v.1M14 21.5v.1"/>',
+    fog: '<path d="M7 12.5a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 3.5a4.5 4.5 0 0 1-.5 9"/><path d="M4 16h16M6 19.5h12"/>',
+    wind: '<path d="M3 9h11a3 3 0 1 0-3-3M3 15h15a3 3 0 1 1-3 3M3 12h7"/>',
+    thermometer: '<path d="M10 4.5a2 2 0 0 1 4 0v9.6a4 4 0 1 1-4 0z"/><path d="M12 10v7"/>',
+    droplet: '<path d="M12 3.5s-6 6.3-6 10.5a6 6 0 0 0 12 0c0-4.2-6-10.5-6-10.5z"/>',
+    // Small arrow pointing up (rotate it to show which way the wind blows)
+    arrowUp: '<path d="M12 20V4M6 10l6-6 6 6"/>'
   };
 
   // icon("star", { fill: true, size: 18, cls: "extra-class" })
