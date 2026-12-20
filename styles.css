@@ -1044,3 +1044,235 @@ body[data-view="map"] .toast { bottom: calc(var(--tabbar-h) + var(--safe-b) + 72
   .species-card, .info-card, .best-list li, .steps li, .spot-card, .media-card { animation: none !important; }
 }
 .sheet:focus, .sheet:focus-visible { outline: none; }  /* The card is focused only so screen readers read its name */
+
+/* ================= Phase 2: Today launchpad, conditions, lake card ================= */
+
+/* ---------- Today hero: compact, bright, search first ---------- */
+.hero { min-height: 212px; }
+.hero-img { object-position: center 32%; }
+.hero::after { background: linear-gradient(180deg, rgba(6,18,20,.25) 0%, rgba(6,18,20,.55) 55%, rgba(6,18,20,.85) 100%); }
+.hero-body { padding: 26px 16px 14px; }
+.hero-title { font-size: clamp(1.6rem, 6.4vw, 3rem); margin: 0 0 10px; }
+.hero-search { min-height: 52px; padding: 4px 4px 4px 0; align-items: center; }
+.search-ico { flex: none; display: grid; place-items: center; width: 44px; color: #47585c; }
+.search-ico .ico { width: 20px; height: 20px; }
+.hero-search input { padding: 0 6px 0 0; font-size: 16px; min-height: 44px; }
+.hero-search .btn { min-height: 44px; }
+[data-theme="dark"] .hero-search { background: var(--surface-3); }
+[data-theme="dark"] .hero-search input { color: var(--text); }
+[data-theme="dark"] .search-ico { color: var(--muted); }
+.hero-actions { gap: var(--sp-2); margin-top: var(--sp-3); }
+.btn-glass { min-height: var(--tap); border-radius: var(--r-pill); background: rgba(255,255,255,.16); border-color: rgba(255,255,255,.34); }
+.hero-credit { font-size: 11px; color: rgba(255,255,255,.85); text-shadow: 0 1px 2px rgba(0,0,0,.6); }
+/* Suggestions: floating card, hairline rows, 48px+ */
+.hero-results { border-radius: var(--r-lg); padding: 4px; border: 1px solid var(--border); box-shadow: var(--shadow-lg); }
+.hero-results li + li button { border-top: 1px solid var(--border); }
+.hero-results button { flex-direction: row !important; align-items: center !important; gap: 12px !important; min-height: 52px; border: 0; border-radius: var(--r-sm); background: transparent; }
+.res-ico { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--brand-soft); color: var(--brand); }
+.res-txt { display: flex; flex-direction: column; min-width: 0; }
+.res-txt small { font-weight: 500; }
+@media (min-width: 640px) {
+  .hero { min-height: 280px; }
+  .hero-body { padding: 40px 32px 26px; }
+}
+
+/* ---------- Rails: snap carousels with the next card peeking in ---------- */
+.row-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); }
+.row-head .row-title { margin-bottom: 8px; }
+.row-ico { color: var(--brand); }
+.row-ico .ico { width: 20px; height: 20px; }
+.rail-nav { display: none; gap: 6px; }
+.rail-btn { width: 40px; height: 40px; background: var(--surface); border: 1px solid var(--border-strong); color: var(--text); }
+.rail-btn .ico { width: 18px; height: 18px; }
+@media (min-width: 1000px) { .rail-nav { display: flex; } }
+.bets-rail, .season-rail {
+  display: grid; grid-auto-flow: column;
+  grid-auto-columns: min(86%, 340px);
+  gap: var(--sp-3);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--sp-4);
+  padding: 4px var(--sp-4) 12px;
+  margin: 0 calc(-1 * var(--sp-4));
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  align-items: stretch;
+}
+.bets-rail::-webkit-scrollbar, .season-rail::-webkit-scrollbar { display: none; }
+.season-rail { grid-auto-columns: min(72%, 270px); }
+@media (min-width: 700px) {
+  .bets-rail, .season-rail { grid-auto-columns: min(86%, 340px); }
+  .season-rail { grid-auto-columns: min(72%, 280px); }
+}
+@media (min-width: 1000px) {
+  .bets-rail, .season-rail { margin: 0; padding-left: 0; padding-right: 0; scroll-padding-inline: 0; }
+}
+
+/* ---------- Best bet card ---------- */
+.bet-card { scroll-snap-align: start; border-radius: var(--r-lg); box-shadow: var(--card-edge), var(--shadow-md); }
+.bet-photo { height: auto; aspect-ratio: 16 / 10; }
+.bet-pill { background: var(--glass-dark); font-size: var(--fs-xs); padding: 6px 10px; }
+.bet-credit { font-size: 11px; left: 30%; }
+.bet-photo::after { content: ""; position: absolute; inset: 55% 0 0; background: linear-gradient(transparent, rgba(6,18,20,.55)); pointer-events: none; }
+.bet-credit, .bet-pill { z-index: 1; }
+.bet-body { padding: var(--sp-3) var(--sp-4) var(--sp-2); }
+.bet-title { font-size: var(--fs-lg); font-weight: 700; }
+.bet-species { font-size: var(--fs-md); }
+.metric { border-radius: var(--r-sm); padding: 8px 10px; }
+.metric b { font-family: var(--font-head); font-size: 1.05rem; font-weight: 800; }
+.bet-bait { font-size: var(--fs-sm); }
+.bet-dir { width: 44px; height: 44px; }
+.bet-skel { min-height: 0; }
+.bet-skel .bet-photo { background: var(--surface-2); }
+.sk-line { margin: 0 0 8px; height: 1em; }
+.sk-w40 { width: 40%; } .sk-w60 { width: 60%; } .sk-w80 { width: 80%; }
+
+/* ---------- In season right now ---------- */
+.season-card { scroll-snap-align: start; border-radius: var(--r-lg); padding: var(--sp-4); box-shadow: var(--card-edge), var(--shadow-sm); display: flex; flex-direction: column; gap: 2px; }
+.season-card h3 { font-size: var(--fs-lg); }
+.season-card .src { margin-top: auto; padding-top: 6px; }
+
+/* ---------- Species pills + saved lakes ---------- */
+.pill-rail { scroll-snap-type: x mandatory; }
+.species-pill { border-radius: var(--r-lg); min-height: 60px; }
+.species-pill-ico { border-radius: var(--r-md); }
+.saved-chip .ico { color: var(--amber); }
+.saved-empty { display: flex; align-items: center; gap: var(--sp-3); width: 100%; padding: var(--sp-4); border: 1.5px dashed var(--border-strong);
+  border-radius: var(--r-lg); background: var(--surface); color: var(--text-2); font-size: var(--fs-sm); }
+.saved-empty-ico { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--amber-soft); color: var(--amber); }
+.pond-cta { border-radius: var(--r-lg); }
+
+/* ---------- Skeleton shimmer ---------- */
+.skeleton { position: relative; overflow: hidden; background: var(--surface-2); border-radius: var(--r-sm); color: transparent; animation: none; }
+.skeleton * { visibility: hidden; }
+.skeleton::after { content: ""; position: absolute; inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.45), transparent);
+  transform: translateX(-100%); animation: shimmer 1.3s infinite; }
+[data-theme="dark"] .skeleton::after { background: linear-gradient(90deg, transparent, rgba(255,255,255,.08), transparent); }
+@keyframes shimmer { to { transform: translateX(100%); } }
+
+/* ---------- Lake card: chrome ---------- */
+.sheet-photo { height: 200px; }
+.sheet-photo.art { height: 150px; }
+.sheet-photo.small-art { height: 84px; }
+.sheet-photo::after { content: ""; position: absolute; inset: 0 0 auto; height: 72px; background: linear-gradient(rgba(6,18,20,.35), transparent); pointer-events: none; }
+.sheet-photo figcaption { font-size: 11px; z-index: 1; }
+.sheet-handle { width: 120px; height: 30px; top: 0; }
+.sheet-handle span { width: 36px; height: 5px; background: rgba(255,255,255,.85); opacity: 1; box-shadow: 0 1px 3px rgba(0,0,0,.35); }
+.sheet-fab { position: absolute; top: 12px; z-index: 3; width: 40px; height: 40px; border-radius: 50%; border: 0; color: #fff;
+  background: var(--glass-dark); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: none; }
+.sheet-fab::before { content: ""; position: absolute; inset: -4px; }       /* 48px touch area */
+.sheet-fab:hover { background: rgba(6,18,20,.75); }
+.sheet-fab .ico { width: 20px; height: 20px; }
+.sheet-close { right: calc(12px + var(--safe-r)); }
+.sheet-save { right: calc(60px + var(--safe-r)); }
+.sheet-save[aria-pressed="true"] { color: #f0b23a; }
+.sheet-save.just-saved .ico { animation: star-pop 240ms var(--ease-spring); }
+.sheet-inner { padding: var(--sp-4) var(--sp-4) var(--sp-2); }
+.card-type { gap: 8px; }
+.sheet-inner h2 { margin: 6px 0 2px; }
+.sheet-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 4px 0 0; }
+.sheet-badges .hot-badge, .sheet-badges .age-chip { margin: 0; }
+.sheet-actions { grid-auto-flow: initial; grid-template-columns: 1.6fr 1fr; gap: var(--sp-2); margin: var(--sp-3) 0 var(--sp-2); }
+.sheet-actions .btn { min-height: var(--tap); font-size: var(--fs-md); }
+.access-warn { display: flex; gap: 10px; align-items: flex-start; margin: var(--sp-2) 0; padding: var(--sp-3); border-radius: var(--r-md);
+  background: var(--amber-soft); color: var(--amber-ink); font-size: var(--fs-sm); }
+.access-warn .ico { flex: none; color: var(--amber); margin-top: 1px; }
+.zone-rule { border: 0; border-top: 1px solid var(--border); margin: var(--sp-4) 0; }
+.zone-title { display: flex; align-items: center; gap: 8px; margin: 0 0 var(--sp-2); font-size: var(--fs-lg); }
+
+/* ---------- Conditions bento (Live NWS + dated ODWC report) ---------- */
+.conditions { margin: var(--sp-3) 0 0; }
+.conditions:empty { display: none; }
+.cond-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 0 0 var(--sp-2); }
+.cond-head h3 { margin: 0; font-size: var(--fs-lg); }
+.strip-link { display: inline-flex; align-items: center; gap: 3px; min-height: 40px; font-size: var(--fs-sm); font-weight: 600; }
+.bento { display: grid; grid-template-columns: repeat(6, 1fr); gap: var(--sp-2); }
+.ctile { grid-column: span 2; min-width: 0; background: var(--surface-2); border-radius: var(--r-md); padding: var(--sp-3); }
+.ctile.span-3 { grid-column: span 3; }
+.ctile.span-6 { grid-column: span 6; }
+.ctile.skeleton { min-height: 104px; }
+.ctile .tile-label { display: flex; align-items: center; gap: 4px; margin: 0 0 6px; white-space: nowrap; overflow: hidden; letter-spacing: .05em; }
+.ctile .tile-label .ico { flex: none; width: 13px; height: 13px; }
+.tile-tag { flex: none; font-size: .6rem; font-weight: 800; letter-spacing: .04em; padding: 1px 5px; border-radius: var(--r-pill); margin-right: 2px; }
+.tag-live { background: var(--green-soft); color: var(--green); }
+.tag-odwc { background: var(--brand-soft); color: var(--brand); }
+.ctile.span-2 .tile-label .ico { display: none; }
+.ctile.span-2 { padding: 10px; }
+.tile-value { font-family: var(--font-head); font-size: var(--fs-metric); font-weight: 700; line-height: 1.1; letter-spacing: -.02em; color: var(--text); overflow-wrap: anywhere; }
+.ctile.span-2 .tile-value { font-size: 1.3rem; }
+.tile-value b { font-weight: 700; }
+.tile-value small { font-size: var(--fs-sm); font-weight: 600; color: var(--text-2); letter-spacing: 0; }
+.tile-value .trend { color: var(--brand); }
+.tile-sub { margin: 4px 0 0; font-size: var(--fs-sm); line-height: 1.3; color: var(--text-2); }
+.wind-row, .air-row { display: flex; align-items: center; gap: 10px; }
+.air-row { justify-content: space-between; }
+.wind-row > span { display: flex; flex-direction: column; line-height: 1.05; }
+.wind-row > span > b { font-size: var(--fs-metric); }
+.wind-dir { font-size: var(--fs-sm); font-weight: 700; color: var(--text-2); letter-spacing: .02em; }
+.compass { flex: none; color: var(--brand); }
+.sky-ico { color: var(--amber); }
+.t-air .sky-ico { width: 30px; height: 30px; }
+.hours { list-style: none; margin: var(--sp-2) calc(-1 * var(--sp-4)) 0; padding: 2px var(--sp-4) 6px; display: grid; grid-auto-flow: column; grid-auto-columns: 64px;
+  gap: 6px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--sp-4); scrollbar-width: none; overscroll-behavior-x: contain; touch-action: pan-x; }
+.hours::-webkit-scrollbar { display: none; }
+.hour { scroll-snap-align: start; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 2px; border-radius: var(--r-md);
+  background: var(--surface-2); font-size: var(--fs-xs); color: var(--text-2); font-variant-numeric: tabular-nums; }
+.hour time { font-weight: 700; color: var(--text-2); }
+.hour-ico { height: 22px; display: grid; place-items: center; }
+.hour-ico .ico { width: 20px; height: 20px; }
+.hour b { font-size: var(--fs-md); color: var(--text); }
+.hour small { display: inline-flex; align-items: center; gap: 1px; white-space: nowrap; font-size: .7rem; }
+.wind-arrow { display: inline-grid; place-items: center; color: var(--brand); }
+.hours.skeleton-row .hour { height: 92px; }
+.conditions .src { margin-top: 6px; }
+.conditions .src .badge { font-size: .6rem; padding: 1px 6px; }
+.wx-fail { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0 0 var(--sp-2); padding: 10px 12px; border-radius: var(--r-md);
+  background: var(--surface-2); font-size: var(--fs-sm); color: var(--text-2); }
+.wx-fail a { display: inline-flex; align-items: center; gap: 3px; }
+
+/* ---------- Fish it like this: verbatim ODWC baits as pills ---------- */
+.fish-it { background: none; border: 0; padding: 0; margin: 0; box-shadow: none; }
+.fish-it ol { list-style: none; padding: 0; margin: 0 0 6px; display: grid; gap: var(--sp-2); }
+.fish-it ol li { background: var(--surface-2); border-radius: var(--r-md); padding: 10px 12px; margin: 0; font-size: var(--fs-md); color: var(--text); }
+.fish-row { margin: 0 0 6px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.baits { margin: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.bait { display: inline-block; padding: 4px 10px; border-radius: var(--r-pill); background: var(--surface); border: 1px solid var(--border); font-size: var(--fs-sm); font-weight: 600; color: var(--text); }
+
+/* ---------- Folded sections: clean rows, not nested boxes ---------- */
+.sheet-secs { margin: var(--sp-4) 0 4px; gap: 0; border-top: 1px solid var(--border); }
+.sheet-sec { background: none; border: 0; border-bottom: 1px solid var(--border); border-radius: 0; box-shadow: none; }
+.sheet-sec summary { min-height: 60px; padding: 8px 2px; }
+.sheet-sec summary .ico { color: var(--muted); }
+.sheet-sec-body { padding: 0 2px 12px; border-top: 0; }
+
+/* ---------- Draggable heights (phones) ---------- */
+@media (max-width: 699px) {
+  .sheet { top: calc(var(--top-h) + 8px); bottom: calc(var(--tabbar-h) + var(--safe-b)); height: auto !important; max-width: none;
+    transition: transform var(--dur-3) var(--ease-spring); will-change: transform; }
+  .sheet:not([hidden]) { animation: none; }
+  .sheet.dragging { transition: none; }
+  .sheet:not(.full) .sheet-body { overflow: hidden; touch-action: pan-x; }
+  .sheet-handle, .sheet-photo { touch-action: none; }
+  .sheet-handle { cursor: grab; }
+}
+/* Phones: keep the whole Conditions grid on screen at the half height */
+@media (max-width: 699px) {
+  .sheet-photo { height: 168px; }
+  .sheet-inner { padding-top: var(--sp-3); }
+  .sheet-inner h2 { font-size: 1.6rem; margin: 4px 0 0; }
+  .card-place { margin-bottom: 4px; }
+  .sheet-badges .hot-badge { font-size: var(--fs-sm); padding: 4px 10px; line-height: 1.35; }
+  .sheet-badges .age-chip { font-size: var(--fs-xs); padding: 3px 10px; }
+  .sheet-actions { margin: var(--sp-3) 0 0; }
+  .cond-head { margin-bottom: 4px; }
+  .ctile { padding: 10px; }
+}
+.ctile.span-2 .tile-label { letter-spacing: .02em; }
+.ctile.span-2 .tile-tag { padding: 1px 4px; }
+.wind-num { display: flex; align-items: baseline; gap: 3px; }
+.wind-num b { font-size: var(--fs-metric); }
+.bet-photo { overflow: hidden; }
+.bet-photo > .bet-img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ctile.span-2 .tile-label { letter-spacing: 0; gap: 3px; }
+.ctile.span-2 .tile-tag { font-size: .56rem; letter-spacing: .02em; }

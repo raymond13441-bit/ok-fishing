@@ -25,8 +25,10 @@ export function renderFreshness() {
     <span class="fresh-text">${parts.join(" · ")}</span>`;
 }
 export function renderHero() {
-  const p = PHOTOS.robbersCave;
-  $("hero-credit").innerHTML = `Robbers Cave State Park · ${p.author}, <a href="${p.licenseUrl}" target="_blank" rel="noopener">${p.license}</a>, <a href="${commonsPage(p.file)}" target="_blank" rel="noopener">Commons</a>`;
+  // Hero photo: Lake Eufaula (brightest of our photos). Credit always shown on the photo.
+  const p = PHOTOS.eufaula;
+  const license = p.licenseUrl ? `<a href="${p.licenseUrl}" target="_blank" rel="noopener">${p.license}</a>` : p.license;
+  $("hero-credit").innerHTML = `Lake Eufaula · ${p.author}, ${license}, <a href="${commonsPage(p.file)}" target="_blank" rel="noopener">Commons</a>`;
   fetch("data/waters-meta.json").then(r => r.json()).then(m => { mappedTotal = m.total; renderFreshness(); }).catch(() => {});
 }
 
@@ -49,8 +51,8 @@ export function renderHeroResults() {
   const hits = heroPool().filter(w => w.name.toLowerCase().includes(q) || String(w.county || "").toLowerCase().includes(q))
     .sort((a, b) => score(a) - score(b) || a.name.localeCompare(b.name)).slice(0, 6);
   heroResults.innerHTML = hits.length
-    ? hits.map((w, i) => `<li role="option" id="hero-opt-${i}"><button type="button" tabindex="-1" data-id="${esc(w.id)}">${esc(w.name)}
-        <small>${esc(w.type || "water")}${w.county ? ` · ${esc(w.county)} County` : ""}${w.curated ? " · Researched" : w.odwc ? " · ODWC-listed" : ""}</small></button></li>`).join("")
+    ? hits.map((w, i) => `<li role="option" id="hero-opt-${i}"><button type="button" tabindex="-1" data-id="${esc(w.id)}"><span class="res-ico">${icon(/river|creek|stream/i.test(w.type || "") ? "wind" : /pond/i.test(w.type || "") ? "droplet" : "fish", { size: 18 })}</span><span class="res-txt">${esc(w.name)}
+        <small>${esc(w.type || "water")}${w.county ? ` · ${esc(w.county)} County` : ""}${w.curated ? " · Researched" : w.odwc ? " · ODWC-listed" : ""}</small></span></button></li>`).join("")
       + `<li class="results-more"><button type="submit" tabindex="-1">${icon("map", { size: 16 })} Show all matches on the map</button></li>`
     : `<li class="results-empty">No waters match “${esc(heroQ.value.trim())}” yet.</li>`;
   heroQ.setAttribute("aria-expanded", "true");
@@ -97,6 +99,7 @@ export function bestBetCandidates() {
 }
 export function renderBets() {
   const list = bestBetCandidates();
+  $("bets").removeAttribute("aria-busy");
   if (!list.length) { $("bets").innerHTML = "<p>No ODWC reports entered yet.</p>"; renderInSeason(0); return; }
   if (state.userLoc) list.forEach(x => x.mi = distanceMi(state.userLoc, x.w));
   list.sort((a, b) => state.userLoc ? a.mi - b.mi : b.score - a.score);
@@ -183,7 +186,7 @@ export function renderSaved() {
   const list = getSaved();
   $("saved-list").innerHTML = list.length
     ? list.map(s => `<a class="saved-chip" href="#lake/${esc(s.id)}">${icon("star", { fill: true, size: 16 })}${esc(s.name)}</a>`).join("")
-    : `<p class="saved-empty">Tap ${icon("star", { size: 16 })} Save on any lake to pin your home waters here for offline access.</p>`;
+    : `<p class="saved-empty"><span class="saved-empty-ico">${icon("star", { size: 20 })}</span><span>Tap ${icon("star", { size: 16 })} Save on any lake to pin your home waters here for offline access.</span></p>`;
 }
 document.addEventListener("saved-changed", renderSaved);
 
@@ -200,3 +203,13 @@ $("use-location").addEventListener("click", () => {
   }, () => { setLocLabel("Location off"); }, { maximumAge: 600000, timeout: 10000 });
 });
 
+
+// ---------- Desktop: previous / next buttons beside "Best bets" ----------
+document.addEventListener("click", e => {
+  const b = e.target.closest(".rail-btn"); if (!b) return;
+  const rail = $(b.dataset.rail); const card = rail && rail.querySelector(".bet-card");
+  if (!card) return;
+  const step = card.getBoundingClientRect().width + 12;
+  const smooth = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+  rail.scrollBy({ left: Number(b.dataset.dir) * step, behavior: smooth ? "smooth" : "auto" });
+});
