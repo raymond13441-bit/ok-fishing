@@ -77,9 +77,9 @@ export function renderSpeciesPage(key) {
       : `<p class="muted">${def.missing || "No sourced waters yet."}</p>`}
     ${ponds.length ? `<h2 class="row-title">ODWC Close to Home ponds</h2><ul class="rows rows-detailed">${ponds.map(o => `<li class="row"><a href="#lake/${o.id}">${o.name}</a>, ${o.town}<div class="row-detail">Stocked: ${o.stocked} ${srcLine(`<a class="srclink" href="${o.url}" target="_blank" rel="noopener">ODWC Where to Fish</a>`)}</div></li>`).join("")}</ul>` : ""}
     <h2 class="row-title">Bait</h2>
-    ${baits.length ? baits.map(b => `<div class="block report"><h4><span class="badge badge-report">ODWC</span> ${b.species}</h4><ul>${b.baits.map(x => `<li>${x}</li>`).join("")}</ul>${srcLine(sourceLink(b.source))}</div>`).join("")
+    ${baits.length ? baits.map(b => `<div class="block report"><h3><span class="badge badge-report">ODWC</span> ${b.species}</h3><ul>${b.baits.map(x => `<li>${x}</li>`).join("")}</ul>${srcLine(sourceLink(b.source))}</div>`).join("")
       : `<p class="muted">${def.missing || "No ODWC bait guide entered yet."}${def.special === "paddlefish" ? " " + sourceLink("odwcPaddlefishGuide") : ""}</p>`}
-    ${def.beginner ? `<div class="block guide"><h4><span class="badge badge-guide">Guide note</span> Good first fish</h4><p>Sunfish bite readily close to shore on simple tackle, which makes them a good fish for kids and beginners. Try a city or Close to Home pond.</p></div>` : ""}`;
+    ${def.beginner ? `<div class="block guide"><h3><span class="badge badge-guide">Guide note</span> Good first fish</h3><p>Sunfish bite readily close to shore on simple tackle, which makes them a good fish for kids and beginners. Try a city or Close to Home pond.</p></div>` : ""}`;
   return true;
 }
 

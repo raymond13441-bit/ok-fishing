@@ -154,7 +154,7 @@ export async function loadConditions(w) {
       </li>`).join("");
     box.innerHTML = `${head}
       <div class="bento">${windTile}${airTile}${odwc.html}</div>
-      <ol class="hours" aria-label="Next hours, National Weather Service">${hours}</ol>
+      <ol class="hours" tabindex="0" aria-label="Next hours, National Weather Service. Scroll sideways for more">${hours}</ol>
       ${srcLine(`<span class="badge badge-verified">Verified</span> Live: <a class="srclink" href="${nwsPage}" target="_blank" rel="noopener">National Weather Service</a> hourly forecast for this pin`)}
       ${odwc.src}`;
   } catch (e) {
