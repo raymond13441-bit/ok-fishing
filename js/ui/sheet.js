@@ -172,6 +172,8 @@ function visibleFor(name) {
   return Math.min(H, Math.max(vh * 0.6, Math.min(vh * 0.84, b ? b + 12 : vh * 0.72)));
 }
 const yFor = name => Math.max(0, panelH() - visibleFor(name));
+// Height of the card that is on screen right now (phones), so the map can keep a pin above it
+export const sheetVisibleHeight = () => sheetEl.hidden ? 0 : phone.matches ? visibleFor(detent) : sheetEl.offsetHeight;  // at its resting height
 
 function applyY(y, animate) {
   currentY = y;

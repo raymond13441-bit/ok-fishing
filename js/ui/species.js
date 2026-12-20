@@ -1,6 +1,27 @@
 import { fishArt, icon } from "../icons.js";
-import { $, HOT_DAYS, REGS_LINKS, SPECIES_DEFS, esc, isHotRow, sourceLink, srcLine, watersForSpecies } from "../data-utils.js";
-import { speciesWaterRow } from "./blocks.js";
+import { $, HOT_DAYS, REGS_LINKS, SPECIES_DEFS, distanceMi, esc, isHotRow, niceDate, sourceLink, srcLine, watersForSpecies } from "../data-utils.js";
+import { state } from "../state.js";
+
+// One tappable row per water: rank, name, county, ODWC rating or season, bait preview (verbatim), chevron
+function waterRow(x, i) {
+  const hot = isHotRow(x);
+  const dist = state.userLoc ? ` · ${Math.round(distanceMi(state.userLoc, x.w))} mi` : "";
+  const pill = x.kind === "report"
+    ? `<span class="rating r-${x.rating.toLowerCase()}">${x.rating}</span>`
+    : `<span class="rating r-season">${x.season.length > 22 ? "In season guide" : esc(x.season)}</span>`;
+  const detail = x.kind === "report"
+    ? `<span class="wr-bait"><b>Baits (ODWC):</b> ${esc(x.baits)}</span>${srcLine(`${sourceLink(x.source)}, ${niceDate(x.date)}`)}`
+    : `<span class="wr-bait">${esc(x.season)}. ${esc(x.where)}</span>${srcLine(sourceLink(x.source))}`;
+  return `<li class="wrow${hot ? " is-hot" : ""}">
+    <span class="wr-rank" aria-hidden="true">${i + 1}</span>
+    <span class="wr-main">
+      <a class="wr-name" href="#lake/${x.w.id}">${esc(x.w.name)}${hot ? ` <span class="mini-hot" role="img" aria-label="Biting now">${icon("flame", { size: 15 })}</span>` : ""}</a>
+      <span class="wr-meta">${x.w.county ? esc(x.w.county) + " County" : ""}${dist} ${pill}</span>
+      ${detail}
+    </span>
+    <span class="wr-chev" aria-hidden="true">${icon("chevronRight", { size: 18 })}</span>
+  </li>`;
+}
 
 // ---------- Species pages ----------
 // One-line hint, word for word from data.js: latest ODWC report baits, else the ODWC angler guide's
@@ -20,8 +41,9 @@ export function renderSpeciesIndex() {
     .sort((a, b) => b.hot - a.hot || b.n - a.n);
   $("species-grid").innerHTML = withCount.filter(x => x.n).map(({ def, ws, n, hot }) => `
     <a class="species-card" href="#species/${def.key}">
-      <span class="species-band">${fishArt(def.key)}${hot ? `<span class="pill-hot">${icon("flame", { size: 12 })}${hot} biting now</span>` : ""}</span>
+      <span class="species-band">${fishArt(def.key)}</span>
       <span class="species-body"><strong>${def.name}</strong><span class="species-count">${n} water${n === 1 ? "" : "s"}</span>
+        ${hot ? `<span class="pill-hot"><i class="hot-dot" aria-hidden="true"></i>${hot} biting now</span>` : ""}
         <span class="species-hint">${speciesHint(def, ws)}</span></span>
     </a>`).join("");
   const soon = withCount.filter(x => !x.n).map(x => x.def.name);
@@ -50,7 +72,7 @@ export function renderSpeciesPage(key) {
       ${def.special === "gar" ? `<p class="small">Alligator gar are covered on ODWC's statewide limits page.</p>` : ""}
     </div>
     <h2 class="row-title">Best waters right now</h2>
-    ${waters.length ? `<ul class="rows rows-detailed">${waters.map(x => speciesWaterRow(x, true)).join("")}</ul>
+    ${waters.length ? `<ol class="water-rows">${waters.map(waterRow).join("")}</ol>
       <p class="tiny muted">${icon("flame", { size: 14 })} Good or Excellent in an ODWC report from the last ${HOT_DAYS} days. A season chip means an ODWC angler guide names the water, with no recent report.</p>`
       : `<p class="muted">${def.missing || "No sourced waters yet."}</p>`}
     ${ponds.length ? `<h2 class="row-title">ODWC Close to Home ponds</h2><ul class="rows rows-detailed">${ponds.map(o => `<li class="row"><a href="#lake/${o.id}">${o.name}</a>, ${o.town}<div class="row-detail">Stocked: ${o.stocked} ${srcLine(`<a class="srclink" href="${o.url}" target="_blank" rel="noopener">ODWC Where to Fish</a>`)}</div></li>`).join("")}</ul>` : ""}

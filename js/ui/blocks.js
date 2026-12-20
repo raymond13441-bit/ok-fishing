@@ -112,17 +112,4 @@ export function olderReportsHtml(water) {
 }
 
 
-export function speciesWaterRow(x, detailed) {
-  const dist = state.userLoc ? `<span class="dist">${Math.round(distanceMi(state.userLoc, x.w))} mi</span>` : "";
-  if (x.kind === "report") {
-    const hot = daysAgo(x.date) <= HOT_DAYS && HOT_RATINGS.has(x.rating);
-    return `<li class="row"><a href="#lake/${x.w.id}">${x.w.name}</a>${hot ? ` <span class="mini-hot" title="Biting now" role="img" aria-label="Biting now">${icon("flame", { size: 16 })}</span>` : ""}
-      <span class="rating r-${x.rating.toLowerCase()}">${x.rating}</span>${dist}
-      ${detailed ? `<div class="row-detail">${x.baits} ${srcLine(`${sourceLink(x.source)}, ${niceDate(x.date)}`)}</div>` : ""}</li>`;
-  }
-  return `<li class="row"><a href="#lake/${x.w.id}">${x.w.name}</a> <span class="rating r-season">${x.season.length > 22 ? "In season guide" : x.season}</span>${dist}
-    ${detailed ? `<div class="row-detail">${x.season}. ${x.where} ${srcLine(sourceLink(x.source))}</div>` : ""}</li>`;
-}
-
-
 export const saveLabel = on => `${icon("star", { fill: on, size: 18 })}${on ? "Saved" : "Save"}`;

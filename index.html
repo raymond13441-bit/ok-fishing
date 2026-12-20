@@ -137,8 +137,11 @@
       <h1 id="map-title" class="visually-hidden">Statewide map</h1>
       <div class="map-overlay">
         <div class="search-row">
-          <label for="f-name" class="visually-hidden">Find a water by name</label>
-          <input id="f-name" type="search" placeholder="Search OK waters…" autocomplete="off">
+          <div class="search-capsule glass">
+            <span class="search-ico" data-icon="search" aria-hidden="true"></span>
+            <label for="f-name" class="visually-hidden">Find a water by name</label>
+            <input id="f-name" type="search" placeholder="Search OK waters…" autocomplete="off">
+          </div>
           <button id="list-toggle" class="icon-btn map-btn" type="button" aria-pressed="false" aria-label="Show as a list" title="List"><span data-icon="list"></span></button>
           <button id="layers-btn" class="icon-btn map-btn" type="button" aria-expanded="false" aria-controls="layers-panel" aria-label="Map style and weather" title="Map style and weather"><span data-icon="layers"></span></button>
           <button id="legend-btn" class="icon-btn map-btn" type="button" aria-expanded="false" aria-controls="map-legend" aria-label="What the pin colors mean" title="Pin colors"><span data-icon="help"></span></button>
@@ -150,7 +153,9 @@
           <button type="button" class="fchip" data-f="sourced" aria-pressed="false" aria-label="ODWC-sourced waters only"><span class="lbl-long">ODWC-sourced</span><span class="lbl-short" aria-hidden="true">ODWC</span></button>
           <button type="button" class="fchip fchip-more" id="filters-btn" aria-expanded="false" aria-controls="filters-panel"><span data-icon="sliders"></span><span class="lbl">Filters</span><span class="fcount" id="filters-count" hidden></span></button>
         </div>
+        <div id="filters-scrim" class="filters-scrim" hidden></div>
         <div id="filters-panel" class="filters-panel" role="group" aria-label="More filters" hidden>
+          <span class="fp-grab" aria-hidden="true"></span>
           <div class="fp-selects">
             <label>Species <select id="f-species"><option value="">Any species</option></select></label>
             <label>Type
@@ -225,6 +230,12 @@
       <!-- Trip tools: float plan, catch log, license -->
       <div id="trip-tools" role="tabpanel" aria-labelledby="tab-tools">
         <div class="trip-grid">
+          <div class="license-row">
+            <span class="license-ico" data-icon="check" aria-hidden="true"></span>
+            <span class="license-txt"><strong>Fishing license</strong><small>Go Outdoors Oklahoma, ODWC's official licensing system</small></span>
+            <a class="btn btn-primary btn-small" href="https://gooutdoorsoklahoma.com/" target="_blank" rel="noopener">Buy <span data-icon="external"></span></a>
+            <span class="license-apps"><a href="https://apps.apple.com/us/app/go-outdoors-oklahoma/id1448541318" target="_blank" rel="noopener">iPhone app</a> · <a href="https://play.google.com/store/apps/details?id=com.brandtinfo.outdoorsok" target="_blank" rel="noopener">Android app</a></span>
+          </div>
           <div class="panel">
             <h2>Share my trip</h2>
             <p class="small muted panel-sub">Text someone where you're going and when you'll be back.</p>
@@ -232,10 +243,10 @@
               <label>Where <input name="where" required maxlength="80" placeholder="Keystone Lake, Washington Irving ramp"></label>
               <label>Back by <input name="back" type="time" required></label>
               <label>Boat or vehicle <input name="boat" maxlength="80" placeholder="White jon boat, gray truck"></label>
-              <p class="btn-row"><button class="btn btn-primary" type="submit"><span data-icon="message"></span>Text my plan</button>
-              <button class="btn btn-ghost-dark" type="button" id="fp-reminder">Check-in reminder (.ics)</button></p>
+              <p class="btn-row fp-actions"><button class="btn btn-primary" type="submit"><span data-icon="message"></span>Text my plan</button>
+              <button class="btn btn-ghost-dark" type="button" id="fp-reminder"><span data-icon="calendar"></span>Reminder (.ics)</button></p>
             </form>
-            <p id="fp-late" class="btn-row" hidden>
+            <p id="fp-late" class="btn-row fp-late" hidden>
               <button class="btn btn-ghost-dark" type="button" data-late="30">Running late +30 min</button>
               <button class="btn btn-ghost-dark" type="button" data-late="60">+1 hour</button>
               <button class="btn btn-primary" type="button" data-late="0"><span data-icon="check"></span>I'm back safe</button>
@@ -255,17 +266,8 @@
               <button class="btn btn-primary" type="submit">Log catch</button>
             </form>
             <datalist id="water-names"></datalist><datalist id="species-names"></datalist>
+            <div id="log-summary" class="log-summary" hidden></div>
             <div id="log-list"></div>
-          </div>
-
-          <div class="panel">
-            <h2>Fishing license</h2>
-            <p class="small muted panel-sub">Go Outdoors Oklahoma, ODWC's official licensing system.</p>
-            <p class="btn-row">
-              <a class="btn btn-primary" href="https://gooutdoorsoklahoma.com/" target="_blank" rel="noopener">Buy a license <span data-icon="external"></span></a>
-              <a class="btn btn-ghost-dark" href="https://apps.apple.com/us/app/go-outdoors-oklahoma/id1448541318" target="_blank" rel="noopener">iPhone app</a>
-              <a class="btn btn-ghost-dark" href="https://play.google.com/store/apps/details?id=com.brandtinfo.outdoorsok" target="_blank" rel="noopener">Android app</a>
-            </p>
           </div>
         </div>
       </div>
@@ -282,6 +284,7 @@
           <button type="button" class="fchip" data-kind="guides" aria-pressed="false">Licensed guides <span class="kcount" id="kc-guides"></span></button>
         </div>
         <div id="rentals-guides-list"></div>
+        <p class="small muted endorse-note">A listing is not an endorsement. Confirm licenses, prices and hours directly.</p>
       </div>
 
       <a class="pond-cta trip-pond" href="#ponds">
