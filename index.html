@@ -61,13 +61,14 @@
     <section class="view" id="view-today" data-view="today" aria-labelledby="today-title">
       <!-- Hero: short and action-first. Search suggests waters as you type. -->
       <div class="hero">
-        <img class="hero-img" src="images/robbersCave-1000.jpg" srcset="images/robbersCave-480.jpg 480w, images/robbersCave-1000.jpg 1000w" sizes="100vw" alt="Fourche Maline Creek at Robbers Cave State Park" fetchpriority="high">
+        <img class="hero-img" src="images/eufaula-1000.jpg" srcset="images/eufaula-480.jpg 480w, images/eufaula-1000.jpg 1000w" sizes="100vw" alt="Aerial view of Lake Eufaula and Eufaula Dam on the Canadian River" fetchpriority="high">
         <div class="hero-body">
           <p class="hero-kicker">Oklahoma fishing, every morning</p>
           <h1 id="today-title" class="hero-title">Where to fish today</h1>
           <p class="hero-sub">ODWC fishing reports, live weather and radar, and a map of thousands of Oklahoma waters, in one free guide.</p>
           <form id="hero-search" class="hero-search" role="search">
             <label for="hero-q" class="visually-hidden">Find a lake, river or pond</label>
+            <span class="search-ico" data-icon="search" aria-hidden="true"></span>
             <input id="hero-q" type="search" placeholder="Find a lake, river or pond" autocomplete="off"
               role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="hero-results">
             <button class="btn" type="submit">Search</button>
@@ -88,13 +89,22 @@
         <button type="button" class="status-src" data-open-trust>Sources</button>
       </div>
 
-      <h2 class="row-title today-row">Best bets <span class="row-sub" id="bets-sub"></span></h2>
-      <div id="bets" class="rail bets-rail" tabindex="0" aria-label="Best bets, swipe sideways"><div class="bet-card skeleton"></div></div>
+      <div class="row-head">
+        <h2 class="row-title today-row">Best bets <span class="row-sub" id="bets-sub"></span></h2>
+        <div class="rail-nav">
+          <button type="button" class="icon-btn rail-btn" data-rail="bets" data-dir="-1" aria-label="Previous best bet"><span data-icon="chevronLeft"></span></button>
+          <button type="button" class="icon-btn rail-btn" data-rail="bets" data-dir="1" aria-label="Next best bet"><span data-icon="chevronRight"></span></button>
+        </div>
+      </div>
+      <div id="bets" class="bets-rail" tabindex="0" aria-label="Best bets, swipe sideways" aria-busy="true">
+        <div class="bet-card bet-skel" aria-hidden="true"><div class="bet-photo skeleton"></div><div class="bet-body"><p class="skeleton sk-line sk-w60">&nbsp;</p><p class="skeleton sk-line sk-w40">&nbsp;</p><div class="metrics"><div class="metric skeleton">&nbsp;<br>&nbsp;</div><div class="metric skeleton">&nbsp;<br>&nbsp;</div><div class="metric skeleton">&nbsp;<br>&nbsp;</div></div><p class="skeleton sk-line sk-w80">&nbsp;</p></div></div>
+        <div class="bet-card bet-skel" aria-hidden="true"><div class="bet-photo skeleton"></div></div>
+      </div>
 
       <!-- Only shown when fewer than 3 lakes have a fresh "Biting now" report -->
       <section id="in-season" class="in-season" aria-labelledby="in-season-title" hidden>
-        <h2 class="row-title today-row" id="in-season-title">In season right now <span class="row-sub">from ODWC angler guides</span></h2>
-        <div id="in-season-rail" class="rail season-rail" tabindex="0" aria-label="In season right now, swipe sideways"></div>
+        <h2 class="row-title today-row" id="in-season-title"><span class="row-ico" data-icon="calendar"></span>In season right now <span class="row-sub">from ODWC angler guides</span></h2>
+        <div id="in-season-rail" class="season-rail" tabindex="0" aria-label="In season right now, swipe sideways"></div>
       </section>
       <div id="install-card" class="install-card" hidden></div>
 
@@ -127,8 +137,11 @@
       <h1 id="map-title" class="visually-hidden">Statewide map</h1>
       <div class="map-overlay">
         <div class="search-row">
-          <label for="f-name" class="visually-hidden">Find a water by name</label>
-          <input id="f-name" type="search" placeholder="Search OK waters…" autocomplete="off">
+          <div class="search-capsule glass">
+            <span class="search-ico" data-icon="search" aria-hidden="true"></span>
+            <label for="f-name" class="visually-hidden">Find a water by name</label>
+            <input id="f-name" type="search" placeholder="Search OK waters…" autocomplete="off">
+          </div>
           <button id="list-toggle" class="icon-btn map-btn" type="button" aria-pressed="false" aria-label="Show as a list" title="List"><span data-icon="list"></span></button>
           <button id="layers-btn" class="icon-btn map-btn" type="button" aria-expanded="false" aria-controls="layers-panel" aria-label="Map style and weather" title="Map style and weather"><span data-icon="layers"></span></button>
           <button id="legend-btn" class="icon-btn map-btn" type="button" aria-expanded="false" aria-controls="map-legend" aria-label="What the pin colors mean" title="Pin colors"><span data-icon="help"></span></button>
@@ -140,7 +153,9 @@
           <button type="button" class="fchip" data-f="sourced" aria-pressed="false" aria-label="ODWC-sourced waters only"><span class="lbl-long">ODWC-sourced</span><span class="lbl-short" aria-hidden="true">ODWC</span></button>
           <button type="button" class="fchip fchip-more" id="filters-btn" aria-expanded="false" aria-controls="filters-panel"><span data-icon="sliders"></span><span class="lbl">Filters</span><span class="fcount" id="filters-count" hidden></span></button>
         </div>
+        <div id="filters-scrim" class="filters-scrim" hidden></div>
         <div id="filters-panel" class="filters-panel" role="group" aria-label="More filters" hidden>
+          <span class="fp-grab" aria-hidden="true"></span>
           <div class="fp-selects">
             <label>Species <select id="f-species"><option value="">Any species</option></select></label>
             <label>Type
@@ -215,6 +230,12 @@
       <!-- Trip tools: float plan, catch log, license -->
       <div id="trip-tools" role="tabpanel" aria-labelledby="tab-tools">
         <div class="trip-grid">
+          <div class="license-row">
+            <span class="license-ico" data-icon="check" aria-hidden="true"></span>
+            <span class="license-txt"><strong>Fishing license</strong><small>Go Outdoors Oklahoma, ODWC's official licensing system</small></span>
+            <a class="btn btn-primary btn-small" href="https://gooutdoorsoklahoma.com/" target="_blank" rel="noopener">Buy <span data-icon="external"></span></a>
+            <span class="license-apps"><a href="https://apps.apple.com/us/app/go-outdoors-oklahoma/id1448541318" target="_blank" rel="noopener">iPhone app</a> · <a href="https://play.google.com/store/apps/details?id=com.brandtinfo.outdoorsok" target="_blank" rel="noopener">Android app</a></span>
+          </div>
           <div class="panel">
             <h2>Share my trip</h2>
             <p class="small muted panel-sub">Text someone where you're going and when you'll be back.</p>
@@ -222,10 +243,10 @@
               <label>Where <input name="where" required maxlength="80" placeholder="Keystone Lake, Washington Irving ramp"></label>
               <label>Back by <input name="back" type="time" required></label>
               <label>Boat or vehicle <input name="boat" maxlength="80" placeholder="White jon boat, gray truck"></label>
-              <p class="btn-row"><button class="btn btn-primary" type="submit"><span data-icon="message"></span>Text my plan</button>
-              <button class="btn btn-ghost-dark" type="button" id="fp-reminder">Check-in reminder (.ics)</button></p>
+              <p class="btn-row fp-actions"><button class="btn btn-primary" type="submit"><span data-icon="message"></span>Text my plan</button>
+              <button class="btn btn-ghost-dark" type="button" id="fp-reminder"><span data-icon="calendar"></span>Reminder (.ics)</button></p>
             </form>
-            <p id="fp-late" class="btn-row" hidden>
+            <p id="fp-late" class="btn-row fp-late" hidden>
               <button class="btn btn-ghost-dark" type="button" data-late="30">Running late +30 min</button>
               <button class="btn btn-ghost-dark" type="button" data-late="60">+1 hour</button>
               <button class="btn btn-primary" type="button" data-late="0"><span data-icon="check"></span>I'm back safe</button>
@@ -245,17 +266,8 @@
               <button class="btn btn-primary" type="submit">Log catch</button>
             </form>
             <datalist id="water-names"></datalist><datalist id="species-names"></datalist>
+            <div id="log-summary" class="log-summary" hidden></div>
             <div id="log-list"></div>
-          </div>
-
-          <div class="panel">
-            <h2>Fishing license</h2>
-            <p class="small muted panel-sub">Go Outdoors Oklahoma, ODWC's official licensing system.</p>
-            <p class="btn-row">
-              <a class="btn btn-primary" href="https://gooutdoorsoklahoma.com/" target="_blank" rel="noopener">Buy a license <span data-icon="external"></span></a>
-              <a class="btn btn-ghost-dark" href="https://apps.apple.com/us/app/go-outdoors-oklahoma/id1448541318" target="_blank" rel="noopener">iPhone app</a>
-              <a class="btn btn-ghost-dark" href="https://play.google.com/store/apps/details?id=com.brandtinfo.outdoorsok" target="_blank" rel="noopener">Android app</a>
-            </p>
           </div>
         </div>
       </div>
@@ -272,6 +284,7 @@
           <button type="button" class="fchip" data-kind="guides" aria-pressed="false">Licensed guides <span class="kcount" id="kc-guides"></span></button>
         </div>
         <div id="rentals-guides-list"></div>
+        <p class="small muted endorse-note">A listing is not an endorsement. Confirm licenses, prices and hours directly.</p>
       </div>
 
       <a class="pond-cta trip-pond" href="#ponds">
@@ -327,8 +340,9 @@
   <!-- Lake card bottom sheet (opens over any tab) -->
   <div id="sheet-backdrop" class="sheet-backdrop" hidden></div>
   <section id="lake-sheet" class="sheet" role="dialog" aria-modal="false" aria-labelledby="sheet-title" tabindex="-1" hidden>
-    <button class="sheet-handle" type="button" aria-label="Expand or shrink the lake card"><span></span></button>
-    <button class="sheet-close icon-btn" type="button" aria-label="Close lake card"><span data-icon="x"></span></button>
+    <button class="sheet-handle" type="button" aria-label="Show more of the lake card"><span></span></button>
+    <button class="sheet-save icon-btn sheet-fab" type="button" aria-pressed="false" aria-label="Save this lake"></button>
+    <button class="sheet-close icon-btn sheet-fab" type="button" aria-label="Close lake card"><span data-icon="x"></span></button>
     <div id="sheet-body" class="sheet-body"></div>
   </section>
 

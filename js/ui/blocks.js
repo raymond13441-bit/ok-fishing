@@ -1,6 +1,6 @@
 import { icon } from "../icons.js";
 import { state } from "../state.js";
-import { $, HOT_DAYS, HOT_RATINGS, RATING_SCORE, agoText, callBtn, daysAgo, distanceMi, guidesFor, lakeLinks, latestReport, metricRow, niceDate, rentalsFor, sourceLink, srcLine } from "../data-utils.js";
+import { $, HOT_DAYS, HOT_RATINGS, RATING_SCORE, agoText, callBtn, daysAgo, distanceMi, guidesFor, lakeLinks, latestReport, niceDate, rentalsFor, sourceLink, srcLine } from "../data-utils.js";
 
 // ---------- Card blocks (all cited) ----------
 
@@ -98,9 +98,10 @@ export function fishItHtml(water) {
   const r = latestReport(water);
   if (!r) return "";
   const steps = r.catches.slice().sort((a, b) => (RATING_SCORE[b.rating] ?? 0) - (RATING_SCORE[a.rating] ?? 0));
-  return `<div class="block fish-it"><h4><span class="badge badge-report">ODWC</span> Fish it like this</h4>
-    ${metricRow(r)}
-    <ol>${steps.map(c => `<li><strong>${c.species}</strong> <span class="rating r-${c.rating.toLowerCase()}">${c.rating}</span><br>${c.baits}</li>`).join("")}</ol>
+  // Baits stay ODWC's own words, split at their commas into easy-to-scan pills
+  const pills = baits => String(baits).split(/\s*[,;]\s*/).filter(Boolean).map(b => `<span class="bait">${b}</span>`).join("");
+  return `<div class="fish-it"><h3 class="zone-title"><span class="badge badge-report">ODWC</span> Fish it like this</h3>
+    <ol>${steps.map(c => `<li><p class="fish-row"><strong>${c.species}</strong> <span class="rating r-${c.rating.toLowerCase()}">${c.rating}</span></p><p class="baits" aria-label="Baits (ODWC): ${String(c.baits).replace(/"/g, "&quot;")}">${pills(c.baits)}</p></li>`).join("")}</ol>
     ${srcLine(`${sourceLink(r.source)}, ${niceDate(r.date)} (${agoText(daysAgo(r.date))})`)}</div>`;
 }
 // Older reports only: the latest one is already shown in "Fish it like this"
@@ -108,19 +109,6 @@ export function olderReportsHtml(water) {
   const latest = latestReport(water);
   const older = (water.reports || []).filter(r => r !== latest);
   return older.length ? reportsHtml({ reports: older }) : "";
-}
-
-
-export function speciesWaterRow(x, detailed) {
-  const dist = state.userLoc ? `<span class="dist">${Math.round(distanceMi(state.userLoc, x.w))} mi</span>` : "";
-  if (x.kind === "report") {
-    const hot = daysAgo(x.date) <= HOT_DAYS && HOT_RATINGS.has(x.rating);
-    return `<li class="row"><a href="#lake/${x.w.id}">${x.w.name}</a>${hot ? ` <span class="mini-hot" title="Biting now" role="img" aria-label="Biting now">${icon("flame", { size: 16 })}</span>` : ""}
-      <span class="rating r-${x.rating.toLowerCase()}">${x.rating}</span>${dist}
-      ${detailed ? `<div class="row-detail">${x.baits} ${srcLine(`${sourceLink(x.source)}, ${niceDate(x.date)}`)}</div>` : ""}</li>`;
-  }
-  return `<li class="row"><a href="#lake/${x.w.id}">${x.w.name}</a> <span class="rating r-season">${x.season.length > 22 ? "In season guide" : x.season}</span>${dist}
-    ${detailed ? `<div class="row-detail">${x.season}. ${x.where} ${srcLine(sourceLink(x.source))}</div>` : ""}</li>`;
 }
 
 

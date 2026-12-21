@@ -4,9 +4,9 @@
 // The big waters file and photos are cached the first time they are used.
 // Map tiles, weather and community posts are NOT cached here (they need signal,
 // and OpenStreetMap's tile policy discourages bulk offline downloads).
-const CACHE = "okf-v6";
+const CACHE = "okf-v7";
 const SHELL = [
-  "./", "index.html", "styles.css", "data.js", "js/config.js", "images/robbersCave-480.jpg",
+  "./", "index.html", "styles.css", "data.js", "js/config.js", "images/eufaula-480.jpg",
   // App modules (keep this list in step with the files in js/)
   "js/main.js", "js/icons.js", "js/state.js", "js/data-utils.js", "js/weather.js", "js/map.js", "js/radar.js", "js/community.js",
   "js/ui/blocks.js", "js/ui/today.js", "js/ui/sheet.js", "js/ui/species.js", "js/ui/trip.js", "js/ui/toast.js",

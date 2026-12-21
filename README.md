@@ -85,15 +85,16 @@ js/main.js          starts the app: router, theme menu, About & sources, install
 js/icons.js         every icon and the species fish drawings
 js/state.js         shared state + everything saved on the phone (saved lakes, catch log, trip plan, theme)
 js/data-utils.js    helpers that read data.js (dates, Biting now, source links, species)
-js/weather.js       live NWS weather and wind
+js/weather.js       lake card Conditions: live NWS weather (wind compass, hourly) + dated ODWC water tiles
 js/map.js           statewide map, pins, filters, list
 js/radar.js         map styles + NWS radar and alerts
 js/community.js     optional community features (off until js/config.js is filled in)
 js/ui/today.js      Today tab
-js/ui/sheet.js      lake card
+js/ui/sheet.js      lake card, with peek / half / full drag heights on phones
 js/ui/species.js    species field guide
 js/ui/trip.js       Trip tab
 js/ui/blocks.js     cited blocks shared by several screens
+js/ui/toast.js      small "Saved · Undo" messages at the bottom of the screen
 ```
 
 **Previewing on your computer:** browsers won't load JavaScript modules from a double-clicked file. In the `ok-fishing` folder, run `python3 -m http.server 8000`, then open http://localhost:8000.

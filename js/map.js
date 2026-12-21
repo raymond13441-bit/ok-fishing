@@ -6,20 +6,72 @@
 // ---------------------------------------------------------------
 import { icon } from "./icons.js";
 import { $, SPECIES_DEFS, distanceMi, esc, guidesFor, heatOf, hotInfo, rentalsFor, speciesList } from "./data-utils.js";
-import { openLake } from "./ui/sheet.js";
+import { openLake, openLakeAt, sheetVisibleHeight } from "./ui/sheet.js";
 
 export const OK_BOUNDS = [[33.6, -103.0], [37.0, -94.4]];
+// Same colors as before; every pin now has a white ring so it reads on satellite too
 export const HEAT_STYLE = {
-  hot:     { fill: "#d98a12", ring: "#6e4100", r: 10, w: 3 },
-  recent:  { fill: "#0d5c63", ring: "#ffffff", r: 9,  w: 2.5 },
-  sourced: { fill: "#c8552d", ring: "#ffffff", r: 8,  w: 2 },
-  none:    { fill: "#64757a", ring: "#ffffff", r: 5,  w: 1 }
+  hot:     { fill: "#d98a12", ring: "#ffffff", r: 10, w: 2.5 },
+  recent:  { fill: "#0d5c63", ring: "#ffffff", r: 8.5, w: 2.5 },
+  sourced: { fill: "#c8552d", ring: "#ffffff", r: 7.5, w: 2 },
+  none:    { fill: "#64757a", ring: "#ffffff", r: 5.5, w: 1.5 }
 };
 export const NEAR_MILES = 25; // "Near me" = within 25 miles in a straight line (not drive time)
 
 // zoomSnap 0.25 lets the statewide view fit Oklahoma snugly instead of jumping a whole zoom level
 export const map = L.map("map", { preferCanvas: true, zoomControl: false, zoomSnap: 0.25, center: [35.5, -98.5], zoom: 6 });
 L.control.zoom({ position: "bottomright" }).addTo(map);
+
+// ---------- Locate me (location stays on this device) ----------
+let youMarker = null;
+export function showYou(loc) {
+  const ll = [loc.lat, loc.lng];
+  if (!youMarker) youMarker = L.marker(ll, { icon: L.divIcon({ className: "you-dot", html: "<span></span>", iconSize: [22, 22] }), keyboard: false, interactive: false, zIndexOffset: 1000 }).addTo(map);
+  else youMarker.setLatLng(ll);
+}
+const LocateControl = L.Control.extend({
+  options: { position: "bottomright" },
+  onAdd() {
+    const b = L.DomUtil.create("button", "map-locate glass");
+    b.type = "button"; b.setAttribute("aria-label", "Center the map on my location"); b.title = "My location";
+    b.innerHTML = icon("locate", { size: 20 });
+    L.DomEvent.disableClickPropagation(b);
+    b.addEventListener("click", () => {
+      if (!navigator.geolocation) return;
+      b.classList.add("busy");
+      navigator.geolocation.getCurrentPosition(p => {
+        b.classList.remove("busy");
+        mapLoc = { lat: p.coords.latitude, lng: p.coords.longitude };
+        document.dispatchEvent(new CustomEvent("user-location", { detail: mapLoc }));
+        showYou(mapLoc);
+        userMoved = true;
+        map.setView([mapLoc.lat, mapLoc.lng], Math.max(map.getZoom(), 10));
+      }, () => { b.classList.remove("busy"); b.setAttribute("aria-label", "Location is off. Turn it on in your browser to center the map on you."); },
+      { maximumAge: 600000, timeout: 10000 });
+    });
+    return b;
+  }
+});
+new LocateControl().addTo(map);
+
+// Did the person pan or zoom yet? Until they do, the map keeps Oklahoma framed
+// (first open, late layout, phone rotation).
+let userMoved = false, fitting = false;
+map.on("dragstart", () => { userMoved = true; });
+map.on("zoomstart", () => { if (!fitting) userMoved = true; });
+export function fitOklahoma() {
+  const el = map.getContainer();
+  if (!el.offsetWidth || !el.offsetHeight) return false;
+  map.invalidateSize({ pan: false });
+  const ov = document.querySelector(".map-overlay");
+  const phone = window.innerWidth < 700;
+  const top = (ov && phone ? ov.offsetTop + ov.offsetHeight : 0) + 12;
+  const left = !phone && ov ? ov.offsetWidth + 24 : 12;
+  fitting = true;
+  map.fitBounds(OK_BOUNDS, { paddingTopLeft: [phone ? 8 : left, top], paddingBottomRight: [phone ? 8 : 64, 12], animate: false });
+  fitting = false;
+  return true;
+}
 // The Map tab starts hidden (zero size), so the Oklahoma view is set the first time it opens.
 export let mapFitted = false;
 // Named so js/radar.js can swap it for satellite or topo
@@ -167,7 +219,8 @@ export function makeMarker(w) {
     radius: s.r, color: w.community ? "#6b3fa0" : s.ring, weight: s.w,
     fillColor: s.fill, fillOpacity: 0.95, heat: w.heat
   });
-  m.on("click", () => { openLake(w); centerAbove(w); history.replaceState(null, "", "#map"); });
+  // Tapping a pin opens the card low ("peek") so the map stays in view
+  m.on("click", () => { openLakeAt(w, "peek"); centerAbove(w); history.replaceState(null, "", "#map"); });
   return m;
 }
 
@@ -198,16 +251,24 @@ export function centerAbove(w, zoom) {
   map.setView([w.lat, w.lng], zoom ?? map.getZoom(), { animate: false });
   const sheet = document.getElementById("lake-sheet");
   if (sheet.hidden) return;
-  if (window.innerWidth < 700) { map.panBy([0, sheet.offsetHeight / 2], { animate: false }); return; }
+  if (window.innerWidth < 700) {
+    // Middle of the strip between the floating search/chips and the top of the card
+    const ov = document.querySelector(".map-overlay");
+    const ovBottom = ov ? ov.offsetTop + ov.offsetHeight : 0;
+    map.panBy([0, (sheetVisibleHeight() - ovBottom) / 2], { animate: false });
+    return;
+  }
   const listOpen = document.body.classList.contains("map-list-open");
   const left = listOpen ? mapList.offsetWidth + 20 : 0;
   map.panBy([(sheet.offsetWidth + 16 - left) / 2, 0], { animate: false });
 }
 export function focusWater(w) {
-  openLake(w);
+  openLakeAt(w, "peek");
   centerAbove(w, Math.max(map.getZoom(), 12));
 }
 
+// Active chips show a check mark (not color alone)
+document.querySelectorAll(".map-overlay .fchip[data-f]").forEach(c => c.insertAdjacentHTML("afterbegin", `<span class="chk" aria-hidden="true">${icon("check", { size: 16 })}</span>`));
 export const chipLabel = (chip, text) => { chip.querySelector(".lbl").textContent = text; };
 [fName, fType, fCounty, fSpecies].forEach(el => el.addEventListener("input", applyFilters));
 chips.forEach(chip => chip.addEventListener("click", () => {
@@ -218,6 +279,7 @@ chips.forEach(chip => chip.addEventListener("click", () => {
     chipLabel(chip, "Finding you…");
     navigator.geolocation.getCurrentPosition(p => {
       mapLoc = { lat: p.coords.latitude, lng: p.coords.longitude };
+      showYou(mapLoc); userMoved = true;
       chipLabel(chip, `Within ${NEAR_MILES} mi`);
       active.add("near"); chip.setAttribute("aria-pressed", "true"); applyFilters();
     }, () => { chipLabel(chip, "Location off"); }, { maximumAge: 600000, timeout: 10000 });
@@ -241,6 +303,7 @@ export function updateFilterCount() {
 }
 export function setFiltersOpen(open) {
   filtersPanel.hidden = !open;
+  document.getElementById("filters-scrim").hidden = !open;
   filtersBtn.setAttribute("aria-expanded", String(open));
   if (open) { document.getElementById("layers-panel").hidden = true; document.getElementById("layers-btn")?.setAttribute("aria-expanded", "false"); }
 }
@@ -253,7 +316,8 @@ document.getElementById("filters-clear").addEventListener("click", () => {
   filtersPanel.querySelectorAll(".fchip[data-f]").forEach(c => c.setAttribute("aria-pressed", "false"));
   applyFilters();
 });
-filtersPanel.addEventListener("keydown", e => { if (e.key === "Escape") { setFiltersOpen(false); filtersBtn.focus(); } });
+document.getElementById("filters-scrim").addEventListener("click", () => { setFiltersOpen(false); filtersBtn.focus(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !filtersPanel.hidden) { setFiltersOpen(false); filtersBtn.focus(); } });
 document.addEventListener("user-location", e => { mapLoc = e.detail; });
 fResults.addEventListener("click", e => {
   const btn = e.target.closest("button[data-id]");
@@ -297,22 +361,30 @@ fLegendBtn.addEventListener("click", () => {
 document.addEventListener("view-shown", async e => {
   if (e.detail !== "map") return;
   ensureWaters();
-  await new Promise(r => requestAnimationFrame(() => setTimeout(r, 30)));
+  // Wait until the tab is really visible and laid out, then size the map and frame Oklahoma
+  await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
   map.invalidateSize();
-  if (!mapFitted) {
-    // Fit the whole state, leaving room for the search bar and chips floating on top
-    const ov = document.querySelector(".map-overlay");
-    const top = (ov && window.innerWidth < 700 ? ov.offsetHeight : 0) + 16;
-    map.fitBounds(OK_BOUNDS, { paddingTopLeft: [16, top], paddingBottomRight: [16, 16] });
-    mapFitted = true;
-  }
+  if (!mapFitted || !userMoved) mapFitted = fitOklahoma() || mapFitted;
   if (window.pendingMapFocus) {
     await ensureWaters();
     const w = ALL.find(x => x.id === window.pendingMapFocus);
     window.pendingMapFocus = null;
-    if (w) map.setView([w.lat, w.lng], 12);
+    if (w) { userMoved = true; map.setView([w.lat, w.lng], 12); }
   }
 });
+// If the map's box changes size before the person has moved it (phone toolbars
+// settling, rotation, the overlay wrapping), frame Oklahoma again.
+if ("ResizeObserver" in window) {
+  let t = null;
+  new ResizeObserver(() => {
+    clearTimeout(t);
+    t = setTimeout(() => {
+      if (document.body.dataset.view !== "map") return;
+      map.invalidateSize({ pan: false });
+      if (!userMoved && !window.pendingMapFocus) fitOklahoma();
+    }, 120);
+  }).observe(document.getElementById("map"));
+}
 // Curated and ODWC pins are ready at once; imported waters load when the map is first opened
 ALL = [...WATERS.filter(w => w.lat).map(fromCurated), ...(typeof ODWC_LISTED !== "undefined" ? ODWC_LISTED : []).map(fromOdwc)];
 
